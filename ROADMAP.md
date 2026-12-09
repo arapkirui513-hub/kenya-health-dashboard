@@ -538,7 +538,7 @@ Possible future improvements include:
 
 * Deeper mobile reporting workflow
 
-* Better cold-start handling for hosted backend services
+* ~~Better cold-start handling for hosted backend services~~ Done: dashboard sections, the map and the county explorer render from a bundled data snapshot, so only the Facility Finder waits on the backend (see `docs/specs/static-snapshot.md`)
 
 
 
