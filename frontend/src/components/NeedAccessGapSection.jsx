@@ -1,8 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://kenya-health-dashboard-api.onrender.com"
+import { useMemo } from "react"
+import needAccessGapIndex from "../data/snapshot/need-access-gap-index.json"
 
 function formatScore(value) {
   const number = Number(value)
@@ -104,52 +101,12 @@ function countByLevel(rows, level) {
   return rows.filter((row) => row.gapLevel === level).length
 }
 
+const rows = normalizeRows(needAccessGapIndex)
+
 export default function NeedAccessGapSection() {
-  const [rows, setRows] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    let isMounted = true
-
-    async function loadNeedAccessGap() {
-      try {
-        setLoading(true)
-        setError("")
-
-        const response = await fetch(`${API_BASE_URL}/need-access-gap-index`)
-
-        if (!response.ok) {
-          throw new Error("Could not load need-access gap data. The backend may still be waking up. Please refresh or try again in a moment.")
-        }
-
-        const payload = await response.json()
-        const normalizedRows = normalizeRows(payload)
-
-        if (isMounted) {
-          setRows(normalizedRows)
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err.message || "Unable to load need-access gap data. Please refresh or try again in a moment.")
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false)
-        }
-      }
-    }
-
-    loadNeedAccessGap()
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
   const sortedRows = useMemo(() => {
     return [...rows].sort((a, b) => b.score - a.score)
-  }, [rows])
+  }, [])
 
   const topTenRows = sortedRows.slice(0, 10)
   const highestGapCounty = sortedRows[0]
@@ -160,7 +117,7 @@ export default function NeedAccessGapSection() {
     const total = rows.reduce((sum, row) => sum + row.score, 0)
 
     return total / rows.length
-  }, [rows])
+  }, [])
 
   const highCount = countByLevel(rows, "High")
   const moderateCount = countByLevel(rows, "Moderate")
@@ -184,25 +141,13 @@ export default function NeedAccessGapSection() {
         </div>
       </div>
 
-      {loading && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
-          Loading need-access gap insights. This may take a moment if the backend is waking up.
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-5 text-sm text-red-800">
-          {error}
-        </div>
-      )}
-
-      {!loading && !error && rows.length === 0 && (
+      {rows.length === 0 && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
           No need-access gap records are available.
         </div>
       )}
 
-      {!loading && !error && rows.length > 0 && (
+      {rows.length > 0 && (
         <>
           <div className="grid gap-4 md:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">

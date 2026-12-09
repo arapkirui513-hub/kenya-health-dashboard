@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-import axios from "axios"
+import { useMemo } from "react"
+import healthNeedIndex from "../data/snapshot/county-health-needs.json"
 
 const formatScore = (value) => Number(value || 0).toFixed(2)
 
@@ -20,24 +20,7 @@ const getScoreBarWidth = (score) => {
   return `${Math.min(Math.max(value, 0), 100)}%`
 }
 
-function HealthNeedIndexSection({ apiBase }) {
-  const [healthNeedIndex, setHealthNeedIndex] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    axios
-      .get(`${apiBase}/county-health-needs`)
-      .then((response) => {
-        setHealthNeedIndex(response.data || [])
-        setLoading(false)
-      })
-      .catch(() => {
-        setError("Could not load the Health Need Index. The backend may still be waking up. Please refresh or try again in a moment.")
-        setLoading(false)
-      })
-  }, [apiBase])
-
+function HealthNeedIndexSection() {
   const summary = useMemo(() => {
     if (!healthNeedIndex.length) {
       return {
@@ -67,27 +50,9 @@ function HealthNeedIndexSection({ apiBase }) {
         (county) => county.health_need_level === "Lower Health Need"
       ).length,
     }
-  }, [healthNeedIndex])
+  }, [])
 
   const topCounties = healthNeedIndex.slice(0, 10)
-
-  if (loading) {
-    return (
-      <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
-        <p className="text-sm font-medium text-slate-700">
-          Loading Health Need Index. This may take a moment if the backend is waking up.
-        </p>
-      </section>
-    )
-  }
-
-  if (error) {
-    return (
-      <section className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm sm:mt-8 sm:p-6">
-        <p className="text-sm font-medium text-rose-700">{error}</p>
-      </section>
-    )
-  }
 
   return (
     <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">

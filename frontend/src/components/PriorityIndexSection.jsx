@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-import axios from "axios"
+import { useMemo, useState } from "react"
+import priorityIndex from "../data/snapshot/planning-priority-index.json"
 
 const PRIORITY_LEVEL_FILTERS = [
   { label: "All counties", value: "All" },
@@ -224,36 +224,9 @@ function MethodologyModal({ onClose }) {
   )
 }
 
-function PriorityIndexSection({ apiBase }) {
-  const [priorityIndex, setPriorityIndex] = useState([])
+function PriorityIndexSection() {
   const [selectedPriorityLevel, setSelectedPriorityLevel] = useState("Low")
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    let isMounted = true
-
-    setLoading(true)
-    setError("")
-
-    axios
-      .get(`${apiBase}/planning-priority-index`)
-      .then((response) => {
-        if (!isMounted) return
-        setPriorityIndex(Array.isArray(response.data) ? response.data : [])
-        setLoading(false)
-      })
-      .catch(() => {
-        if (!isMounted) return
-        setError("Could not load the County Planning Priority Index. The backend may still be waking up. Please refresh or try again in a moment.")
-        setLoading(false)
-      })
-
-    return () => {
-      isMounted = false
-    }
-  }, [apiBase])
 
   const summary = useMemo(() => {
     const high = priorityIndex.filter(
@@ -272,7 +245,7 @@ function PriorityIndexSection({ apiBase }) {
       low,
       highestPriorityCounty: priorityIndex[0],
     }
-  }, [priorityIndex])
+  }, [])
 
   const filteredPriorityIndex = useMemo(() => {
     if (selectedPriorityLevel === "All") {
@@ -282,7 +255,7 @@ function PriorityIndexSection({ apiBase }) {
     return priorityIndex.filter(
       (county) => county.priority_level === selectedPriorityLevel
     )
-  }, [priorityIndex, selectedPriorityLevel])
+  }, [selectedPriorityLevel])
 
   const activeFilter = PRIORITY_LEVEL_FILTERS.find(
     (filter) => filter.value === selectedPriorityLevel
@@ -330,24 +303,6 @@ function PriorityIndexSection({ apiBase }) {
       header,
       ...rows,
     ])
-  }
-
-  if (loading) {
-    return (
-      <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
-        <p className="text-sm font-semibold text-slate-700">
-          Loading County Planning Priority Index. This may take a moment if the backend is waking up.
-        </p>
-      </section>
-    )
-  }
-
-  if (error) {
-    return (
-      <section className="mt-6 rounded-2xl border border-red-100 bg-red-50 p-4 shadow-sm sm:mt-8 sm:p-6">
-        <p className="text-sm font-semibold text-red-800">{error}</p>
-      </section>
-    )
   }
 
   return (
@@ -677,5 +632,4 @@ function PriorityIndexSection({ apiBase }) {
 }
 
 export default PriorityIndexSection
-
 

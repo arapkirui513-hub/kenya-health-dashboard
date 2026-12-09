@@ -1,5 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react"
-import axios from "axios"
+﻿import { useMemo } from "react"
 import {
   ResponsiveContainer,
   BarChart,
@@ -9,25 +8,9 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts"
+import accessDensity from "../data/snapshot/access-density.json"
 
-function AccessDensitySection({ apiBase }) {
-  const [accessDensity, setAccessDensity] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    axios
-      .get(`${apiBase}/access-density`)
-      .then((response) => {
-        setAccessDensity(response.data || [])
-        setLoading(false)
-      })
-      .catch(() => {
-        setError("Could not load population-adjusted access data. The backend may still be waking up. Please refresh or try again in a moment.")
-        setLoading(false)
-      })
-  }, [apiBase])
-
+function AccessDensitySection() {
   const formatRate = (value) => Number(value || 0).toFixed(1)
 
   const calculateRate = (count, population) => {
@@ -88,7 +71,7 @@ function AccessDensitySection({ apiBase }) {
       publicPer100k: calculateRate(totals.publicFacilities, totals.population),
       artPer100k: calculateRate(totals.artFacilities, totals.population),
     }
-  }, [accessDensity])
+  }, [])
 
   const lowestFacilityDensity = [...accessDensity]
     .sort(
@@ -112,24 +95,6 @@ function AccessDensitySection({ apiBase }) {
         b.art_facilities_per_100k_population
     )
     .slice(0, 5)
-
-  if (loading) {
-    return (
-      <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
-        <p className="text-sm text-slate-500">
-          Loading population-adjusted access data. This may take a moment if the backend is waking up.
-        </p>
-      </section>
-    )
-  }
-
-  if (error) {
-    return (
-      <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
-        <p className="text-sm text-red-600">{error}</p>
-      </section>
-    )
-  }
 
   return (
     <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">

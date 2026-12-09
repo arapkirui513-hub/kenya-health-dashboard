@@ -1,10 +1,10 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import axios from "axios"
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 import kenyaCounties from "../data/ken_admin1.json"
-import { API_BASE } from "../config/api"
+// Static snapshot (backend/build_snapshot.py): renders without waiting for the backend.
+import counties from "../data/snapshot/counties.json"
 
 const BUCKETS = [0, 100, 200, 300, 500]
 const COLORS = ["#d1fae5", "#6ee7b7", "#34d399", "#059669", "#065f46"]
@@ -141,29 +141,12 @@ function CountyInfoCard({ county, onClose }) {
 function MapPage() {
   const geoJsonRef = useRef(null)
 
-  const [counties, setCounties] = useState([])
   const [selectedCounty, setSelectedCounty] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    axios
-      .get(`${API_BASE}/counties`)
-      .then((response) => {
-        setCounties(response.data)
-        setLoading(false)
-      })
-      .catch(() => {
-        setError("Could not load county data. The backend may still be waking up. Please refresh or try again in a moment.")
-        setLoading(false)
-      })
-  }, [])
-
   const countyDataMap = useMemo(() => {
     return new Map(
       counties.map((county) => [normalizeCountyName(county.county), county])
     )
-  }, [counties])
+  }, [])
 
   const totals = counties.map((county) => county.total)
   const minTotal = totals.length ? Math.min(...totals) : 0
@@ -291,74 +274,66 @@ function MapPage() {
             to view its facility ownership breakdown.
           </p>
 
-          {loading && (
-            <p className="mt-6 text-sm text-slate-500">Loading map data. This may take a moment if the backend is waking up.</p>
-          )}
+          <>
+            <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+              <div className="relative h-[440px] min-h-[440px] overflow-hidden rounded-2xl border bg-slate-100 sm:h-[560px] lg:h-[620px]">
+                <MapContainer
+                  center={[0.5, 37.8]}
+                  zoom={6}
+                  minZoom={5}
+                  maxZoom={8}
+                  scrollWheelZoom={false}
+                  touchZoom
+                  dragging
+                  className="h-full w-full"
+                >
+                  <MapResizeHandler countiesLoaded={counties.length} />
 
-          {error && <p className="mt-6 text-sm text-red-600">{error}</p>}
+                  <TileLayer
+                    attribution="&copy; OpenStreetMap contributors"
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
 
-          {!loading && !error && (
-            <>
-              <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-                <div className="relative h-[440px] min-h-[440px] overflow-hidden rounded-2xl border bg-slate-100 sm:h-[560px] lg:h-[620px]">
-                  <MapContainer
-                    center={[0.5, 37.8]}
-                    zoom={6}
-                    minZoom={5}
-                    maxZoom={8}
-                    scrollWheelZoom={false}
-                    touchZoom
-                    dragging
-                    className="h-full w-full"
-                  >
-                    <MapResizeHandler countiesLoaded={counties.length} />
+                  <GeoJSON
+                    ref={geoJsonRef}
+                    data={kenyaCounties}
+                    style={countyStyle}
+                    onEachFeature={onEachCounty}
+                  />
+                </MapContainer>
 
-                    <TileLayer
-                      attribution="&copy; OpenStreetMap contributors"
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    />
+                <MapLegend />
+              </div>
 
-                    <GeoJSON
-                      ref={geoJsonRef}
-                      data={kenyaCounties}
-                      style={countyStyle}
-                      onEachFeature={onEachCounty}
-                    />
-                  </MapContainer>
-
-                  <MapLegend />
-                </div>
-
-                <div className="space-y-4">
-                  {selectedCounty ? (
-                    <CountyInfoCard
-                      county={selectedCounty}
-                      onClose={() => setSelectedCounty(null)}
-                    />
-                  ) : (
-                    <div className="rounded-2xl border bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-                      Tap a county on the map to view its facility ownership
-                      breakdown.
-                    </div>
-                  )}
-
-                  <MapLegend mobile />
-
-                  <div className="rounded-2xl border bg-white p-4 text-sm leading-6 text-slate-600">
-                    Facility range:{" "}
-                    <span className="font-semibold text-slate-900">
-                      {minTotal.toLocaleString()}
-                    </span>{" "}
-                    to{" "}
-                    <span className="font-semibold text-slate-900">
-                      {maxTotal.toLocaleString()}
-                    </span>{" "}
-                    facilities per county.
+              <div className="space-y-4">
+                {selectedCounty ? (
+                  <CountyInfoCard
+                    county={selectedCounty}
+                    onClose={() => setSelectedCounty(null)}
+                  />
+                ) : (
+                  <div className="rounded-2xl border bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+                    Tap a county on the map to view its facility ownership
+                    breakdown.
                   </div>
+                )}
+
+                <MapLegend mobile />
+
+                <div className="rounded-2xl border bg-white p-4 text-sm leading-6 text-slate-600">
+                  Facility range:{" "}
+                  <span className="font-semibold text-slate-900">
+                    {minTotal.toLocaleString()}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-semibold text-slate-900">
+                    {maxTotal.toLocaleString()}
+                  </span>{" "}
+                  facilities per county.
                 </div>
               </div>
-            </>
-          )}
+            </div>
+          </>
         </section>
       </main>
     </div>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import axios from "axios"
 import { API_BASE } from "../config/api"
 import LazySection from "../components/LazySection"
+import dashboardData from "../data/snapshot/dashboard-data.json"
 import {
   PieChart,
   Pie,
@@ -61,16 +62,18 @@ function SectionFallback({ label = "Loading section..." }) {
   )
 }
 
-function Dashboard() {
-  const [summary, setSummary] = useState(null)
-  const [ownership, setOwnership] = useState([])
-  const [facilityTypes, setFacilityTypes] = useState([])
-  const [counties, setCounties] = useState([])
-  const [services, setServices] = useState([])
-  const [serviceGapScores, setServiceGapScores] = useState([])
-  const [facilities, setFacilities] = useState([])
-  const [facilityTotal, setFacilityTotal] = useState(0)
+// Aggregates come from the static snapshot (backend/build_snapshot.py), so the
+// page renders without waiting for the Render backend to wake up.
+const {
+  summary,
+  ownership,
+  facility_types: facilityTypes,
+  counties,
+  services,
+  service_gap_scores: serviceGapScores,
+} = dashboardData
 
+function Dashboard() {
   const [search, setSearch] = useState("")
   const [selectedCounty, setSelectedCounty] = useState("")
   const [selectedOwnership, setSelectedOwnership] = useState("")
@@ -79,31 +82,36 @@ function Dashboard() {
   const [page, setPage] = useState(1)
   const [pageSize] = useState(10)
 
-  const [loading, setLoading] = useState(true)
-  const [facilityLoading, setFacilityLoading] = useState(true)
+  const [facilityRetry, setFacilityRetry] = useState(0)
   const [facilityFinderVisible, setFacilityFinderVisible] = useState(false)
-  const [error, setError] = useState("")
 
+  // Identifies the Facility Finder request the screen currently needs.
+  // A stored response only counts when its key matches, so "loading" is
+  // derived instead of set inside the effect.
+  const facilityRequestKey = JSON.stringify([
+    search,
+    selectedCounty,
+    selectedOwnership,
+    selectedFacilityType,
+    page,
+    pageSize,
+    facilityRetry,
+  ])
+  const [facilityResponse, setFacilityResponse] = useState({
+    key: null,
+    results: [],
+    total: 0,
+    failed: false,
+  })
+  const facilityLoading = facilityResponse.key !== facilityRequestKey
+  const facilityError = !facilityLoading && facilityResponse.failed
+  const facilities = facilityResponse.results
+  const facilityTotal = facilityResponse.total
+
+  // Wake the backend as soon as the page opens, so it is usually ready by the
+  // time a visitor scrolls to the Facility Finder. Failure is harmless.
   useEffect(() => {
-    axios
-      .get(`${API_BASE}/dashboard-data`)
-      .then((response) => {
-        const dashboardData = response.data
-
-        setSummary(dashboardData.summary)
-        setOwnership(dashboardData.ownership)
-        setFacilityTypes(dashboardData.facility_types)
-        setCounties(dashboardData.counties)
-        setServices(dashboardData.services)
-        setServiceGapScores(dashboardData.service_gap_scores)
-        setLoading(false)
-      })
-      .catch(() => {
-        setError(
-          "Could not load dashboard data. The backend may still be waking up. Please refresh or try again in a moment."
-        )
-        setLoading(false)
-      })
+    axios.get(`${API_BASE}/health`).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -111,7 +119,9 @@ function Dashboard() {
       return undefined
     }
 
-    setFacilityLoading(true)
+    // Set when filters change before this request returns, so a slow,
+    // out-of-date response can't overwrite newer results.
+    let ignore = false
 
     const params = {
       page,
@@ -126,16 +136,29 @@ function Dashboard() {
     axios
       .get(`${API_BASE}/facilities`, { params })
       .then((response) => {
-        setFacilities(response.data.results)
-        setFacilityTotal(response.data.total)
-        setFacilityLoading(false)
+        if (ignore) return
+        setFacilityResponse({
+          key: facilityRequestKey,
+          results: response.data.results,
+          total: response.data.total,
+          failed: false,
+        })
       })
       .catch(() => {
-        setFacilityLoading(false)
+        if (ignore) return
+        setFacilityResponse({
+          key: facilityRequestKey,
+          results: [],
+          total: 0,
+          failed: true,
+        })
       })
 
-    return undefined
+    return () => {
+      ignore = true
+    }
   }, [
+    facilityRequestKey,
     facilityFinderVisible,
     search,
     selectedCounty,
@@ -178,6 +201,24 @@ function Dashboard() {
     }))
     .sort((a, b) => a.coverage - b.coverage)
     .slice(0, 5)
+
+  // Only the Facility Finder needs the live API. If the backend is asleep,
+  // this section explains the wait and the rest of the page is unaffected.
+  const facilityStatus = facilityError ? (
+    <>
+      Facility search is still starting up. This can take up to a minute after
+      a quiet spell.{" "}
+      <button
+        type="button"
+        onClick={() => setFacilityRetry((count) => count + 1)}
+        className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+      >
+        Try again
+      </button>
+    </>
+  ) : (
+    "Loading facilities. The first search after a quiet spell can take up to a minute while the search service starts."
+  )
 
   const totalPages = Math.ceil(facilityTotal / pageSize)
   const startResult = facilityTotal === 0 ? 0 : (page - 1) * pageSize + 1
@@ -230,21 +271,6 @@ function Dashboard() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        {loading && (
-          <div className="rounded-2xl border bg-white p-5 shadow-sm">
-            <p className="text-slate-600">
-              Loading dashboard data. This may take a moment if the backend is
-              waking up.
-            </p>
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700">
-            {error}
-          </div>
-        )}
-
         {summary && (
           <>
             <section className="mb-6 sm:mb-8">
@@ -576,7 +602,7 @@ function Dashboard() {
                   <SectionFallback label="Loading population-adjusted access..." />
                 }
               >
-                <AccessDensitySection apiBase={API_BASE} />
+                <AccessDensitySection />
               </Suspense>
             </LazySection>
 
@@ -596,7 +622,7 @@ function Dashboard() {
                   <SectionFallback label="Loading planning priority index..." />
                 }
               >
-                <PriorityIndexSection apiBase={API_BASE} />
+                <PriorityIndexSection />
               </Suspense>
             </LazySection>
 
@@ -604,7 +630,7 @@ function Dashboard() {
               <Suspense
                 fallback={<SectionFallback label="Loading health need index..." />}
               >
-                <HealthNeedIndexSection apiBase={API_BASE} />
+                <HealthNeedIndexSection />
               </Suspense>
             </LazySection>
 
@@ -750,9 +776,9 @@ function Dashboard() {
                 </div>
 
                 <div className="mt-5 space-y-3 md:hidden">
-                  {facilityLoading ? (
+                  {facilityLoading || facilityError ? (
                     <div className="rounded-2xl border bg-slate-50 p-5 text-center text-sm text-slate-500">
-                      Loading facilities...
+                      {facilityStatus}
                     </div>
                   ) : facilities.length > 0 ? (
                     facilities.map((facility) => (
@@ -783,13 +809,13 @@ function Dashboard() {
                     </thead>
 
                     <tbody>
-                      {facilityLoading ? (
+                      {facilityLoading || facilityError ? (
                         <tr>
                           <td
                             colSpan="7"
                             className="px-4 py-6 text-center text-slate-500"
                           >
-                            Loading facilities...
+                            {facilityStatus}
                           </td>
                         </tr>
                       ) : facilities.length > 0 ? (

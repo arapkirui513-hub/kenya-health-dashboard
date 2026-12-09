@@ -1,0 +1,1080 @@
+[
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 70.9,
+      "family_planning_need_risk": 49.66,
+      "maternal_care_gap_risk": 51.59,
+      "teenage_pregnancy_risk": 14.6
+    },
+    "county": "Mandera",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 49.42,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 40.4,
+      "facility_delivery_pct": 50.4,
+      "fully_vaccinated_basic_pct": 29.1,
+      "modern_contraceptive_use_pct": 1.8,
+      "skilled_delivery_pct": 54.7,
+      "teenage_pregnancy_pct": 14.6,
+      "unmet_need_family_planning_pct": 17.3
+    },
+    "reason_flags": [
+      "Low modern contraceptive use",
+      "Low ANC 4+ visit coverage",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 51.4,
+      "family_planning_need_risk": 48.9,
+      "maternal_care_gap_risk": 48.24,
+      "teenage_pregnancy_risk": 36.3
+    },
+    "county": "West Pokot",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 47.25,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 35.0,
+      "facility_delivery_pct": 55.5,
+      "fully_vaccinated_basic_pct": 48.6,
+      "modern_contraceptive_use_pct": 23.2,
+      "skilled_delivery_pct": 65.3,
+      "teenage_pregnancy_pct": 36.3,
+      "unmet_need_family_planning_pct": 30.3
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "High unmet need for family planning",
+      "Low modern contraceptive use",
+      "Low ANC 4+ visit coverage",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 77.1,
+      "family_planning_need_risk": 42.04,
+      "maternal_care_gap_risk": 46.82,
+      "teenage_pregnancy_risk": 14.8
+    },
+    "county": "Garissa",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 46.88,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 31.2,
+      "facility_delivery_pct": 61.4,
+      "fully_vaccinated_basic_pct": 22.9,
+      "modern_contraceptive_use_pct": 11.1,
+      "skilled_delivery_pct": 68.1,
+      "teenage_pregnancy_pct": 14.8,
+      "unmet_need_family_planning_pct": 10.8
+    },
+    "reason_flags": [
+      "Low modern contraceptive use",
+      "Low ANC 4+ visit coverage",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 34.2,
+      "family_planning_need_risk": 47.48,
+      "maternal_care_gap_risk": 45.75,
+      "teenage_pregnancy_risk": 50.1
+    },
+    "county": "Samburu",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 44.53,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 56.3,
+      "facility_delivery_pct": 49.1,
+      "fully_vaccinated_basic_pct": 65.8,
+      "modern_contraceptive_use_pct": 25.4,
+      "skilled_delivery_pct": 56.6,
+      "teenage_pregnancy_pct": 50.1,
+      "unmet_need_family_planning_pct": 29.4
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "High unmet need for family planning",
+      "Low modern contraceptive use",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 51.4,
+      "family_planning_need_risk": 46.5,
+      "maternal_care_gap_risk": 48.39,
+      "teenage_pregnancy_risk": 10.8
+    },
+    "county": "Wajir",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 42.88,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 44.9,
+      "facility_delivery_pct": 53.6,
+      "fully_vaccinated_basic_pct": 48.6,
+      "modern_contraceptive_use_pct": 2.8,
+      "skilled_delivery_pct": 56.6,
+      "teenage_pregnancy_pct": 10.8,
+      "unmet_need_family_planning_pct": 12.7
+    },
+    "reason_flags": [
+      "Low modern contraceptive use",
+      "Low ANC 4+ visit coverage",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 31.2,
+      "family_planning_need_risk": 60.32,
+      "maternal_care_gap_risk": 34.68,
+      "teenage_pregnancy_risk": 29.4
+    },
+    "county": "Marsabit",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 39.6,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 67.1,
+      "facility_delivery_pct": 59.3,
+      "fully_vaccinated_basic_pct": 68.8,
+      "modern_contraceptive_use_pct": 5.6,
+      "skilled_delivery_pct": 68.7,
+      "teenage_pregnancy_pct": 29.4,
+      "unmet_need_family_planning_pct": 37.6
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "High unmet need for family planning",
+      "Low modern contraceptive use",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 39.9,
+      "family_planning_need_risk": 37.08,
+      "maternal_care_gap_risk": 48.43,
+      "teenage_pregnancy_risk": 18.5
+    },
+    "county": "Turkana",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 39.4,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 57.7,
+      "facility_delivery_pct": 43.2,
+      "fully_vaccinated_basic_pct": 60.1,
+      "modern_contraceptive_use_pct": 30.7,
+      "skilled_delivery_pct": 52.6,
+      "teenage_pregnancy_pct": 18.5,
+      "unmet_need_family_planning_pct": 15.6
+    },
+    "reason_flags": [
+      "Low modern contraceptive use",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 26.5,
+      "family_planning_need_risk": 50.88,
+      "maternal_care_gap_risk": 42.53,
+      "teenage_pregnancy_risk": 17.6
+    },
+    "county": "Tana River",
+    "health_need_level": "Moderate Health Need",
+    "health_need_score": 37.67,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 61.2,
+      "facility_delivery_pct": 51.1,
+      "fully_vaccinated_basic_pct": 73.5,
+      "modern_contraceptive_use_pct": 23.2,
+      "skilled_delivery_pct": 59.2,
+      "teenage_pregnancy_pct": 17.6,
+      "unmet_need_family_planning_pct": 33.6
+    },
+    "reason_flags": [
+      "High unmet need for family planning",
+      "Low modern contraceptive use",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 25.1,
+      "family_planning_need_risk": 28.0,
+      "maternal_care_gap_risk": 36.85,
+      "teenage_pregnancy_risk": 28.1
+    },
+    "county": "Narok",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 30.97,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 55.3,
+      "facility_delivery_pct": 64.2,
+      "fully_vaccinated_basic_pct": 74.9,
+      "modern_contraceptive_use_pct": 52.2,
+      "skilled_delivery_pct": 70.1,
+      "teenage_pregnancy_pct": 28.1,
+      "unmet_need_family_planning_pct": 14.8
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "Low skilled delivery coverage",
+      "Low facility delivery coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 30.3,
+      "family_planning_need_risk": 44.9,
+      "maternal_care_gap_risk": 26.62,
+      "teenage_pregnancy_risk": 16.7
+    },
+    "county": "Isiolo",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 30.44,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 52.9,
+      "facility_delivery_pct": 83.7,
+      "fully_vaccinated_basic_pct": 69.7,
+      "modern_contraceptive_use_pct": 28.7,
+      "skilled_delivery_pct": 85.0,
+      "teenage_pregnancy_pct": 16.7,
+      "unmet_need_family_planning_pct": 27.3
+    },
+    "reason_flags": [
+      "High unmet need for family planning",
+      "Low modern contraceptive use",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 15.2,
+      "family_planning_need_risk": 30.88,
+      "maternal_care_gap_risk": 36.23,
+      "teenage_pregnancy_risk": 20.3
+    },
+    "county": "Baringo",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 28.3,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 49.4,
+      "facility_delivery_pct": 58.1,
+      "fully_vaccinated_basic_pct": 84.8,
+      "modern_contraceptive_use_pct": 47.7,
+      "skilled_delivery_pct": 83.0,
+      "teenage_pregnancy_pct": 20.3,
+      "unmet_need_family_planning_pct": 16.6
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "Low modern contraceptive use",
+      "Low ANC 4+ visit coverage",
+      "Low facility delivery coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 29.4,
+      "family_planning_need_risk": 40.8,
+      "maternal_care_gap_risk": 18.35,
+      "teenage_pregnancy_risk": 14.8
+    },
+    "county": "Kwale",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 25.64,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 71.9,
+      "facility_delivery_pct": 84.1,
+      "fully_vaccinated_basic_pct": 70.6,
+      "modern_contraceptive_use_pct": 34.6,
+      "skilled_delivery_pct": 89.3,
+      "teenage_pregnancy_pct": 14.8,
+      "unmet_need_family_planning_pct": 24.4
+    },
+    "reason_flags": [
+      "High unmet need for family planning",
+      "Low modern contraceptive use"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 16.1,
+      "family_planning_need_risk": 26.9,
+      "maternal_care_gap_risk": 33.52,
+      "teenage_pregnancy_risk": 9.0
+    },
+    "county": "Bomet",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 24.7,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 53.3,
+      "facility_delivery_pct": 56.5,
+      "fully_vaccinated_basic_pct": 83.9,
+      "modern_contraceptive_use_pct": 57.8,
+      "skilled_delivery_pct": 88.2,
+      "teenage_pregnancy_pct": 9.0,
+      "unmet_need_family_planning_pct": 16.7
+    },
+    "reason_flags": [
+      "Low facility delivery coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 38.7,
+      "family_planning_need_risk": 24.58,
+      "maternal_care_gap_risk": 16.91,
+      "teenage_pregnancy_risk": 21.8
+    },
+    "county": "Kajiado",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 23.92,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 81.2,
+      "facility_delivery_pct": 82.7,
+      "fully_vaccinated_basic_pct": 61.3,
+      "modern_contraceptive_use_pct": 57.3,
+      "skilled_delivery_pct": 85.3,
+      "teenage_pregnancy_pct": 21.8,
+      "unmet_need_family_planning_pct": 12.5
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 18.1,
+      "family_planning_need_risk": 16.8,
+      "maternal_care_gap_risk": 30.95,
+      "teenage_pregnancy_risk": 23.6
+    },
+    "county": "Meru",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 23.74,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 45.0,
+      "facility_delivery_pct": 71.6,
+      "fully_vaccinated_basic_pct": 81.9,
+      "modern_contraceptive_use_pct": 69.7,
+      "skilled_delivery_pct": 90.9,
+      "teenage_pregnancy_pct": 23.6,
+      "unmet_need_family_planning_pct": 7.8
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "Low ANC 4+ visit coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 30.2,
+      "family_planning_need_risk": 24.5,
+      "maternal_care_gap_risk": 22.23,
+      "teenage_pregnancy_risk": 12.1
+    },
+    "county": "Elgeyo Marakwet",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 22.87,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 51.5,
+      "facility_delivery_pct": 85.4,
+      "fully_vaccinated_basic_pct": 69.8,
+      "modern_contraceptive_use_pct": 59.0,
+      "skilled_delivery_pct": 97.5,
+      "teenage_pregnancy_pct": 12.1,
+      "unmet_need_family_planning_pct": 13.5
+    },
+    "reason_flags": [
+      "Low basic vaccination coverage"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 11.9,
+      "family_planning_need_risk": 39.22,
+      "maternal_care_gap_risk": 18.68,
+      "teenage_pregnancy_risk": 20.9
+    },
+    "county": "Siaya",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 22.79,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 65.1,
+      "facility_delivery_pct": 84.4,
+      "fully_vaccinated_basic_pct": 88.1,
+      "modern_contraceptive_use_pct": 42.9,
+      "skilled_delivery_pct": 94.9,
+      "teenage_pregnancy_pct": 20.9,
+      "unmet_need_family_planning_pct": 27.3
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "High unmet need for family planning",
+      "Low modern contraceptive use"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 24.2,
+      "family_planning_need_risk": 28.48,
+      "maternal_care_gap_risk": 18.08,
+      "teenage_pregnancy_risk": 23.2
+    },
+    "county": "Homa Bay",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 22.67,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 68.8,
+      "facility_delivery_pct": 86.4,
+      "fully_vaccinated_basic_pct": 75.8,
+      "modern_contraceptive_use_pct": 54.3,
+      "skilled_delivery_pct": 91.2,
+      "teenage_pregnancy_pct": 23.2,
+      "unmet_need_family_planning_pct": 17.0
+    },
+    "reason_flags": [
+      "High teenage pregnancy"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 27.5,
+      "family_planning_need_risk": 25.66,
+      "maternal_care_gap_risk": 23.17,
+      "teenage_pregnancy_risk": 9.2
+    },
+    "county": "Kitui",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 22.56,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 68.2,
+      "facility_delivery_pct": 76.2,
+      "fully_vaccinated_basic_pct": 72.5,
+      "modern_contraceptive_use_pct": 62.4,
+      "skilled_delivery_pct": 86.0,
+      "teenage_pregnancy_pct": 9.2,
+      "unmet_need_family_planning_pct": 17.7
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 27.7,
+      "family_planning_need_risk": 34.4,
+      "maternal_care_gap_risk": 15.86,
+      "teenage_pregnancy_risk": 13.7
+    },
+    "county": "Lamu",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 22.54,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 70.5,
+      "facility_delivery_pct": 90.3,
+      "fully_vaccinated_basic_pct": 72.3,
+      "modern_contraceptive_use_pct": 39.2,
+      "skilled_delivery_pct": 92.5,
+      "teenage_pregnancy_pct": 13.7,
+      "unmet_need_family_planning_pct": 16.8
+    },
+    "reason_flags": [
+      "Low modern contraceptive use"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 14.4,
+      "family_planning_need_risk": 30.18,
+      "maternal_care_gap_risk": 20.36,
+      "teenage_pregnancy_risk": 23.0
+    },
+    "county": "Migori",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 22.02,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 58.5,
+      "facility_delivery_pct": 89.2,
+      "fully_vaccinated_basic_pct": 85.6,
+      "modern_contraceptive_use_pct": 54.7,
+      "skilled_delivery_pct": 92.6,
+      "teenage_pregnancy_pct": 23.0,
+      "unmet_need_family_planning_pct": 20.1
+    },
+    "reason_flags": [
+      "High teenage pregnancy",
+      "High unmet need for family planning"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 18.1,
+      "family_planning_need_risk": 29.0,
+      "maternal_care_gap_risk": 19.48,
+      "teenage_pregnancy_risk": 18.3
+    },
+    "county": "Busia",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 21.41,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 70.7,
+      "facility_delivery_pct": 83.7,
+      "fully_vaccinated_basic_pct": 81.9,
+      "modern_contraceptive_use_pct": 55.4,
+      "skilled_delivery_pct": 87.6,
+      "teenage_pregnancy_pct": 18.3,
+      "unmet_need_family_planning_pct": 18.6
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 15.3,
+      "family_planning_need_risk": 26.26,
+      "maternal_care_gap_risk": 20.27,
+      "teenage_pregnancy_risk": 14.5
+    },
+    "county": "Kericho",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 19.91,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 58.6,
+      "facility_delivery_pct": 89.7,
+      "fully_vaccinated_basic_pct": 84.7,
+      "modern_contraceptive_use_pct": 60.0,
+      "skilled_delivery_pct": 92.3,
+      "teenage_pregnancy_pct": 14.5,
+      "unmet_need_family_planning_pct": 17.1
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 22.4,
+      "family_planning_need_risk": 22.0,
+      "maternal_care_gap_risk": 17.95,
+      "teenage_pregnancy_risk": 17.8
+    },
+    "county": "Trans Nzoia",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 19.83,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 68.1,
+      "facility_delivery_pct": 85.2,
+      "fully_vaccinated_basic_pct": 77.6,
+      "modern_contraceptive_use_pct": 65.4,
+      "skilled_delivery_pct": 93.3,
+      "teenage_pregnancy_pct": 17.8,
+      "unmet_need_family_planning_pct": 13.6
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 10.2,
+      "family_planning_need_risk": 26.62,
+      "maternal_care_gap_risk": 23.51,
+      "teenage_pregnancy_risk": 10.5
+    },
+    "county": "Nandi",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 19.67,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 62.1,
+      "facility_delivery_pct": 80.9,
+      "fully_vaccinated_basic_pct": 89.8,
+      "modern_contraceptive_use_pct": 60.0,
+      "skilled_delivery_pct": 87.1,
+      "teenage_pregnancy_pct": 10.5,
+      "unmet_need_family_planning_pct": 17.7
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 10.2,
+      "family_planning_need_risk": 32.86,
+      "maternal_care_gap_risk": 18.23,
+      "teenage_pregnancy_risk": 12.5
+    },
+    "county": "Kilifi",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 19.42,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 77.3,
+      "facility_delivery_pct": 83.8,
+      "fully_vaccinated_basic_pct": 89.8,
+      "modern_contraceptive_use_pct": 44.7,
+      "skilled_delivery_pct": 84.5,
+      "teenage_pregnancy_pct": 12.5,
+      "unmet_need_family_planning_pct": 17.9
+    },
+    "reason_flags": [
+      "Low modern contraceptive use"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 11.8,
+      "family_planning_need_risk": 23.28,
+      "maternal_care_gap_risk": 20.31,
+      "teenage_pregnancy_risk": 18.6
+    },
+    "county": "Bungoma",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 19.1,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 72.5,
+      "facility_delivery_pct": 79.3,
+      "fully_vaccinated_basic_pct": 88.2,
+      "modern_contraceptive_use_pct": 63.7,
+      "skilled_delivery_pct": 87.2,
+      "teenage_pregnancy_pct": 18.6,
+      "unmet_need_family_planning_pct": 14.6
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 10.3,
+      "family_planning_need_risk": 23.54,
+      "maternal_care_gap_risk": 22.53,
+      "teenage_pregnancy_risk": 14.2
+    },
+    "county": "Kisii",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 19.09,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 62.7,
+      "facility_delivery_pct": 76.0,
+      "fully_vaccinated_basic_pct": 89.7,
+      "modern_contraceptive_use_pct": 63.5,
+      "skilled_delivery_pct": 93.5,
+      "teenage_pregnancy_pct": 14.2,
+      "unmet_need_family_planning_pct": 14.9
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 21.1,
+      "family_planning_need_risk": 27.2,
+      "maternal_care_gap_risk": 15.26,
+      "teenage_pregnancy_risk": 11.1
+    },
+    "county": "Kisumu",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 18.79,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 63.3,
+      "facility_delivery_pct": 94.4,
+      "fully_vaccinated_basic_pct": 78.9,
+      "modern_contraceptive_use_pct": 56.6,
+      "skilled_delivery_pct": 97.9,
+      "teenage_pregnancy_pct": 11.1,
+      "unmet_need_family_planning_pct": 16.4
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 17.3,
+      "family_planning_need_risk": 23.62,
+      "maternal_care_gap_risk": 17.11,
+      "teenage_pregnancy_risk": 15.5
+    },
+    "county": "Nyamira",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 18.53,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 65.8,
+      "facility_delivery_pct": 91.5,
+      "fully_vaccinated_basic_pct": 82.7,
+      "modern_contraceptive_use_pct": 64.8,
+      "skilled_delivery_pct": 92.6,
+      "teenage_pregnancy_pct": 15.5,
+      "unmet_need_family_planning_pct": 15.9
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 6.6,
+      "family_planning_need_risk": 34.62,
+      "maternal_care_gap_risk": 15.49,
+      "teenage_pregnancy_risk": 10.8
+    },
+    "county": "Mombasa",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 17.79,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 65.3,
+      "facility_delivery_pct": 94.1,
+      "fully_vaccinated_basic_pct": 93.4,
+      "modern_contraceptive_use_pct": 42.1,
+      "skilled_delivery_pct": 95.5,
+      "teenage_pregnancy_pct": 10.8,
+      "unmet_need_family_planning_pct": 19.1
+    },
+    "reason_flags": [
+      "Low modern contraceptive use"
+    ]
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 15.3,
+      "family_planning_need_risk": 21.88,
+      "maternal_care_gap_risk": 15.8,
+      "teenage_pregnancy_risk": 18.4
+    },
+    "county": "Taita Taveta",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 17.61,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 64.9,
+      "facility_delivery_pct": 93.3,
+      "fully_vaccinated_basic_pct": 84.7,
+      "modern_contraceptive_use_pct": 64.5,
+      "skilled_delivery_pct": 95.7,
+      "teenage_pregnancy_pct": 18.4,
+      "unmet_need_family_planning_pct": 12.8
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 18.0,
+      "family_planning_need_risk": 20.72,
+      "maternal_care_gap_risk": 14.84,
+      "teenage_pregnancy_risk": 11.1
+    },
+    "county": "Makueni",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 16.38,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 75.7,
+      "facility_delivery_pct": 88.1,
+      "fully_vaccinated_basic_pct": 82.0,
+      "modern_contraceptive_use_pct": 64.4,
+      "skilled_delivery_pct": 92.1,
+      "teenage_pregnancy_pct": 11.1,
+      "unmet_need_family_planning_pct": 10.8
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 16.3,
+      "family_planning_need_risk": 17.02,
+      "maternal_care_gap_risk": 18.54,
+      "teenage_pregnancy_risk": 9.1
+    },
+    "county": "Laikipia",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 16.29,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 65.5,
+      "facility_delivery_pct": 87.1,
+      "fully_vaccinated_basic_pct": 83.7,
+      "modern_contraceptive_use_pct": 64.5,
+      "skilled_delivery_pct": 92.6,
+      "teenage_pregnancy_pct": 9.1,
+      "unmet_need_family_planning_pct": 4.7
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 5.1,
+      "family_planning_need_risk": 18.66,
+      "maternal_care_gap_risk": 22.12,
+      "teenage_pregnancy_risk": 9.9
+    },
+    "county": "Tharaka Nithi",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 16.02,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 63.2,
+      "facility_delivery_pct": 74.9,
+      "fully_vaccinated_basic_pct": 94.9,
+      "modern_contraceptive_use_pct": 67.9,
+      "skilled_delivery_pct": 95.1,
+      "teenage_pregnancy_pct": 9.9,
+      "unmet_need_family_planning_pct": 9.7
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 22.8,
+      "family_planning_need_risk": 25.02,
+      "maternal_care_gap_risk": 9.01,
+      "teenage_pregnancy_risk": 8.4
+    },
+    "county": "Nairobi City",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 15.68,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 80.5,
+      "facility_delivery_pct": 93.4,
+      "fully_vaccinated_basic_pct": 77.2,
+      "modern_contraceptive_use_pct": 56.2,
+      "skilled_delivery_pct": 99.4,
+      "teenage_pregnancy_pct": 8.4,
+      "unmet_need_family_planning_pct": 12.5
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 9.3,
+      "family_planning_need_risk": 22.68,
+      "maternal_care_gap_risk": 13.85,
+      "teenage_pregnancy_risk": 15.1
+    },
+    "county": "Kakamega",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 15.33,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 73.3,
+      "facility_delivery_pct": 90.0,
+      "fully_vaccinated_basic_pct": 90.7,
+      "modern_contraceptive_use_pct": 63.4,
+      "skilled_delivery_pct": 95.7,
+      "teenage_pregnancy_pct": 15.1,
+      "unmet_need_family_planning_pct": 13.4
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 10.5,
+      "family_planning_need_risk": 22.9,
+      "maternal_care_gap_risk": 14.18,
+      "teenage_pregnancy_risk": 10.7
+    },
+    "county": "Uasin Gishu",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 15.1,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 71.9,
+      "facility_delivery_pct": 91.0,
+      "fully_vaccinated_basic_pct": 89.5,
+      "modern_contraceptive_use_pct": 62.7,
+      "skilled_delivery_pct": 95.3,
+      "teenage_pregnancy_pct": 10.7,
+      "unmet_need_family_planning_pct": 13.3
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 12.2,
+      "family_planning_need_risk": 17.52,
+      "maternal_care_gap_risk": 15.49,
+      "teenage_pregnancy_risk": 11.9
+    },
+    "county": "Kiambu",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 14.8,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 66.8,
+      "facility_delivery_pct": 89.2,
+      "fully_vaccinated_basic_pct": 87.8,
+      "modern_contraceptive_use_pct": 68.2,
+      "skilled_delivery_pct": 98.2,
+      "teenage_pregnancy_pct": 11.9,
+      "unmet_need_family_planning_pct": 8.0
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 4.7,
+      "family_planning_need_risk": 16.26,
+      "maternal_care_gap_risk": 20.75,
+      "teenage_pregnancy_risk": 7.4
+    },
+    "county": "Murang'a",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 14.42,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 58.3,
+      "facility_delivery_pct": 83.9,
+      "fully_vaccinated_basic_pct": 95.3,
+      "modern_contraceptive_use_pct": 67.3,
+      "skilled_delivery_pct": 96.2,
+      "teenage_pregnancy_pct": 7.4,
+      "unmet_need_family_planning_pct": 5.3
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 9.3,
+      "family_planning_need_risk": 11.24,
+      "maternal_care_gap_risk": 18.7,
+      "teenage_pregnancy_risk": 14.4
+    },
+    "county": "Embu",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 14.31,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 62.0,
+      "facility_delivery_pct": 86.3,
+      "fully_vaccinated_basic_pct": 90.7,
+      "modern_contraceptive_use_pct": 75.2,
+      "skilled_delivery_pct": 96.3,
+      "teenage_pregnancy_pct": 14.4,
+      "unmet_need_family_planning_pct": 2.2
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 8.5,
+      "family_planning_need_risk": 18.34,
+      "maternal_care_gap_risk": 13.57,
+      "teenage_pregnancy_risk": 17.3
+    },
+    "county": "Nakuru",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 14.31,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 73.4,
+      "facility_delivery_pct": 93.5,
+      "fully_vaccinated_basic_pct": 91.5,
+      "modern_contraceptive_use_pct": 66.6,
+      "skilled_delivery_pct": 93.4,
+      "teenage_pregnancy_pct": 17.3,
+      "unmet_need_family_planning_pct": 8.3
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 12.7,
+      "family_planning_need_risk": 15.7,
+      "maternal_care_gap_risk": 14.81,
+      "teenage_pregnancy_risk": 7.3
+    },
+    "county": "Kirinyaga",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 13.48,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 67.6,
+      "facility_delivery_pct": 91.6,
+      "fully_vaccinated_basic_pct": 87.3,
+      "modern_contraceptive_use_pct": 70.8,
+      "skilled_delivery_pct": 97.3,
+      "teenage_pregnancy_pct": 7.3,
+      "unmet_need_family_planning_pct": 6.7
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 12.2,
+      "family_planning_need_risk": 17.46,
+      "maternal_care_gap_risk": 11.8,
+      "teenage_pregnancy_risk": 11.3
+    },
+    "county": "Machakos",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 13.22,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 76.9,
+      "facility_delivery_pct": 93.1,
+      "fully_vaccinated_basic_pct": 87.8,
+      "modern_contraceptive_use_pct": 66.4,
+      "skilled_delivery_pct": 95.3,
+      "teenage_pregnancy_pct": 11.3,
+      "unmet_need_family_planning_pct": 6.7
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 4.1,
+      "family_planning_need_risk": 26.94,
+      "maternal_care_gap_risk": 10.92,
+      "teenage_pregnancy_risk": 7.7
+    },
+    "county": "Vihiga",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 13.08,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 79.4,
+      "facility_delivery_pct": 90.9,
+      "fully_vaccinated_basic_pct": 95.9,
+      "modern_contraceptive_use_pct": 60.1,
+      "skilled_delivery_pct": 97.2,
+      "teenage_pregnancy_pct": 7.7,
+      "unmet_need_family_planning_pct": 18.3
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 5.1,
+      "family_planning_need_risk": 18.48,
+      "maternal_care_gap_risk": 15.9,
+      "teenage_pregnancy_risk": 5.2
+    },
+    "county": "Nyandarua",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 12.78,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 60.6,
+      "facility_delivery_pct": 95.3,
+      "fully_vaccinated_basic_pct": 94.9,
+      "modern_contraceptive_use_pct": 66.7,
+      "skilled_delivery_pct": 98.0,
+      "teenage_pregnancy_pct": 5.2,
+      "unmet_need_family_planning_pct": 8.6
+    },
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "child_immunization_gap_risk": 21.8,
+      "family_planning_need_risk": 14.74,
+      "maternal_care_gap_risk": 6.82,
+      "teenage_pregnancy_risk": 4.5
+    },
+    "county": "Nyeri",
+    "health_need_level": "Lower Health Need",
+    "health_need_score": 11.45,
+    "input_metrics": {
+      "anc_4plus_visits_pct": 82.2,
+      "facility_delivery_pct": 99.1,
+      "fully_vaccinated_basic_pct": 78.2,
+      "modern_contraceptive_use_pct": 70.5,
+      "skilled_delivery_pct": 99.1,
+      "teenage_pregnancy_pct": 4.5,
+      "unmet_need_family_planning_pct": 4.9
+    },
+    "reason_flags": []
+  }
+]
