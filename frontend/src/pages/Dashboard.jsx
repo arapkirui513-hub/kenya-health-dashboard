@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import axios from "axios"
 import { API_BASE } from "../config/api"
+import { wakeBackend } from "../config/wakeBackend"
 import LazySection from "../components/LazySection"
 import dashboardData from "../data/snapshot/dashboard-data.json"
 import {
@@ -108,11 +109,9 @@ function Dashboard() {
   const facilities = facilityResponse.results
   const facilityTotal = facilityResponse.total
 
-  // Wake the backend as soon as the page opens, so it is usually ready by the
+  // Wake the backend once the page has loaded, so it is usually ready by the
   // time a visitor scrolls to the Facility Finder. Failure is harmless.
-  useEffect(() => {
-    axios.get(`${API_BASE}/health`).catch(() => {})
-  }, [])
+  useEffect(() => wakeBackend(`${API_BASE}/health`), [])
 
   useEffect(() => {
     if (!facilityFinderVisible) {
