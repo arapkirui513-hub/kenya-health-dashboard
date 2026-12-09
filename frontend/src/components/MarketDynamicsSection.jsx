@@ -1,8 +1,6 @@
-﻿import { useEffect, useMemo, useState } from "react"
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://kenya-health-dashboard-api.onrender.com"
+﻿import { useMemo } from "react"
+import counties from "../data/snapshot/counties.json"
+import accessDensity from "../data/snapshot/access-density.json"
 
 function pct(value, total) {
   if (!total || total === 0) return 0
@@ -47,45 +45,6 @@ function getMarketInterpretation(county) {
 }
 
 export default function MarketDynamicsSection() {
-  const [counties, setCounties] = useState([])
-  const [accessDensity, setAccessDensity] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    async function loadMarketData() {
-      try {
-        setLoading(true)
-        setError("")
-
-        const [countiesResponse, accessResponse] = await Promise.all([
-          fetch(`${API_BASE_URL}/counties`),
-          fetch(`${API_BASE_URL}/access-density`),
-        ])
-
-        if (!countiesResponse.ok) {
-          throw new Error("Could not load county ownership data. The backend may still be waking up. Please refresh or try again in a moment.")
-        }
-
-        if (!accessResponse.ok) {
-          throw new Error("Could not load access density data. The backend may still be waking up. Please refresh or try again in a moment.")
-        }
-
-        const countiesData = await countiesResponse.json()
-        const accessData = await accessResponse.json()
-
-        setCounties(countiesData)
-        setAccessDensity(accessData)
-      } catch (err) {
-        setError(err.message || "Unable to load market dynamics data. Please refresh or try again in a moment.")
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadMarketData()
-  }, [])
-
   const marketData = useMemo(() => {
     const densityByCounty = new Map(
       accessDensity.map((item) => [
@@ -125,7 +84,7 @@ export default function MarketDynamicsSection() {
         }
       })
       .filter((county) => county.total > 0)
-  }, [counties, accessDensity])
+  }, [])
 
   const mostPrivate = [...marketData]
     .sort((a, b) => b.privateShare - a.privateShare)
@@ -149,22 +108,6 @@ export default function MarketDynamicsSection() {
       return b.imbalanceScore - a.imbalanceScore
     })
     .slice(0, 5)
-
-  if (loading) {
-    return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-sm text-slate-500">Loading ownership and market dynamics. This may take a moment if the backend is waking up.</p>
-      </section>
-    )
-  }
-
-  if (error) {
-    return (
-      <section className="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <p className="text-sm font-medium text-red-700">{error}</p>
-      </section>
-    )
-  }
 
   return (
     <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
