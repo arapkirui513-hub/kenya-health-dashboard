@@ -67,7 +67,7 @@ Infrastructure:
 
 - Vercel frontend deployment
 - Render backend deployment
-- GitHub Actions keep-awake workflow
+- Static snapshot of aggregate data bundled with the frontend, so pages render without waiting for the backend to start
 - GitHub release/version documentation
 
 ## Production Performance
