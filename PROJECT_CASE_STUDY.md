@@ -271,7 +271,7 @@ Key additions include:
 - County Explorer integration
 - Backend API endpoint (`/need-access-gap-index`)
 - Frontend visualization and interpretation
-- Production-ready portfolio release
+- Public portfolio release (live demo)
 
 This release demonstrates how public health datasets can be transformed into practical planning intelligence that supports evidence-based resource allocation and county-level decision-making.
 

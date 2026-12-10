@@ -1,6 +1,6 @@
 ﻿# Kenya Health Facilities Dashboard
 
-> **Status:** Active
+> **Status:** Live demo · public data (facility records, 2019 census population, KDHS 2022) · planning signals for human review
 
 ## Healthcare Planning Intelligence for Facility Access, Service Gaps, and Health Need in Kenya
 
@@ -15,6 +15,18 @@ To what extent does the county-level distribution of healthcare facilities in Ke
 Instead of presenting raw facility records alone, the system turns fragmented public datasets into planning signals that can support county comparison, access review, service-gap analysis, ownership assessment, and health-need prioritization.
 
 ---
+
+## Evidence at a Glance
+
+| Claim | Evidence | Type |
+|---|---|---|
+| The dashboard is publicly reachable | [kenya-health-dashboard.vercel.app](https://kenya-health-dashboard.vercel.app/) returned 200 on 10 Dec 2026 | Live demo |
+| The API serves the same data | [`/health`](https://kenya-health-dashboard-api.onrender.com/health) returned 200 on 10 Dec 2026, after a 52 s cold start on Render's free tier | Live demo |
+| Aggregates and snapshot stay consistent | 12 backend tests and 14 subtests passing (`pytest`, Python 3.12.10, 10 Dec 2026) | Local verification |
+| Index methods are written down | [Planning Priority](docs/PLANNING_PRIORITY_INDEX_METHODOLOGY.md) and [Health Need](docs/HEALTH_NEED_INDEX_METHODOLOGY.md) methodology notes | Documentation |
+| Write-up | [Case study on kevin-kirui.vercel.app](https://kevin-kirui.vercel.app/work/kenya-health-dashboard) | Portfolio |
+
+Not claimed: clinical use, official Ministry of Health figures, or validated resource-allocation decisions. The indices rank counties for a planner to examine; they do not decide where services should go.
 
 ## Live Project
 
@@ -373,6 +385,24 @@ https://kenya-health-dashboard-api.onrender.com/docs
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph Data["backend/data (public sources)"]
+        F[Facility records .xlsx]
+        P[2019 county population .csv]
+        K[KDHS 2022 indicators .csv]
+    end
+    Data --> L[data_loader.py<br/>pandas cleaning, indices]
+    L --> S[build_snapshot.py]
+    S --> J[Static JSON snapshot<br/>frontend/src/data/snapshot]
+    J --> UI[React + Vite dashboard<br/>Vercel]
+    L --> API[FastAPI + SlowAPI<br/>Render free tier]
+    API -->|facility search, CSV export| UI
+    T[test_snapshot.py] -. fails if snapshot is stale .-> J
+```
+
+Aggregate pages render from the committed snapshot, so they load without waiting for the Render backend to wake. Facility search and CSV export call the live API.
+
 ### Frontend
 
 * React
@@ -507,7 +537,7 @@ Key additions include:
 * County Explorer integration
 * Backend API support (`/need-access-gap-index`)
 * Frontend visualization and interpretation
-* Production-ready portfolio release
+* Public portfolio release (live demo)
 
 See `docs/V5_PRODUCTION_PORTFOLIO_RELEASE.md` for implementation details and release notes.
 
@@ -543,6 +573,16 @@ This project demonstrates applied data and product skills across:
 * Planning workflow design
 
 It shows how messy public health data can become a practical product layer for review, comparison, and planning.
+
+---
+
+## Known Limitations
+
+1. **Cold starts on the live API.** The backend is on Render's free tier; the first request after idle took 52 s on 10 Dec 2026. Aggregate pages avoid this through the static snapshot, but facility search and CSV export still wait.
+2. **Data is a fixed snapshot of public sources.** Population is the 2019 census and indicators are KDHS 2022. Figures do not update unless the files in `backend/data/` are replaced and the snapshot rebuilt.
+3. **Indices are designed, not validated.** The Planning Priority, Health Need and Need vs Access Gap indices use documented, hand-chosen weights. They have not been tested against health outcomes or reviewed by county planners.
+4. **Facility records may be incomplete or out of date.** Facility counts and service flags depend on the source registry, which can miss closures, new facilities or service changes.
+5. **Python version.** The pinned backend dependencies (pandas 2.2.2, numpy 2.0.2) install on Python 3.12 but not on 3.14, which has no prebuilt wheels for them.
 
 
 
