@@ -24,7 +24,7 @@ Instead of presenting raw facility records alone, the system turns fragmented pu
 | The API serves the same data | [`/health`](https://kenya-health-dashboard-api.onrender.com/health) returned 200 on 10 Dec 2026, after a 52 s cold start on Render's free tier | Live demo |
 | Aggregates and snapshot stay consistent | 12 backend tests and 14 subtests passing (`pytest`, Python 3.12.10, 10 Dec 2026) | Local verification |
 | Index methods are written down | [Planning Priority](docs/PLANNING_PRIORITY_INDEX_METHODOLOGY.md) and [Health Need](docs/HEALTH_NEED_INDEX_METHODOLOGY.md) methodology notes | Documentation |
-| Write-up | [Case study on kevin-kirui.vercel.app](https://kevin-kirui.vercel.app/work/kenya-health-dashboard) | Portfolio |
+| Write-up | [Case study on kevinkirui.engineer](https://kevinkirui.engineer/work/kenya-health-dashboard) | Portfolio |
 
 Not claimed: clinical use, official Ministry of Health figures, or validated resource-allocation decisions. The indices rank counties for a planner to examine; they do not decide where services should go.
 
