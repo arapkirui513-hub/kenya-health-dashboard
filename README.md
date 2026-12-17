@@ -1,5 +1,7 @@
 ﻿# Kenya Health Facilities Dashboard
 
+[![CI](https://github.com/arapkirui513-hub/kenya-health-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/arapkirui513-hub/kenya-health-dashboard/actions/workflows/ci.yml)
+
 > **Status:** Live demo · public data (facility records, 2019 census population, KDHS 2022) · planning signals for human review
 
 ## Healthcare Planning Intelligence for Facility Access, Service Gaps, and Health Need in Kenya
