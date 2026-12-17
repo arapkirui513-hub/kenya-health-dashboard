@@ -27,7 +27,9 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version-file: .python-version
+          # Minor version only: the exact patch in .python-version (used by the
+          # Render deploy) has no prebuilt runner image on ubuntu-latest.
+          python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements.txt
 
