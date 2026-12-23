@@ -42,3 +42,14 @@ Thumbs.db
 # backend/data/*.xls
 # backend/data/*.csv
 .venv312/
+.venv-dbt/
+
+# dbt and DuckDB local build artifacts
+analytics_dbt/.user.yml
+analytics_dbt/raw/
+analytics_dbt/target/
+analytics_dbt/logs/
+analytics_dbt/dbt_packages/
+analytics_dbt/*.duckdb
+analytics_dbt/*.duckdb.wal
+

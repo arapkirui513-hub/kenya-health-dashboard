@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: stg_facilities
+    description: "Cleaned Kenya health facility records normalized to canonical 47 county names with parsed boolean service flags."
+    columns:
+      - name: facility_code
+        description: "Unique facility identifier from the source facility dataset."
+        data_tests:
+          - not_null
+          - unique
+      - name: facility_name
+        description: "Name of the health facility."
+        data_tests:
+          - not_null
+      - name: county
+        description: "Canonical county name matching backend/utils.py normalize_county_name()."
+        data_tests:
+          - not_null
+      - name: province
+        description: "Legacy Kenyan province grouping retained from the source facility dataset."
+        data_tests:
+          - not_null
+      - name: ownership_category
+        description: "Grouped facility ownership category."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "Public"
+                  - "Private"
+                  - "Faith-Based"
+                  - "NGO"
+                  - "Community"
+                  - "Academic"
+      - name: facility_category
+        description: "Grouped facility tier/category."
+        data_tests:
+          - not_null
+
+  - name: stg_county_population
+    description: "KNBS 2019 Kenya county census population, households, land area, and population density."
+    columns:
+      - name: county
+        description: "Canonical county name."
+        data_tests:
+          - not_null
+          - unique
+      - name: population_2019
+        description: "2019 census county population."
+        data_tests:
+          - not_null
+      - name: households_2019
+        description: "2019 census household count."
+        data_tests:
+          - not_null
+      - name: area_km2
+        description: "County land area in square kilometers."
+        data_tests:
+          - not_null
+      - name: density_per_km2
+        description: "County population density per square kilometer."
+        data_tests:
+          - not_null
+
+  - name: stg_kdhs_2022
+    description: "KDHS 2022 Key Indicators Report county-level reproductive, maternal, and child immunization percentages."
+    columns:
+      - name: county
+        description: "Canonical county name."
+        data_tests:
+          - not_null
+          - unique
+      - name: teenage_pregnancy_pct
+        data_tests:
+          - not_null
+      - name: modern_contraceptive_use_pct
+        data_tests:
+          - not_null
+      - name: unmet_need_family_planning_pct
+        data_tests:
+          - not_null
+      - name: anc_4plus_visits_pct
+        data_tests:
+          - not_null
+      - name: skilled_delivery_pct
+        data_tests:
+          - not_null
+      - name: facility_delivery_pct
+        data_tests:
+          - not_null
+      - name: fully_vaccinated_basic_pct
+        data_tests:
+          - not_null

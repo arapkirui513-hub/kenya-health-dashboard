@@ -1,0 +1,27 @@
+name: "kenya_health_analytics"
+version: "1.0.0"
+config-version: 2
+
+profile: "kenya_health_duckdb"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  facilities_csv: "analytics_dbt/raw/facilities.csv"
+  county_population_csv: "backend/data/county_population.csv"
+  kdhs_2022_csv: "backend/data/kdhs_2022_county_indicators.csv"
+
+models:
+  kenya_health_analytics:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

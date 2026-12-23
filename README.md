@@ -421,6 +421,35 @@ Aggregate pages render from the committed snapshot, so they load without waiting
 * SlowAPI rate limiting
 * CSV export support
 
+### Analytics Layer (dbt + DuckDB)
+
+* `analytics_dbt/` models the three source datasets into SQL `staging`, `intermediate`, and `marts` layers using `dbt-duckdb` (local DuckDB, zero external database cost).
+* `DATA_DICTIONARY.md` defines every indicator's numerator, denominator, unit, transformation rule, and source limitation.
+* `backend/tests/test_dbt_parity.py` verifies parity between the DuckDB marts and `backend/data_loader.py` without changing the deployed FastAPI contract or static frontend snapshots.
+
+```text
+backend/data/cleaned_health_facilities_kenya.xlsx (10,483 rows)
+    -> analytics_dbt/scripts/prepare_raw.py -> analytics_dbt/raw/facilities.csv
+    -> stg_facilities
+backend/data/county_population.csv (47 counties, KNBS 2019) -> stg_county_population
+backend/data/kdhs_2022_county_indicators.csv (47 counties)  -> stg_kdhs_2022
+    -> int_county_facilities, int_county_access_density, int_county_health_need
+    -> mart_county_summary, mart_service_gap, mart_health_need,
+       mart_planning_priority, mart_need_access_gap
+```
+
+Run the dbt models, data quality tests, and backend parity tests from the repository root (PowerShell 5.1):
+
+```powershell
+python analytics_dbt\scripts\prepare_raw.py
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+dbt run --project-dir analytics_dbt --profiles-dir analytics_dbt
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+dbt test --project-dir analytics_dbt --profiles-dir analytics_dbt
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+python -m unittest discover -s backend/tests -t backend -v
+```
+
 ### Deployment
 
 * Frontend: Vercel
@@ -547,6 +576,7 @@ See `docs/V5_PRODUCTION_PORTFOLIO_RELEASE.md` for implementation details and rel
 
 ## Documentation
 
+* Consolidated data dictionary: `DATA_DICTIONARY.md`
 * V1 completion report: `docs/V1_COMPLETION_REPORT.md`
 * V2 completion report: `docs/V2_COMPLETION_REPORT.md`
 * V3 completion report: `docs/V3_COMPLETION_REPORT.md`

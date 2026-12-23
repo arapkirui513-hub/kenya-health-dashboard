@@ -1,0 +1,100 @@
+version: 2
+
+models:
+  - name: mart_county_summary
+    description: "County-level facility inventory, ownership breakdown, service counts, and population-adjusted density."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: total_facilities
+        data_tests:
+          - not_null
+      - name: population_2019
+        data_tests:
+          - not_null
+      - name: facilities_per_100k_population
+        data_tests:
+          - not_null
+      - name: coverage_score
+        data_tests:
+          - not_null
+
+  - name: mart_service_gap
+    description: "County-level service availability percentages across FP, IPD, HBC, C-IMCI, and ART plus mean coverage score."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: total_facilities
+        data_tests:
+          - not_null
+      - name: coverage_score
+        data_tests:
+          - not_null
+
+  - name: mart_health_need
+    description: "V4 County Health Need Index mart built from KDHS 2022 indicators."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: health_need_score
+        data_tests:
+          - not_null
+      - name: health_need_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "High Health Need"
+                  - "Moderate Health Need"
+                  - "Lower Health Need"
+
+  - name: mart_planning_priority
+    description: "V3 County Planning Priority Index mart combining access, service, ownership, and population pressure risks."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: national_rank
+        data_tests:
+          - not_null
+          - unique
+      - name: priority_score
+        data_tests:
+          - not_null
+      - name: priority_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "High"
+                  - "Medium"
+                  - "Low"
+
+  - name: mart_need_access_gap
+    description: "V5 County Need vs Access Gap Index mart combining health need, access weakness, service gap, and planning priority."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: need_access_gap_score
+        data_tests:
+          - not_null
+      - name: gap_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "High Gap Concern"
+                  - "Moderate Gap Concern"
+                  - "Lower Gap Concern"

@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: int_county_facilities
+    description: "County-level facility counts, ownership splits, service availability counts, and 5-service coverage score."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: total_facilities
+        data_tests:
+          - not_null
+      - name: coverage_score
+        data_tests:
+          - not_null
+
+  - name: int_county_access_density
+    description: "County facility totals joined with KNBS 2019 population to calculate facilities per 100,000 population."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: facilities_per_100k_population
+        data_tests:
+          - not_null
+      - name: public_facilities_per_100k_population
+        data_tests:
+          - not_null
+      - name: art_facilities_per_100k_population
+        data_tests:
+          - not_null
+
+  - name: int_county_health_need
+    description: "County-level V4 Health Need component risks and composite Health Need Score derived from KDHS 2022."
+    columns:
+      - name: county
+        data_tests:
+          - not_null
+          - unique
+      - name: health_need_score
+        data_tests:
+          - not_null

@@ -1,0 +1,150 @@
+"""Parity tests verifying analytics_dbt DuckDB marts match backend/data_loader.py.
+
+Run from the repository root after `prepare_raw.py` and `dbt run`:
+    python -m unittest discover -s backend/tests -t backend -v
+"""
+
+import importlib.util
+from pathlib import Path
+import unittest
+
+import data_loader
+from utils import normalize_county_name
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DUCKDB_PATH = REPO_ROOT / "analytics_dbt" / "kenya_health.duckdb"
+HAS_DUCKDB = importlib.util.find_spec("duckdb") is not None
+
+
+@unittest.skipUnless(
+    HAS_DUCKDB and DUCKDB_PATH.exists(),
+    "Requires duckdb and built analytics_dbt/kenya_health.duckdb (run prepare_raw.py and dbt run).",
+)
+class DbtParityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import duckdb
+
+        cls.conn = duckdb.connect(str(DUCKDB_PATH), read_only=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.conn.close()
+
+    def _query_by_county(self, table_name: str) -> dict[str, dict]:
+        cursor = self.conn.execute(f"select * from main.{table_name}")
+        columns = [desc[0] for desc in cursor.description]
+        rows = cursor.fetchall()
+        return {
+            row[columns.index("county")]: dict(zip(columns, row))
+            for row in rows
+        }
+
+    def test_county_summary_and_access_density_parity(self):
+        mart = self._query_by_county("mart_county_summary")
+        self.assertEqual(len(mart), 47)
+
+        for item in data_loader.get_county_breakdown():
+            county = normalize_county_name(item["county"])
+            row = mart[county]
+            with self.subTest(county=county):
+                self.assertEqual(row["province"], item["province"])
+                self.assertEqual(row["total_facilities"], item["total"])
+                self.assertEqual(row["public_facilities"], item["public"])
+                self.assertEqual(row["private_facilities"], item["private"])
+                self.assertEqual(row["faith_based_facilities"], item["faith_based"])
+                self.assertEqual(row["ngo_facilities"], item["ngo"])
+                self.assertEqual(row["community_facilities"], item["community"])
+                self.assertEqual(row["academic_facilities"], item["academic"])
+
+        for item in data_loader.get_access_density():
+            county = normalize_county_name(item["county"])
+            row = mart[county]
+            with self.subTest(county=county, layer="access_density"):
+                self.assertEqual(row["population_2019"], item["population_2019"])
+                self.assertAlmostEqual(
+                    row["facilities_per_100k_population"],
+                    item["facilities_per_100k_population"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["public_facilities_per_100k_population"],
+                    item["public_facilities_per_100k_population"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["art_facilities_per_100k_population"],
+                    item["art_facilities_per_100k_population"],
+                    delta=0.011,
+                )
+
+    def test_service_gap_parity(self):
+        mart = self._query_by_county("mart_service_gap")
+        self.assertEqual(len(mart), 47)
+
+        for item in data_loader.get_service_gap_score():
+            county = normalize_county_name(item["county"])
+            row = mart[county]
+            with self.subTest(county=county):
+                self.assertEqual(row["total_facilities"], item["total"])
+                for field in (
+                    "fp_coverage",
+                    "ipd_coverage",
+                    "hbc_coverage",
+                    "c_imci_coverage",
+                    "art_coverage",
+                    "coverage_score",
+                ):
+                    self.assertAlmostEqual(row[field], item[field], delta=0.11)
+
+    def test_health_need_index_parity(self):
+        mart = self._query_by_county("mart_health_need")
+        self.assertEqual(len(mart), 47)
+
+        for item in data_loader.get_health_need_index():
+            county = normalize_county_name(item["county"])
+            row = mart[county]
+            with self.subTest(county=county):
+                self.assertEqual(row["health_need_level"], item["health_need_level"])
+                self.assertAlmostEqual(
+                    row["health_need_score"], item["health_need_score"], delta=0.011
+                )
+                for field, value in item["component_scores"].items():
+                    self.assertAlmostEqual(row[field], value, delta=0.011)
+
+    def test_planning_priority_index_parity(self):
+        mart = self._query_by_county("mart_planning_priority")
+        self.assertEqual(len(mart), 47)
+
+        for item in data_loader.get_planning_priority_index():
+            county = normalize_county_name(item["county"])
+            row = mart[county]
+            with self.subTest(county=county):
+                self.assertEqual(row["priority_level"], item["priority_level"])
+                self.assertAlmostEqual(
+                    row["priority_score"], item["priority_score"], delta=0.02
+                )
+                for field, value in item["component_scores"].items():
+                    self.assertAlmostEqual(row[field], value, delta=0.02)
+
+    def test_need_access_gap_index_parity(self):
+        mart = self._query_by_county("mart_need_access_gap")
+        self.assertEqual(len(mart), 47)
+
+        for item in data_loader.get_need_access_gap_index():
+            county = normalize_county_name(item["county"])
+            row = mart[county]
+            with self.subTest(county=county):
+                self.assertEqual(row["gap_level"], item["gap_level"])
+                self.assertAlmostEqual(
+                    row["need_access_gap_score"],
+                    item["need_access_gap_score"],
+                    delta=0.02,
+                )
+                for field, value in item["component_scores"].items():
+                    self.assertAlmostEqual(row[field], value, delta=0.02)
+
+
+if __name__ == "__main__":
+    unittest.main()
