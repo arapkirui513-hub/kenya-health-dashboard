@@ -98,3 +98,48 @@ models:
                   - "High Gap Concern"
                   - "Moderate Gap Concern"
                   - "Lower Gap Concern"
+
+  - name: mart_national_benchmarks
+    description: "National Kenya health benchmarks combining KNBS 2026 population projections, bed and cot ratios per 1,000 people, NCD burden indicators, health spending projections, and existing KMFL facility totals."
+    columns:
+      - name: benchmark_scope
+        description: "Geographic scope label for the national benchmark row."
+        data_tests:
+          - not_null
+          - unique
+      - name: population_projection_2026
+        description: "KNBS mid-2026 national population projection."
+        data_tests:
+          - not_null
+      - name: kmfl_total_facilities
+        description: "Total health facilities aggregated from mart_county_summary."
+        data_tests:
+          - not_null
+      - name: knbs_total_hospital_beds_2025
+        description: "National hospital bed count reported in KNBS Economic Survey 2026."
+        data_tests:
+          - not_null
+      - name: beds_per_1k_pop_2026
+        description: "KNBS 2025 hospital beds per 1,000 projected mid-2026 population."
+        data_tests:
+          - not_null
+      - name: cots_per_1k_pop_2026
+        description: "KNBS 2025 hospital cots per 1,000 projected mid-2026 population."
+        data_tests:
+          - not_null
+      - name: beds_and_cots_per_1k_pop_2026
+        description: "Combined KNBS 2025 hospital beds and cots per 1,000 projected mid-2026 population."
+        data_tests:
+          - not_null
+      - name: hypertension_cases_2025
+        description: "Reported hypertension cases from KNBS Economic Survey 2026."
+        data_tests:
+          - not_null
+      - name: cancer_annual_new_cases_est
+        description: "Estimated annual new cancer cases from the National Cancer Registry."
+        data_tests:
+          - not_null
+      - name: combined_public_health_spending_ksh_bn_2025_26
+        description: "Combined national and county health spending projection for FY 2025/26 in KSh billions."
+        data_tests:
+          - not_null

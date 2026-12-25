@@ -13,6 +13,7 @@ This repository is a portfolio-stage public health analytics application built o
 | `backend/data/cleaned_health_facilities_kenya.xlsx` | 10,483 | 1 row per health facility | `Facility Code` (0 nulls, 0 duplicates) | Cleaned Kenya Master Facility List (KMFL/MFL) extract | Static extract retaining legacy administrative columns (`Province`, `District`, `Division`) alongside 47 counties. Service flags are binary availability markers and do not reflect staffing, stockouts, equipment uptime, or quality of care. |
 | `backend/data/county_population.csv` | 47 | 1 row per county | `county` (normalized) | Kenya National Bureau of Statistics (KNBS) 2019 Kenya Population and Housing Census | Total population sums to `47,564,296`. Using 2019 census denominators against a later facility snapshot and 2022 survey indicators introduces a multi-year temporal lag; per-100k rates may overstate current access in faster-growing counties. |
 | `backend/data/kdhs_2022_county_indicators.csv` | 47 | 1 row per county | `county` (normalized) | Kenya Demographic and Health Survey (KDHS) 2022 Key Indicators Report (KNBS, MOH, ICF) | County survey estimates carry sample-size uncertainty not modeled in this dashboard. Source file labels Nairobi as `Nairobi City`; `stg_kdhs_2022` preserves `county_source` and normalizes `county` to `Nairobi` for cross-mart joins. |
+| `analytics_dbt/data/seeds/national_health_context_2026.csv` | 11 | 1 row per national indicator | `indicator_id` (0 nulls, 0 duplicates) | KNBS 2019 Census, KNBS Economic Survey 2026, National Cancer Registry estimate | National-level reference benchmarks spanning 2019 census baseline, 2025 infrastructure/disease counts, FY 2025/26 spending projections, and mid-2026 population projections. Not disaggregated to county level. |
 
 ### County Name Normalization Rule
 
@@ -38,6 +39,9 @@ backend/data/county_population.csv
     -> staging.stg_county_population
 backend/data/kdhs_2022_county_indicators.csv
     -> staging.stg_kdhs_2022
+analytics_dbt/data/seeds/national_health_context_2026.csv
+    -> seed national_health_context_2026
+    -> staging.stg_national_health_context
 
 staging.*
     -> intermediate.int_county_facilities
@@ -48,6 +52,7 @@ staging.*
     -> marts.mart_health_need
     -> marts.mart_planning_priority
     -> marts.mart_need_access_gap
+    -> marts.mart_national_benchmarks
 
 Parity check:
     backend/tests/test_dbt_parity.py compares DuckDB marts against backend/data_loader.py
@@ -165,9 +170,28 @@ Mart: `mart_need_access_gap` | Endpoint: `GET /need-access-gap-index`
 
 ---
 
-## 9. Known Data and Architectural Limitations
+## 9. National Health Context Benchmarks (Phase 2)
 
-1. **Temporal alignment:** Facility records, KNBS 2019 population counts, and KDHS 2022 survey indicators come from different reference years.
+Mart: `mart_national_benchmarks` (via seed `national_health_context_2026` and staging view `stg_national_health_context`)
+
+| Indicator | Numerator / Formula | Denominator | Unit | Source / Caveat |
+| --- | --- | --- | --- | --- |
+| `population_projection_2026` | Mid-2026 national population projection (`54,227,015`) | None | People | KNBS. Used as modern denominator for national bed, disease, and spending benchmarks. |
+| `population_census_2019_baseline` | 2019 national census baseline (`47,600,000`) | None | People | KNBS 2019 Census rounded national total; 47-county sum in `mart_county_summary` is `47,564,296`. |
+| `beds_per_1k_pop_2026` | `knbs_total_hospital_beds_2025 * 1,000` (`106,300 * 1,000`) | `population_projection_2026` | Beds per 1,000 people (2 dp) | KNBS Economic Survey 2026 (+5.0% YoY). National benchmark; county-level bed registries remain incomplete. |
+| `cots_per_1k_pop_2026` | `knbs_total_hospital_cots_2025 * 1,000` (`12,200 * 1,000`) | `population_projection_2026` | Cots per 1,000 people (2 dp) | KNBS Economic Survey 2026 (+8.3% YoY). |
+| `beds_and_cots_per_1k_pop_2026` | `(knbs_total_hospital_beds_2025 + knbs_total_hospital_cots_2025) * 1,000` | `population_projection_2026` | Beds and cots per 1,000 people (2 dp) | Combined national inpatient capacity ratio. |
+| `knbs_referral_facilities_l4_to_l6_2025` | `facilities_level_4 + facilities_level_5 + facilities_level_6` (`1,188 + 37 + 7`) | None | Facilities | KNBS Economic Survey 2026 referral hospital tier counts alongside existing KMFL total (`10,483`). |
+| `hypertension_cases_per_100k_pop_2026` | `hypertension_cases_2025 * 100,000` (`1,562,124 * 100,000`) | `population_projection_2026` | Cases per 100,000 people (2 dp) | KNBS Economic Survey 2026 (up from `1,405,298` in 2021). Reflects reported cases, not full community prevalence. |
+| `cancer_new_cases_per_100k_pop_2026` | `cancer_annual_new_cases_est * 100,000` (`48,000 * 100,000`) | `population_projection_2026` | New cases per 100,000 people (2 dp) | National Cancer Registry annual estimate, led by breast and cervical cancers. |
+| `combined_public_health_spending_ksh_bn_2025_26` | `national_health_spending_ksh_bn_2025_26 + county_health_spending_ksh_bn_2025_26` (`150.9 + 133.4`) | None | KSh billions (2 dp) | KNBS Economic Survey 2026 projections (+22.8% national YoY, +23.3% county YoY). |
+| `public_health_spending_per_capita_ksh_2026` | `combined_public_health_spending_ksh_bn_2025_26 * 1,000,000,000` | `population_projection_2026` | KSh per person (2 dp) | Indicative projected public spending per projected resident. |
+
+---
+
+## 10. Known Data and Architectural Limitations
+
+1. **Temporal alignment:** Facility records, KNBS 2019 population counts, KDHS 2022 survey indicators, and KNBS 2025/2026 national benchmarks come from different reference years.
 2. **Facility capacity omitted from density:** A dispensary and a Level 5 referral hospital each count as `1` facility in `facilities_per_100k_population`.
 3. **County naming difference across legacy API responses:** `GET /counties`, `GET /access-density`, and `GET /planning-priority-index` return `Nairobi`, while `GET /county-health-needs` and `GET /need-access-gap-index` retain `Nairobi City` from `kdhs_2022_county_indicators.csv`. All `analytics_dbt` marts standardize `county` to `Nairobi` and preserve `county_source` where applicable.
 4. **Floating-point tie rounding:** Python `round()` uses round-half-to-even while DuckDB `round()` uses round-half-away-from-zero. `backend/tests/test_dbt_parity.py` enforces tight numeric tolerances (`<= 0.02` on composite scores) and exact category parity across all 47 counties.

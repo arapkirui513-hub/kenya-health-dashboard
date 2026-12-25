@@ -1,4 +1,4 @@
-﻿# Kenya Health Facilities Dashboard
+# Kenya Health Facilities Dashboard
 
 [![CI](https://github.com/arapkirui513-hub/kenya-health-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/arapkirui513-hub/kenya-health-dashboard/actions/workflows/ci.yml)
 
@@ -423,7 +423,7 @@ Aggregate pages render from the committed snapshot, so they load without waiting
 
 ### Analytics Layer (dbt + DuckDB)
 
-* `analytics_dbt/` models the three source datasets into SQL `staging`, `intermediate`, and `marts` layers using `dbt-duckdb` (local DuckDB, zero external database cost).
+* `analytics_dbt/` models the source datasets and national health context seed into SQL `staging`, `intermediate`, and `marts` layers using `dbt-duckdb` (local DuckDB, zero external database cost).
 * `DATA_DICTIONARY.md` defines every indicator's numerator, denominator, unit, transformation rule, and source limitation.
 * `backend/tests/test_dbt_parity.py` verifies parity between the DuckDB marts and `backend/data_loader.py` without changing the deployed FastAPI contract or static frontend snapshots.
 
@@ -433,15 +433,18 @@ backend/data/cleaned_health_facilities_kenya.xlsx (10,483 rows)
     -> stg_facilities
 backend/data/county_population.csv (47 counties, KNBS 2019) -> stg_county_population
 backend/data/kdhs_2022_county_indicators.csv (47 counties)  -> stg_kdhs_2022
+analytics_dbt/data/seeds/national_health_context_2026.csv   -> stg_national_health_context
     -> int_county_facilities, int_county_access_density, int_county_health_need
     -> mart_county_summary, mart_service_gap, mart_health_need,
-       mart_planning_priority, mart_need_access_gap
+       mart_planning_priority, mart_need_access_gap, mart_national_benchmarks
 ```
 
-Run the dbt models, data quality tests, and backend parity tests from the repository root (PowerShell 5.1):
+Run the dbt seed, models, data quality tests, and backend parity tests from the repository root (PowerShell 5.1):
 
 ```powershell
 python analytics_dbt\scripts\prepare_raw.py
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+dbt seed --project-dir analytics_dbt --profiles-dir analytics_dbt
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 dbt run --project-dir analytics_dbt --profiles-dir analytics_dbt
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
