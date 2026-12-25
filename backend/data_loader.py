@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 
 import numpy as np
@@ -10,9 +11,14 @@ from utils import normalize_county_name
 logger = logging.getLogger(__name__)
 
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = Path(__file__).parent / "data" / "cleaned_health_facilities_kenya.xlsx"
 POPULATION_FILE = Path(__file__).parent / "data" / "county_population.csv"
 KDHS_INDICATORS_FILE = Path(__file__).parent / "data" / "kdhs_2022_county_indicators.csv"
+DUCKDB_FILE = REPO_ROOT / "analytics_dbt" / "kenya_health.duckdb"
+NATIONAL_CONTEXT_SEED_FILE = (
+    REPO_ROOT / "analytics_dbt" / "data" / "seeds" / "national_health_context_2026.csv"
+)
 
 EXPECTED_COUNTY_COUNT = 47
 EXPECTED_POPULATION_TOTAL = 47_564_296
@@ -1547,4 +1553,156 @@ def get_need_access_gap_index():
         key=lambda item: item["need_access_gap_score"],
         reverse=True,
     )
+
+
+NATIONAL_BENCHMARKS_SQL = """
+select
+    beds_per_1k_pop_2026,
+    beds_per_1k_pop_2019_baseline as beds_per_1k_pop_2019,
+    kmfl_beds_per_1k_pop_2026 as kmfl_beds_per_1k_pop,
+    cots_per_1k_pop_2026,
+    beds_and_cots_per_1k_pop_2026,
+    knbs_referral_facilities_l4_to_l6_2025,
+    hypertension_cases_2025,
+    cancer_annual_new_cases_est,
+    combined_public_health_spending_ksh_bn_2025_26,
+    public_health_spending_per_capita_ksh_2026 as public_health_spending_per_capita_ksh
+from main.mart_national_benchmarks
+limit 1
+"""
+
+
+def _format_national_benchmarks_row(row_map):
+    """Cast mart_national_benchmarks fields to clean JSON-safe Python numbers."""
+    return {
+        "beds_per_1k_pop_2026": float(row_map["beds_per_1k_pop_2026"]),
+        "beds_per_1k_pop_2019": float(row_map["beds_per_1k_pop_2019"]),
+        "kmfl_beds_per_1k_pop": float(row_map["kmfl_beds_per_1k_pop"]),
+        "cots_per_1k_pop_2026": float(row_map["cots_per_1k_pop_2026"]),
+        "beds_and_cots_per_1k_pop_2026": float(row_map["beds_and_cots_per_1k_pop_2026"]),
+        "knbs_referral_facilities_l4_to_l6_2025": int(
+            row_map["knbs_referral_facilities_l4_to_l6_2025"]
+        ),
+        "hypertension_cases_2025": int(row_map["hypertension_cases_2025"]),
+        "cancer_annual_new_cases_est": int(row_map["cancer_annual_new_cases_est"]),
+        "combined_public_health_spending_ksh_bn_2025_26": float(
+            row_map["combined_public_health_spending_ksh_bn_2025_26"]
+        ),
+        "public_health_spending_per_capita_ksh": float(
+            row_map["public_health_spending_per_capita_ksh"]
+        ),
+    }
+
+
+def get_national_benchmarks(duckdb_path=None):
+    """Fetch national benchmarks from DuckDB main.mart_national_benchmarks.
+
+    Returns None gracefully if duckdb is unavailable, the database file does
+    not exist, or main.mart_national_benchmarks has not been built yet.
+    """
+    try:
+        import duckdb
+    except ImportError:
+        logger.info("duckdb package is not installed; returning national_benchmarks=None.")
+        return None
+
+    if duckdb_path is not None:
+        db_path = Path(duckdb_path)
+    else:
+        env_path = os.environ.get("DBT_DUCKDB_PATH")
+        db_path = Path(env_path) if env_path else DUCKDB_FILE
+
+    if not db_path.exists():
+        logger.info("DuckDB file not found at %s; returning national_benchmarks=None.", db_path)
+        return None
+
+    conn = None
+    try:
+        conn = duckdb.connect(str(db_path), read_only=True)
+        cursor = conn.execute(NATIONAL_BENCHMARKS_SQL)
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        columns = [desc[0] for desc in cursor.description]
+        return _format_national_benchmarks_row(dict(zip(columns, row)))
+    except Exception as exc:
+        logger.warning(
+            "Unable to query main.mart_national_benchmarks (%s); returning None.",
+            exc,
+        )
+        return None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def get_national_benchmarks_from_seed(seed_path=None):
+    """Compute national benchmarks directly from the committed KNBS 2026 seed CSV.
+
+    Used by build_snapshot.py as a deterministic fallback when DuckDB is not
+    installed or built (for example, in CI). Matches main.mart_national_benchmarks.
+    """
+    path = Path(seed_path) if seed_path is not None else NATIONAL_CONTEXT_SEED_FILE
+    if not path.exists():
+        return None
+
+    seed_df = pd.read_csv(path)
+    metrics = {
+        str(row["indicator_id"]).strip(): float(row["value"])
+        for _, row in seed_df.iterrows()
+    }
+
+    required_ids = (
+        "pop_projection_2026",
+        "pop_census_2019_baseline",
+        "hospital_beds_total",
+        "hospital_cots_total",
+        "facilities_level_4",
+        "facilities_level_5",
+        "facilities_level_6",
+        "hypertension_cases",
+        "cancer_annual_new_cases",
+        "health_spending_national",
+        "health_spending_county",
+    )
+    if any(key not in metrics for key in required_ids):
+        return None
+
+    facilities_df = load_facility_data()
+    kmfl_reported_beds = float(
+        pd.to_numeric(facilities_df["Beds"], errors="coerce").fillna(0).sum()
+    )
+
+    pop_2026 = metrics["pop_projection_2026"]
+    pop_2019 = metrics["pop_census_2019_baseline"]
+    knbs_beds = metrics["hospital_beds_total"]
+    knbs_cots = metrics["hospital_cots_total"]
+    combined_spend_bn = round(
+        metrics["health_spending_national"] + metrics["health_spending_county"], 2
+    )
+
+    return _format_national_benchmarks_row({
+        "beds_per_1k_pop_2026": round(knbs_beds * 1000.0 / pop_2026, 2),
+        "beds_per_1k_pop_2019": round(knbs_beds * 1000.0 / pop_2019, 2),
+        "kmfl_beds_per_1k_pop": round(kmfl_reported_beds * 1000.0 / pop_2026, 2),
+        "cots_per_1k_pop_2026": round(knbs_cots * 1000.0 / pop_2026, 2),
+        "beds_and_cots_per_1k_pop_2026": round(
+            (knbs_beds + knbs_cots) * 1000.0 / pop_2026, 2
+        ),
+        "knbs_referral_facilities_l4_to_l6_2025": int(
+            metrics["facilities_level_4"]
+            + metrics["facilities_level_5"]
+            + metrics["facilities_level_6"]
+        ),
+        "hypertension_cases_2025": int(metrics["hypertension_cases"]),
+        "cancer_annual_new_cases_est": int(metrics["cancer_annual_new_cases"]),
+        "combined_public_health_spending_ksh_bn_2025_26": combined_spend_bn,
+        "public_health_spending_per_capita_ksh": round(
+            (metrics["health_spending_national"] + metrics["health_spending_county"])
+            * 1_000_000_000.0
+            / pop_2026,
+            2,
+        ),
+    })
+
 

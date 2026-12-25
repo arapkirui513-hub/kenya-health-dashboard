@@ -544,6 +544,18 @@
       "count": 72
     }
   ],
+  "national_benchmarks": {
+    "beds_and_cots_per_1k_pop_2026": 2.19,
+    "beds_per_1k_pop_2019": 2.23,
+    "beds_per_1k_pop_2026": 1.96,
+    "cancer_annual_new_cases_est": 48000,
+    "combined_public_health_spending_ksh_bn_2025_26": 284.3,
+    "cots_per_1k_pop_2026": 0.22,
+    "hypertension_cases_2025": 1562124,
+    "kmfl_beds_per_1k_pop": 1.04,
+    "knbs_referral_facilities_l4_to_l6_2025": 1232,
+    "public_health_spending_per_capita_ksh": 5242.77
+  },
   "ownership": [
     {
       "category": "Public",

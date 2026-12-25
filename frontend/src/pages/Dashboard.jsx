@@ -4,6 +4,7 @@ import axios from "axios"
 import { API_BASE } from "../config/api"
 import { wakeBackend } from "../config/wakeBackend"
 import LazySection from "../components/LazySection"
+import NationalBenchmarksCard from "../components/NationalBenchmarksCard"
 import dashboardData from "../data/snapshot/dashboard-data.json"
 import {
   PieChart,
@@ -72,6 +73,7 @@ const {
   counties,
   services,
   service_gap_scores: serviceGapScores,
+  national_benchmarks: nationalBenchmarks = null,
 } = dashboardData
 
 function Dashboard() {
@@ -307,6 +309,8 @@ function Dashboard() {
                 description="Type groups"
               />
             </section>
+
+            <NationalBenchmarksCard benchmarks={nationalBenchmarks} />
 
             <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
               <h3 className="text-xl font-bold text-slate-950 sm:text-lg">

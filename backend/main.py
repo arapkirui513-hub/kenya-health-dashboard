@@ -1,4 +1,4 @@
-﻿import io
+import io
 
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,6 +23,7 @@ from data_loader import (
     get_planning_priority_index,
     get_health_need_index,
     get_need_access_gap_index,
+    get_national_benchmarks,
 )
 
 
@@ -145,6 +146,7 @@ def dashboard_data(request: Request):
         "counties": get_county_breakdown(),
         "services": get_service_breakdown(),
         "service_gap_scores": get_service_gap_score(),
+        "national_benchmarks": get_national_benchmarks(),
     }
 
 
