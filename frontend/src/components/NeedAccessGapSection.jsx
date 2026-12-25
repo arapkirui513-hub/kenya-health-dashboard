@@ -33,6 +33,13 @@ function normalizeGapLevel(level, score) {
   return "Lower"
 }
 
+const PLAIN_GAP_REASONS = {
+  "Elevated service gap": "Many clinics lack key services",
+  "High health need": "High maternal & child health need",
+  "High planning priority": "Ranks high on overall need",
+  "Low facility access per population": "Too few clinics for the population",
+}
+
 function getReasonFlags(row) {
   const flags =
     row.reason_flags ||
@@ -42,16 +49,16 @@ function getReasonFlags(row) {
     row.gap_reasons ||
     []
 
-  if (Array.isArray(flags)) return flags.filter(Boolean)
+  const list = Array.isArray(flags)
+    ? flags.filter(Boolean)
+    : typeof flags === "string"
+      ? flags
+          .split(",")
+          .map((flag) => flag.trim())
+          .filter(Boolean)
+      : []
 
-  if (typeof flags === "string") {
-    return flags
-      .split(",")
-      .map((flag) => flag.trim())
-      .filter(Boolean)
-  }
-
-  return []
+  return list.map((flag) => PLAIN_GAP_REASONS[flag] || flag)
 }
 
 function normalizeRows(payload) {

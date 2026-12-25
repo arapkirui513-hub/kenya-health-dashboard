@@ -257,41 +257,40 @@ function Dashboard() {
   const supportingLenses = [
     {
       id: "access-density",
-      title: "Population-Adjusted Access",
+      title: "Clinics per Person (Population-Adjusted Access)",
       subtitle:
-        "Measures facilities per 100,000 residents (2019 census) to spotlight supply scarcity — lowest density: Mandera.",
+        "How many clinics exist for every 100,000 people — shows where clinics are scarcest (fewest in Mandera).",
       render: () => <AccessDensitySection embedded />,
     },
     {
       id: "need-access-gap",
-      title: "Need vs. Access Gap",
+      title: "Where Health Need Outstrips Clinics (Need vs. Access Gap)",
       subtitle:
-        "Measures mismatch between KDHS population health need and current facility access — highest gap: Mandera.",
+        "Compares how much health help residents need against how many clinics exist nearby (biggest gap in Mandera).",
       render: () => <NeedAccessGapSection embedded />,
     },
     {
       id: "health-need",
-      title: "Health Need Index",
+      title: "Maternal, Child & Reproductive Health Needs",
       subtitle:
-        "Ranks counties by KDHS 2022 reproductive, maternal, and child immunization risk independent of facility supply — highest need: Mandera.",
+        "Tracks teen pregnancy, maternity care, family planning, and child vaccinations from KDHS 2022 (highest need in Mandera).",
       render: () => <HealthNeedIndexSection embedded />,
     },
     {
       id: "service-coverage",
-      title: "Service Coverage & ART Gaps",
-      subtitle: `Measures the share of existing facilities offering FP, IPD, HBC, C-IMCI, and ART — lowest breadth: ${
+      title: "Services Missing Inside Clinics (FP, Inpatient, HIV/ART)",
+      subtitle: `Checks what share of existing clinics actually offer family planning, inpatient care, home care, child care, and HIV care — lowest in ${
         lowestCoverageLeader?.county || "Kirinyaga"
       } (${Number(lowestCoverageLeader?.coverage_score || 0).toFixed(1)}%).`,
       render: () => (
         <div className="space-y-5">
           <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
             <h4 className={HEADING_STYLES.h4}>
-              Lowest Multi-Service Coverage Scores
+              Counties Where Clinics Offer the Fewest Key Services
             </h4>
             <p className="mt-1 text-sm leading-6 text-slate-500">
-              Average percentage of facilities offering FP, IPD, HBC, C-IMCI,
-              and ART. Lower scores point to narrower service breadth inside
-              existing facilities.
+              Average share of clinics offering Family Planning, Inpatient Care,
+              Home-Based Care, Child Care (C-IMCI), and HIV Care (ART).
             </p>
 
             <MobileBarList
@@ -325,9 +324,11 @@ function Dashboard() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
-              <h4 className={HEADING_STYLES.h4}>National Service Availability</h4>
+              <h4 className={HEADING_STYLES.h4}>
+                Key Health Services Nationwide
+              </h4>
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                Facilities offering each tracked service nationwide.
+                Total clinics across Kenya offering each tracked service.
               </p>
 
               <MobileBarList
@@ -355,9 +356,12 @@ function Dashboard() {
             </div>
 
             <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
-              <h4 className={HEADING_STYLES.h4}>Lowest ART Coverage Share</h4>
+              <h4 className={HEADING_STYLES.h4}>
+                Lowest HIV Care (ART) Share Across Clinics
+              </h4>
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                Counties with the lowest share of facilities providing ART.
+                Counties with the smallest share of clinics offering HIV
+                treatment (ART).
               </p>
 
               <div className="mt-4 space-y-2.5">
@@ -375,7 +379,7 @@ function Dashboard() {
                       </p>
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {county.art} ART facilities out of {county.total} total
+                      {county.art} ART clinics out of {county.total} total
                     </p>
                   </div>
                 ))}
@@ -387,24 +391,24 @@ function Dashboard() {
     },
     {
       id: "market-dynamics",
-      title: "Ownership & Market Dynamics",
+      title: "Who Runs the Clinics (Government, Private & Mission Mix)",
       subtitle:
-        "Compares county-level public, private, and faith-based/NGO facility shares to highlight provider concentration.",
+        "Shows which counties rely mostly on government clinics versus private or faith-based/NGO clinics.",
       render: () => <MarketDynamicsSection embedded />,
     },
     {
       id: "facility-volume",
-      title: "Facility Volume by County",
+      title: "Total Clinics Counted by County",
       subtitle:
-        "Compares raw recorded facility counts per county without population adjustment — most: Nairobi, fewest: Lamu.",
+        "Raw number of recorded clinics in each county without adjusting for population (most in Nairobi, fewest in Lamu).",
       render: () => (
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
             <h4 className={HEADING_STYLES.h4}>
-              Top 10 Counties by Number of Facilities
+              Counties with the Most Recorded Clinics
             </h4>
             <p className="mt-1 text-sm leading-6 text-slate-500">
-              Counties with the highest raw count of recorded health facilities.
+              Highest raw count of recorded health facilities.
             </p>
 
             <MobileBarList
@@ -432,9 +436,11 @@ function Dashboard() {
           </div>
 
           <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
-            <h4 className={HEADING_STYLES.h4}>Counties with Fewest Facilities</h4>
+            <h4 className={HEADING_STYLES.h4}>
+              Counties with the Fewest Recorded Clinics
+            </h4>
             <p className="mt-1 text-sm leading-6 text-slate-500">
-              Counties with the lowest raw count of recorded health facilities.
+              Lowest raw count of recorded health facilities.
             </p>
 
             <div className="mt-4 space-y-2.5">
@@ -470,8 +476,8 @@ function Dashboard() {
               Kenya Health Facilities Dashboard
             </h1>
             <p className="mt-0.5 text-sm leading-5 text-slate-600">
-              Identify which Kenyan counties need health planning review first,
-              and why.
+              See which Kenyan counties need more clinics and health services
+              first — and why.
             </p>
           </div>
 
@@ -498,7 +504,7 @@ function Dashboard() {
               onClick={() => setFacilityFinderVisible(true)}
               className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:min-h-9 sm:px-3.5 sm:text-sm"
             >
-              Facility Finder
+              Find a Clinic
             </a>
           </nav>
         </div>
@@ -518,12 +524,12 @@ function Dashboard() {
                   id="supporting-indices-heading"
                   className={HEADING_STYLES.h2}
                 >
-                  Supporting Indices
+                  Explore Specific Health Gaps
                 </h2>
                 <p className="mt-1 max-w-3xl text-sm leading-5 text-slate-600">
-                  Expand individual planning lenses below. Each lens isolates a
-                  distinct signal, which is why different counties (such as
-                  Bomet, Mandera, and Kirinyaga) lead different metrics.
+                  Open any topic below to dig deeper. Different counties appear
+                  first because each topic checks a different problem — such as
+                  clinic shortages, maternal health needs, or missing services.
                 </p>
               </div>
 
@@ -598,33 +604,36 @@ function Dashboard() {
                   id="national-context-heading"
                   className={HEADING_STYLES.h2}
                 >
-                  National Context
+                  Kenya at a Glance
                 </h2>
                 <p className="mt-1 max-w-3xl text-sm leading-5 text-slate-600">
-                  National baseline totals, facility ownership mix, and KMFL vs.
-                  KNBS 2026 benchmarks for planning reference.
+                  Total clinics and hospitals recorded across Kenya, who owns
+                  them, and how bed numbers compare with 2026 national surveys.
                 </p>
               </div>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <MetricCard
-                  title="Total Facilities"
+                  title="Total Health Facilities"
                   value={summary.total_facilities}
-                  description="Cleaned KMFL records"
+                  description="Dispensaries, clinics, health centres & hospitals"
                 />
 
                 <MetricCard
                   title="Counties Covered"
                   value={summary.counties_covered}
-                  description="All Kenya counties"
+                  description="All 47 counties in Kenya"
                 />
               </div>
 
               <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                <h3 className={HEADING_STYLES.h3}>Ownership Breakdown</h3>
+                <h3 className={HEADING_STYLES.h3}>
+                  Who Owns Kenya&apos;s Health Facilities
+                </h3>
                 <p className="mt-1 text-sm leading-6 text-slate-500">
-                  National distribution of recorded health facilities by
-                  ownership category.
+                  Share of recorded facilities run by government, private
+                  owners, faith-based groups, NGOs, communities, and
+                  universities.
                 </p>
 
                 <MobileBarList
@@ -708,11 +717,12 @@ function Dashboard() {
               className="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
             >
               <h2 id="facility-finder-heading" className={HEADING_STYLES.h2}>
-                Facility Finder
+                Find a Clinic or Hospital
               </h2>
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                Search and filter individual health facilities by county,
-                ownership, category, and name.
+                Search by name, county, owner (government, private,
+                faith-based), or facility type (dispensary, health centre,
+                hospital).
               </p>
 
               <div className="mt-4 grid gap-3 md:grid-cols-4">

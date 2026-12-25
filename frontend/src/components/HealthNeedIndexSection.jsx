@@ -16,6 +16,24 @@ const getLevelStyles = (level) => {
   return "bg-emerald-50 text-emerald-800 ring-emerald-200"
 }
 
+const PLAIN_HEALTH_NEED_FLAGS = {
+  "High teenage pregnancy": "High teenage pregnancy rate",
+  "High unmet need for family planning": "Many women lack family planning",
+  "Low ANC 4+ visit coverage": "Fewer mothers get 4+ clinic checkups",
+  "Low basic vaccination coverage": "Lower child vaccination rate",
+  "Low facility delivery coverage": "Fewer births happen in a clinic",
+  "Low modern contraceptive use": "Low modern family planning use",
+  "Low skilled delivery coverage": "Fewer births with a skilled nurse/doctor",
+}
+
+const formatNeedFlags = (flags, limit) => {
+  if (!flags?.length) return "No major flags"
+  return flags
+    .slice(0, limit)
+    .map((flag) => PLAIN_HEALTH_NEED_FLAGS[flag] || flag)
+    .join(", ")
+}
+
 const getScoreBarWidth = (score) => {
   const value = Number(score || 0)
   return `${Math.min(Math.max(value, 0), 100)}%`
@@ -189,9 +207,7 @@ function HealthNeedIndexSection({ embedded = false }) {
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-slate-600">
-                    {county.reason_flags?.length
-                      ? county.reason_flags.slice(0, 2).join(", ")
-                      : "No major flags"}
+                    {formatNeedFlags(county.reason_flags, 2)}
                   </td>
                 </tr>
               ))}
@@ -232,9 +248,7 @@ function HealthNeedIndexSection({ embedded = false }) {
               </div>
 
               <p className="mt-2 text-xs text-slate-600">
-                {county.reason_flags?.length
-                  ? county.reason_flags.slice(0, 3).join(", ")
-                  : "No major flags"}
+                {formatNeedFlags(county.reason_flags, 3)}
               </p>
             </div>
           ))}

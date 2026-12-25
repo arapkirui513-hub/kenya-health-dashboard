@@ -1,13 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { Link } from "react-router-dom"
 import { HEADING_STYLES } from "../config/typography"
 import priorityIndex from "../data/snapshot/planning-priority-index.json"
 
 const PRIORITY_LEVEL_FILTERS = [
-  { label: "High priority", value: "High" },
-  { label: "Medium priority", value: "Medium" },
-  { label: "Low priority", value: "Low" },
-  { label: "All counties", value: "All" },
+  { label: "High need", exportLabel: "High priority", value: "High" },
+  { label: "Medium", exportLabel: "Medium priority", value: "Medium" },
+  { label: "Lower need", exportLabel: "Low priority", value: "Low" },
+  { label: "All 47", exportLabel: "All counties", value: "All" },
 ]
+
+const PLAIN_REASON_LABELS = {
+  "Facilities per 100k below critical threshold":
+    "Very few clinics for the population",
+  "Public facilities per 100k below minimum planning threshold":
+    "Too few government clinics",
+  "High service risk from low coverage score":
+    "Many clinics lack key services",
+  "High public-sector dependence": "Relies mostly on government clinics",
+}
 
 const CSV_HEADERS = [
   "national_rank",
@@ -29,6 +40,16 @@ function formatScore(value) {
   }
 
   return Number(value).toFixed(1)
+}
+
+function toPlainReason(flag) {
+  return PLAIN_REASON_LABELS[flag] || flag
+}
+
+function getTierDisplayLabel(level) {
+  if (level === "High") return "Urgent"
+  if (level === "Medium") return "Medium"
+  return "Lower"
 }
 
 function getPriorityBadgeClass(level) {
@@ -209,18 +230,19 @@ function MethodologyModal({ onClose }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-              Methodology
+              How scores work
             </p>
             <h3
               id="priority-methodology-title"
               className={`mt-1.5 ${HEADING_STYLES.h3}`}
             >
-              How the County Planning Priority Index works
+              How counties are ranked from 0 to 100
             </h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              The index ranks Kenya&apos;s 47 counties by planning priority using
-              access, service, ownership, and population-pressure signals. Higher
-              scores indicate counties that should be reviewed earlier.
+              Each of Kenya&apos;s 47 counties gets a score out of 100 based on
+              clinic numbers, available services, who runs the clinics, and
+              population size. A higher score means residents face bigger gaps
+              and the county should be reviewed earlier.
             </p>
           </div>
 
@@ -236,42 +258,43 @@ function MethodologyModal({ onClose }) {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-red-100 bg-red-50 p-4">
-            <p className="text-sm font-bold text-red-800">High priority</p>
+            <p className="text-sm font-bold text-red-800">Urgent (High need)</p>
             <p className="mt-1 text-sm text-red-800">70 to 100</p>
           </div>
           <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4">
-            <p className="text-sm font-bold text-amber-800">Medium priority</p>
+            <p className="text-sm font-bold text-amber-800">Medium need</p>
             <p className="mt-1 text-sm text-amber-800">40 to 69</p>
           </div>
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-            <p className="text-sm font-bold text-emerald-800">Low priority</p>
+            <p className="text-sm font-bold text-emerald-800">Lower need</p>
             <p className="mt-1 text-sm text-emerald-800">Below 40</p>
           </div>
         </div>
 
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           <div className="rounded-2xl border bg-slate-50 p-4">
-            <p className="text-sm font-bold text-slate-950">Access risk</p>
+            <p className="text-sm font-bold text-slate-950">Clinic shortage</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Measures facility availability relative to population. It uses
-              total facility density, public facility density, and ART facility
-              density per 100,000 people.
+              Checks how many clinics, government clinics, and HIV (ART) clinics
+              serve every 100,000 people in the county.
             </p>
           </div>
 
           <div className="rounded-2xl border bg-slate-50 p-4">
-            <p className="text-sm font-bold text-slate-950">Service risk</p>
+            <p className="text-sm font-bold text-slate-950">Missing services</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Converts selected service coverage into risk. Lower coverage
-              increases the planning priority score.
+              Measures whether existing clinics offer family planning, inpatient
+              care, home-based care, child care (C-IMCI), and HIV care (ART).
             </p>
           </div>
 
           <div className="rounded-2xl border bg-slate-50 p-4">
-            <p className="text-sm font-bold text-slate-950">Ownership risk</p>
+            <p className="text-sm font-bold text-slate-950">
+              Reliance on one owner
+            </p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Flags strong dependence on one ownership segment, including
-              public, private, faith-based, or NGO providers.
+              Flags counties where almost all clinics belong to one group
+              (government, private, faith-based, or NGO), leaving fewer backups.
             </p>
           </div>
 
@@ -280,33 +303,26 @@ function MethodologyModal({ onClose }) {
               Population pressure
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Uses population size and population density percentiles across all
-              47 counties to highlight demand pressure.
+              Accounts for counties with very large or crowded populations where
+              clinics experience heavier demand.
             </p>
           </div>
         </div>
 
         <div className="mt-6 rounded-2xl border border-teal-100 bg-teal-50 p-4">
-          <p className="text-sm font-bold text-teal-900">How to use the score</p>
+          <p className="text-sm font-bold text-teal-900">How to use this list</p>
           <p className="mt-2 text-sm leading-6 text-teal-900">
-            Use the score as a planning signal, not as a final decision. Start
-            with high-priority counties, then review the component scores and
-            risk drivers to understand why a county ranks higher.
+            Start with the Urgent counties at the top, then read the plain
+            reasons on the right to see whether the main issue is too few
+            clinics, missing services, or heavy reliance on government clinics.
           </p>
         </div>
 
         <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-sm font-bold text-slate-950">Interpretation limits</p>
+          <p className="text-sm font-bold text-slate-950">What this does not measure</p>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
-            <li>The index does not replace local planning judgment.</li>
-            <li>
-              It does not measure facility quality, staffing, stock levels, or
-              patient outcomes.
-            </li>
-            <li>
-              It should be reviewed alongside local disease burden, budget,
-              geography, and operational constraints.
-            </li>
+            <li>It does not measure medicine stockouts, number of doctors/nurses, or quality of care.</li>
+            <li>It does not replace local community knowledge, road distance, or county budgets.</li>
           </ul>
         </div>
       </div>
@@ -316,6 +332,7 @@ function MethodologyModal({ onClose }) {
 
 function PriorityIndexSection() {
   const [selectedPriorityLevel, setSelectedPriorityLevel] = useState("High")
+  const [selectedCountyLookup, setSelectedCountyLookup] = useState("")
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false)
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false)
 
@@ -340,9 +357,20 @@ function PriorityIndexSection() {
       Medium: medium,
       Low: low,
       All: priorityIndex.length,
-      highestPriorityCounty: priorityIndex[0],
     }
   }, [])
+
+  const countiesAlphabetical = useMemo(() => {
+    return [...priorityIndex].sort((a, b) => a.county.localeCompare(b.county))
+  }, [])
+
+  const lookedUpCounty = useMemo(() => {
+    if (!selectedCountyLookup) return null
+    return (
+      priorityIndex.find((county) => county.county === selectedCountyLookup) ||
+      null
+    )
+  }, [selectedCountyLookup])
 
   const filteredPriorityIndex = useMemo(() => {
     if (selectedPriorityLevel === "All") {
@@ -361,7 +389,7 @@ function PriorityIndexSection() {
   const primaryExportLabel =
     selectedPriorityLevel === "All"
       ? `Export all counties (${priorityIndex.length})`
-      : `Export ${activeFilter?.label || selectedPriorityLevel} (${filteredPriorityIndex.length})`
+      : `Export ${activeFilter?.exportLabel || selectedPriorityLevel} (${filteredPriorityIndex.length})`
 
   const filteredFilename = getFilteredExportFilename(selectedPriorityLevel)
 
@@ -441,6 +469,13 @@ function PriorityIndexSection() {
     }
   }
 
+  const lookedUpRank = lookedUpCounty
+    ? getNationalRank(priorityIndex, lookedUpCounty.county)
+    : null
+  const lookedUpReasons = lookedUpCounty?.reason_flags?.length
+    ? lookedUpCounty.reason_flags.map(toPlainReason)
+    : ["No major shortage flags compared to other counties"]
+
   return (
     <>
       <section
@@ -450,12 +485,12 @@ function PriorityIndexSection() {
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
           <div className="min-w-0">
             <h2 id="priority-index-heading" className={HEADING_STYLES.h2}>
-              County Planning Priority Index
+              Counties Needing Attention First
             </h2>
             <p className="mt-1 max-w-xl text-sm leading-5 text-slate-600">
-              Primary county ranking combining access, service, ownership, and
-              population pressure. Higher scores signal counties to review
-              first.
+              Each county is scored out of 100 for clinic shortages, missing
+              services, and population demand. Higher score means more urgent
+              need.
             </p>
           </div>
 
@@ -465,7 +500,7 @@ function PriorityIndexSection() {
               onClick={() => setIsMethodologyOpen(true)}
               className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
             >
-              View Methodology
+              How scores work
             </button>
 
             <div ref={exportMenuRef} className="relative inline-flex shrink-0">
@@ -554,7 +589,7 @@ function PriorityIndexSection() {
           <div
             className="flex flex-wrap items-center gap-1.5 sm:gap-2"
             role="group"
-            aria-label="Filter counties by priority tier"
+            aria-label="Filter counties by need level"
           >
             {PRIORITY_LEVEL_FILTERS.map((filter) => {
               const isSelected = selectedPriorityLevel === filter.value
@@ -582,15 +617,78 @@ function PriorityIndexSection() {
             })}
           </div>
 
-          <p className="text-xs tabular-nums text-slate-500">
-            {`Showing ${filteredPriorityIndex.length} of ${priorityIndex.length} counties`}
-          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label htmlFor="quick-county-check" className="sr-only">
+              Check your county
+            </label>
+            <select
+              id="quick-county-check"
+              aria-label="Check your county"
+              value={selectedCountyLookup}
+              onChange={(event) => setSelectedCountyLookup(event.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+            >
+              <option value="">Check your county...</option>
+              {countiesAlphabetical.map((county) => (
+                <option key={county.county} value={county.county}>
+                  {county.county}
+                </option>
+              ))}
+            </select>
+
+            <p className="text-xs tabular-nums text-slate-500">
+              {`Showing ${filteredPriorityIndex.length} of ${priorityIndex.length} counties`}
+            </p>
+          </div>
         </div>
+
+        {lookedUpCounty ? (
+          <div className="mt-3 flex flex-col gap-2 rounded-xl border border-teal-200 bg-teal-50/60 px-3.5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-slate-950">
+                  {lookedUpCounty.county}
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-slate-700">
+                  {`Rank #${lookedUpRank} of ${priorityIndex.length} · Score ${formatScore(
+                    lookedUpCounty.priority_score
+                  )} / 100`}
+                </span>
+                <span
+                  className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${getPriorityBadgeClass(
+                    lookedUpCounty.priority_level
+                  )}`}
+                >
+                  {getTierDisplayLabel(lookedUpCounty.priority_level)}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-5 text-slate-700">
+                <span className="font-semibold text-slate-900">Why: </span>
+                {lookedUpReasons.join(" · ")}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                to="/county-explorer"
+                className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-semibold text-teal-900 transition hover:bg-teal-50"
+              >
+                Compare county
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSelectedCountyLookup("")}
+                className="rounded-lg px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-white/70"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         {filteredPriorityIndex.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed bg-slate-50 p-6 text-sm font-medium text-slate-700">
-            No counties match this priority filter. Try All counties or another
-            priority level.
+            No counties match this filter. Try All 47 or another need level.
           </div>
         ) : (
           <>
@@ -600,13 +698,33 @@ function PriorityIndexSection() {
                   <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
                     <th className="px-2.5 py-2">Rank</th>
                     <th className="px-2.5 py-2">County</th>
-                    <th className="px-2.5 py-2">Score</th>
-                    <th className="px-2.5 py-2">Tier</th>
-                    <th className="px-2.5 py-2">Access</th>
-                    <th className="px-2.5 py-2">Service</th>
-                    <th className="px-2.5 py-2">Ownership</th>
-                    <th className="px-2.5 py-2">Pop.</th>
-                    <th className="px-2.5 py-2">Risk drivers</th>
+                    <th className="px-2.5 py-2">Need (/100)</th>
+                    <th className="px-2.5 py-2">Status</th>
+                    <th
+                      className="px-2.5 py-2"
+                      title="Few clinics relative to county population"
+                    >
+                      Shortage
+                    </th>
+                    <th
+                      className="px-2.5 py-2"
+                      title="Share of clinics missing key services"
+                    >
+                      Services
+                    </th>
+                    <th
+                      className="px-2.5 py-2"
+                      title="Heavy reliance on one type of clinic owner"
+                    >
+                      Govt Mix
+                    </th>
+                    <th
+                      className="px-2.5 py-2"
+                      title="Population size and crowding pressure"
+                    >
+                      Pop.
+                    </th>
+                    <th className="px-2.5 py-2">Main reasons</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -665,7 +783,7 @@ function PriorityIndexSection() {
                               county.priority_level
                             )}`}
                           >
-                            {county.priority_level}
+                            {getTierDisplayLabel(county.priority_level)}
                           </span>
                         </td>
                         <td className="px-2.5 py-2.5 tabular-nums text-slate-700">
@@ -694,12 +812,12 @@ function PriorityIndexSection() {
                                       : "border-slate-200 bg-slate-50 text-slate-700"
                                   }`}
                                 >
-                                  {flag}
+                                  {toPlainReason(flag)}
                                 </span>
                               ))
                             ) : (
                               <span className="text-xs text-slate-500">
-                                No major flags
+                                No major shortage flags
                               </span>
                             )}
                           </div>
@@ -741,7 +859,7 @@ function PriorityIndexSection() {
                           {county.county}
                         </p>
                         <p className="text-xs text-slate-700">
-                          Priority score: {formatScore(county.priority_score)}
+                          Need score: {formatScore(county.priority_score)} / 100
                         </p>
                       </div>
                       <span
@@ -749,7 +867,7 @@ function PriorityIndexSection() {
                           county.priority_level
                         )}`}
                       >
-                        {county.priority_level}
+                        {getTierDisplayLabel(county.priority_level)}
                       </span>
                     </div>
 
@@ -769,42 +887,42 @@ function PriorityIndexSection() {
                                 : "border-slate-200 bg-white text-slate-700"
                             }`}
                           >
-                            {flag}
+                            {toPlainReason(flag)}
                           </span>
                         ))
                       ) : (
                         <span className="text-xs text-slate-500">
-                          No major flags
+                          No major shortage flags
                         </span>
                       )}
                     </div>
 
                     <div className="mt-3 grid grid-cols-4 gap-1.5 text-center text-xs">
-                      <div className="rounded-xl bg-white p-2">
+                      <div className="rounded-xl bg-white px-1 py-2">
                         <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Access
+                          Clinics
                         </p>
                         <p className="mt-0.5 font-bold tabular-nums text-slate-900">
                           {formatScore(county.component_scores?.access_risk)}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-white p-2">
+                      <div className="rounded-xl bg-white px-1 py-2">
                         <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Service
+                          Services
                         </p>
                         <p className="mt-0.5 font-bold tabular-nums text-slate-900">
                           {formatScore(county.component_scores?.service_risk)}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-white p-2">
+                      <div className="rounded-xl bg-white px-1 py-2">
                         <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Owner.
+                          Govt Mix
                         </p>
                         <p className="mt-0.5 font-bold tabular-nums text-slate-900">
                           {formatScore(county.component_scores?.ownership_risk)}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-white p-2">
+                      <div className="rounded-xl bg-white px-1 py-2">
                         <p className="text-[10px] font-semibold uppercase text-slate-500">
                           Pop.
                         </p>
@@ -824,23 +942,30 @@ function PriorityIndexSection() {
 
         <div className="mt-4 grid gap-2.5 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-            <p className="text-xs font-semibold text-slate-900">Access risk</p>
-            <p className="mt-0.5 text-xs leading-5 text-slate-600">
-              Total, public, and ART facilities per 100,000 residents.
+            <p className="text-xs font-semibold text-slate-900">
+              Clinic shortage
             </p>
-          </div>
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-            <p className="text-xs font-semibold text-slate-900">Service risk</p>
             <p className="mt-0.5 text-xs leading-5 text-slate-600">
-              Inverted service coverage; lower breadth raises priority.
+              How many clinics, government clinics, and HIV clinics serve every
+              100,000 people.
             </p>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-2.5">
             <p className="text-xs font-semibold text-slate-900">
-              Ownership risk
+              Missing services
             </p>
             <p className="mt-0.5 text-xs leading-5 text-slate-600">
-              Flags heavy reliance on a single provider segment.
+              Whether existing clinics offer family planning, inpatient care,
+              child care, and HIV treatment.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
+            <p className="text-xs font-semibold text-slate-900">
+              Govt / single-owner mix
+            </p>
+            <p className="mt-0.5 text-xs leading-5 text-slate-600">
+              Flags counties relying heavily on one clinic owner with few
+              private or mission alternatives.
             </p>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-2.5">
@@ -848,7 +973,8 @@ function PriorityIndexSection() {
               Population pressure
             </p>
             <p className="mt-0.5 text-xs leading-5 text-slate-600">
-              County population size and density percentiles across 47 counties.
+              Counties with large or crowded populations that place heavier
+              demand on clinics.
             </p>
           </div>
         </div>

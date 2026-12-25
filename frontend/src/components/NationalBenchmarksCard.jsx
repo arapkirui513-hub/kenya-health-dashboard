@@ -48,24 +48,24 @@ function NationalBenchmarksCard({ benchmarks }) {
 
   const contextMetrics = [
     {
-      label: "L4 to L6 Referral Facilities",
+      label: "Referral Hospitals (Level 4–6)",
       value: formatInteger(benchmarks.knbs_referral_facilities_l4_to_l6_2025),
-      sublabel: "KNBS 2025 hospital tiers",
+      sublabel: "County & national referral hospitals, 2025",
     },
     {
-      label: "Hypertension Cases (2025)",
+      label: "High Blood Pressure Cases",
       value: formatCompactMillions(benchmarks.hypertension_cases_2025),
-      sublabel: "Reported NCD burden",
+      sublabel: "Reported hypertension cases, 2025",
     },
     {
-      label: "Cancer Incidence (Annual Est.)",
+      label: "New Cancer Cases / Year",
       value: `~${formatInteger(benchmarks.cancer_annual_new_cases_est)}`,
-      sublabel: "New cases per year",
+      sublabel: "Estimated annual new cases",
     },
     {
-      label: "Public Health Spend / Capita",
+      label: "Govt Health Spend / Person",
       value: `KSh ${formatInteger(benchmarks.public_health_spending_per_capita_ksh)}`,
-      sublabel: `KSh ${Number(benchmarks.combined_public_health_spending_ksh_bn_2025_26 || 0).toFixed(1)}B combined FY25/26`,
+      sublabel: `KSh ${Number(benchmarks.combined_public_health_spending_ksh_bn_2025_26 || 0).toFixed(1)}B combined FY 2025/26`,
     },
   ]
 
@@ -83,12 +83,12 @@ function NationalBenchmarksCard({ benchmarks }) {
             id="national-benchmarks-heading"
             className={`mt-1 ${HEADING_STYLES.h3}`}
           >
-            KMFL vs. KNBS Beds per 1,000 People
+            Hospital Beds per 1,000 People: Facility List vs. 2026 Survey
           </h3>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-            Comparing bed counts recorded in the KMFL facility registry against
-            national totals in the KNBS Economic Survey 2026 (projected mid-2026
-            population denominator).
+            The national facility list (KMFL) shows fewer hospital beds than the
+            2026 KNBS national survey — meaning many real beds are not yet
+            updated in the registry.
           </p>
         </div>
 
@@ -103,17 +103,19 @@ function NationalBenchmarksCard({ benchmarks }) {
         <div>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="font-medium text-slate-700">
-              KMFL Reported Beds
+              Beds listed in KMFL registry
             </span>
             <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
               {formatPer1k(kmflBeds)}{" "}
-              <span className="text-xs font-normal text-slate-500">/ 1,000</span>
+              <span className="text-xs font-normal text-slate-500">
+                per 1,000 people
+              </span>
             </span>
           </div>
           <div
             className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
             role="img"
-            aria-label={`KMFL Reported Beds: ${formatPer1k(kmflBeds)} per 1,000 people`}
+            aria-label={`Beds listed in KMFL registry: ${formatPer1k(kmflBeds)} per 1,000 people`}
           >
             <div
               className="h-full rounded-full bg-slate-500"
@@ -125,19 +127,19 @@ function NationalBenchmarksCard({ benchmarks }) {
         <div>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="font-medium text-slate-900">
-              KNBS Economic Survey 2026
+              Beds counted in KNBS 2026 Survey
             </span>
             <span className="font-mono text-sm font-semibold tabular-nums text-teal-800">
               {formatPer1k(knbsBeds2026)}{" "}
               <span className="text-xs font-normal text-slate-500">
-                / 1,000 (nearly 2x gap)
+                per 1,000 people (nearly 2x higher)
               </span>
             </span>
           </div>
           <div
             className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
             role="img"
-            aria-label={`KNBS Economic Survey 2026: ${formatPer1k(knbsBeds2026)} beds per 1,000 people`}
+            aria-label={`Beds counted in KNBS 2026 Survey: ${formatPer1k(knbsBeds2026)} beds per 1,000 people`}
           >
             <div
               className="h-full rounded-full bg-teal-700"
@@ -147,15 +149,15 @@ function NationalBenchmarksCard({ benchmarks }) {
         </div>
 
         <p className="text-xs leading-5 text-slate-600">
-          Reference:{" "}
+          Including baby cots (12,200 cots):{" "}
           <span className="font-mono font-semibold text-slate-800">
             {formatPer1k(bedsAndCots)}
           </span>{" "}
-          per 1,000 including cots (12,200 cots) | 2019 census baseline:{" "}
+          per 1,000 people · 2019 census baseline:{" "}
           <span className="font-mono font-semibold text-slate-800">
             {formatPer1k(knbsBeds2019)}
           </span>{" "}
-          beds / 1,000.
+          beds per 1,000.
         </p>
       </div>
 
@@ -175,8 +177,8 @@ function NationalBenchmarksCard({ benchmarks }) {
       </div>
 
       <p className="mt-3.5 text-xs text-slate-500">
-        Source: KMFL Registry, KNBS Economic Survey 2026, National Cancer
-        Registry (national-level context)
+        Sources: Kenya Master Facility List (KMFL), KNBS Economic Survey 2026,
+        National Cancer Registry
       </p>
     </div>
   )
