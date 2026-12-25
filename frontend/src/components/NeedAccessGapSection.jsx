@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { HEADING_STYLES } from "../config/typography"
 import needAccessGapIndex from "../data/snapshot/need-access-gap-index.json"
 
 function formatScore(value) {
@@ -103,7 +104,7 @@ function countByLevel(rows, level) {
 
 const rows = normalizeRows(needAccessGapIndex)
 
-export default function NeedAccessGapSection() {
+export default function NeedAccessGapSection({ embedded = false }) {
   const sortedRows = useMemo(() => {
     return [...rows].sort((a, b) => b.score - a.score)
   }, [])
@@ -123,23 +124,22 @@ export default function NeedAccessGapSection() {
   const moderateCount = countByLevel(rows, "Moderate")
   const lowerCount = countByLevel(rows, "Lower")
 
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-blue-600">
-            V5 Planning Intelligence
-          </p>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Need vs Access Gap
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm text-slate-600">
-            Counties are ranked by where population need appears high while
-            healthcare access remains limited. Use this section to identify
-            counties that may need closer planning attention.
-          </p>
+  const SubHeading = embedded ? "h4" : "h3"
+  const subHeadingClass = embedded ? HEADING_STYLES.h4 : HEADING_STYLES.h3
+
+  const content = (
+    <>
+      {!embedded ? (
+        <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className={HEADING_STYLES.h2}>Need vs. Access Gap</h2>
+            <p className="mt-2 max-w-3xl text-sm text-slate-600">
+              Counties are ranked by where population need appears high while
+              healthcare access remains limited.
+            </p>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {rows.length === 0 && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
@@ -149,7 +149,7 @@ export default function NeedAccessGapSection() {
 
       {rows.length > 0 && (
         <>
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Highest gap concern
@@ -174,7 +174,7 @@ export default function NeedAccessGapSection() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-red-300 bg-red-50 p-4">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-red-800">
                 High concern
               </p>
@@ -184,7 +184,7 @@ export default function NeedAccessGapSection() {
               <p className="mt-1 text-sm text-red-800">counties</p>
             </div>
 
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
                 Moderate / Lower
               </p>
@@ -195,11 +195,11 @@ export default function NeedAccessGapSection() {
             </div>
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-xl border border-slate-200">
+          <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
             <div className="border-b border-slate-200 bg-slate-50 px-4 py-3">
-              <h3 className="font-semibold text-slate-900">
+              <SubHeading className={subHeadingClass}>
                 Top 10 Need-Access Gap Counties
-              </h3>
+              </SubHeading>
               <p className="mt-1 text-sm text-slate-600">
                 Higher scores indicate stronger need-access mismatch.
               </p>
@@ -209,20 +209,20 @@ export default function NeedAccessGapSection() {
               {topTenRows.map((row, index) => (
                 <div
                   key={`${row.county}-${index}`}
-                  className="grid gap-4 px-4 py-4 md:grid-cols-[48px_1fr_120px]"
+                  className="grid gap-4 px-4 py-3.5 md:grid-cols-[44px_1fr_96px]"
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-700">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                     {index + 1}
                   </div>
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-900">
                         {row.county}
-                      </h4>
+                      </p>
 
                       <span
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${badgeClass(
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeClass(
                           row.gapLevel
                         )}`}
                       >
@@ -230,15 +230,15 @@ export default function NeedAccessGapSection() {
                       </span>
                     </div>
 
-                    <div className="mt-3">
+                    <div className="mt-2.5">
                       <div className="mb-1 flex justify-between text-xs text-slate-700">
                         <span>Gap score</span>
                         <span>{formatScore(row.score)}</span>
                       </div>
 
-                      <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className="h-full rounded-full bg-blue-600"
+                          className="h-full rounded-full bg-teal-600"
                           style={{
                             width: `${Math.max(
                               0,
@@ -250,11 +250,11 @@ export default function NeedAccessGapSection() {
                     </div>
 
                     {row.reasonFlags.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {row.reasonFlags.map((flag) => (
                           <span
                             key={`${row.county}-${flag}`}
-                            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600"
+                            className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-600"
                           >
                             {flag}
                           </span>
@@ -264,7 +264,7 @@ export default function NeedAccessGapSection() {
                   </div>
 
                   <div className="flex items-start justify-end">
-                    <p className="text-xl font-bold text-slate-900">
+                    <p className="text-lg font-bold tabular-nums text-slate-900">
                       {formatScore(row.score)}
                     </p>
                   </div>
@@ -274,6 +274,16 @@ export default function NeedAccessGapSection() {
           </div>
         </>
       )}
+    </>
+  )
+
+  if (embedded) {
+    return <div>{content}</div>
+  }
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      {content}
     </section>
   )
 }

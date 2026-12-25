@@ -1,4 +1,5 @@
-﻿import { useMemo } from "react"
+import { useMemo } from "react"
+import { HEADING_STYLES } from "../config/typography"
 import counties from "../data/snapshot/counties.json"
 import accessDensity from "../data/snapshot/access-density.json"
 
@@ -44,7 +45,7 @@ function getMarketInterpretation(county) {
   return "Mixed ownership pattern"
 }
 
-export default function MarketDynamicsSection() {
+export default function MarketDynamicsSection({ embedded = false }) {
   const marketData = useMemo(() => {
     const densityByCounty = new Map(
       accessDensity.map((item) => [
@@ -109,21 +110,21 @@ export default function MarketDynamicsSection() {
     })
     .slice(0, 5)
 
-  return (
-    <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
-          V2 Task 5
-        </p>
-        <h2 className="mt-1 text-2xl font-bold text-slate-900">
-          Ownership & Market Dynamics
-        </h2>
-        <p className="mt-2 max-w-3xl text-sm text-slate-600">
-          This section compares county-level ownership patterns to show where healthcare
-          delivery is more private-led, public-sector dependent, or supported by
-          faith-based and NGO facilities.
-        </p>
-      </div>
+  const SubHeading = embedded ? "h4" : "h3"
+  const subHeadingClass = embedded ? HEADING_STYLES.h4 : HEADING_STYLES.h3
+
+  const content = (
+    <div className="space-y-5">
+      {!embedded ? (
+        <div>
+          <h2 className={HEADING_STYLES.h2}>Ownership & Market Dynamics</h2>
+          <p className="mt-2 max-w-3xl text-sm text-slate-600">
+            Compares county-level ownership patterns to show where healthcare
+            delivery is private-led, public-sector dependent, or supported by
+            faith-based and NGO facilities.
+          </p>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-3">
         <MarketCard
@@ -131,6 +132,7 @@ export default function MarketDynamicsSection() {
           description="Counties where private facilities form the largest ownership share."
           rows={mostPrivate}
           valueKey="privateShare"
+          embedded={embedded}
         />
 
         <MarketCard
@@ -138,6 +140,7 @@ export default function MarketDynamicsSection() {
           description="Counties with stronger dependence on public facilities."
           rows={mostPublic}
           valueKey="publicShare"
+          embedded={embedded}
         />
 
         <MarketCard
@@ -145,47 +148,48 @@ export default function MarketDynamicsSection() {
           description="Counties with notable mission or NGO-supported delivery."
           rows={strongestFaithNgo}
           valueKey="faithNgoShare"
+          embedded={embedded}
         />
       </div>
 
       <div className="rounded-xl border border-slate-200">
         <div className="border-b border-slate-200 p-4">
-          <h3 className="text-lg font-semibold text-slate-900">
+          <SubHeading className={subHeadingClass}>
             Low Facility Density + Ownership Imbalance
-          </h3>
+          </SubHeading>
           <p className="mt-1 text-sm text-slate-600">
-            These counties combine lower population-adjusted facility access with a stronger
-            ownership imbalance between public and private providers.
+            Counties combining lower population-adjusted facility access with a
+            stronger ownership imbalance between public and private providers.
           </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
               <tr>
-                <th className="px-4 py-3">County</th>
-                <th className="px-4 py-3">Facilities / 100k</th>
-                <th className="px-4 py-3">Private Share</th>
-                <th className="px-4 py-3">Public Share</th>
-                <th className="px-4 py-3">Interpretation</th>
+                <th className="px-4 py-2.5">County</th>
+                <th className="px-4 py-2.5">Facilities / 100k</th>
+                <th className="px-4 py-2.5">Private Share</th>
+                <th className="px-4 py-2.5">Public Share</th>
+                <th className="px-4 py-2.5">Interpretation</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {lowDensityHighImbalance.map((county) => (
                 <tr key={county.county}>
-                  <td className="px-4 py-3 font-medium text-slate-900">
+                  <td className="px-4 py-2.5 font-medium text-slate-900">
                     {county.county}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="px-4 py-2.5 tabular-nums text-slate-700">
                     {Number(county.facilitiesPer100k).toFixed(1)}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="px-4 py-2.5 tabular-nums text-slate-700">
                     {formatPct(county.privateShare)}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="px-4 py-2.5 tabular-nums text-slate-700">
                     {formatPct(county.publicShare)}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="px-4 py-2.5 text-slate-700">
                     {county.interpretation}
                   </td>
                 </tr>
@@ -196,29 +200,42 @@ export default function MarketDynamicsSection() {
       </div>
 
       <div className="rounded-xl bg-slate-50 p-4">
-        <h3 className="text-sm font-semibold text-slate-900">
-          How to read this section
-        </h3>
+        <SubHeading className={subHeadingClass}>How to read this lens</SubHeading>
         <ul className="mt-2 space-y-1 text-sm text-slate-600">
           <li>
             High private share may suggest stronger healthcare market activity.
           </li>
           <li>
-            High public share may suggest greater dependence on government service delivery.
+            High public share may suggest greater dependence on government
+            service delivery.
           </li>
           <li>
-            High faith/NGO share may suggest mission-driven or community-supported care.
+            High faith/NGO share may suggest mission-driven or
+            community-supported care.
           </li>
         </ul>
       </div>
+    </div>
+  )
+
+  if (embedded) {
+    return content
+  }
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      {content}
     </section>
   )
 }
 
-function MarketCard({ title, description, rows, valueKey }) {
+function MarketCard({ title, description, rows, valueKey, embedded }) {
+  const SubHeading = embedded ? "h4" : "h3"
+  const subHeadingClass = embedded ? HEADING_STYLES.h4 : HEADING_STYLES.h3
+
   return (
     <div className="rounded-xl border border-slate-200 p-4">
-      <h3 className="font-semibold text-slate-900">{title}</h3>
+      <SubHeading className={subHeadingClass}>{title}</SubHeading>
       <p className="mt-1 text-sm text-slate-600">{description}</p>
 
       <div className="mt-4 space-y-3">
@@ -228,7 +245,7 @@ function MarketCard({ title, description, rows, valueKey }) {
               <span className="text-sm font-medium text-slate-800">
                 {county.county}
               </span>
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-sm font-semibold tabular-nums text-slate-900">
                 {formatPct(county[valueKey])}
               </span>
             </div>

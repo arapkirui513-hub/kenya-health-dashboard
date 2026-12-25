@@ -1,5 +1,6 @@
 // Lightweight national benchmarks card comparing KMFL bed records against KNBS 2026 survey data.
 // Uses pure CSS bars (no charting library) to keep mobile initial bundle size small.
+import { HEADING_STYLES } from "../config/typography"
 
 const formatCompactMillions = (value) => {
   const num = Number(value)
@@ -69,22 +70,22 @@ function NationalBenchmarksCard({ benchmarks }) {
   ]
 
   return (
-    <section
+    <div
       aria-labelledby="national-benchmarks-heading"
-      className="mt-6 rounded-2xl border border-slate-800 bg-[#0B1F3A] p-5 text-[#F8FAFC] shadow-sm sm:mt-8 sm:p-6"
+      className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-slate-900 sm:p-5"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#06B6D4]">
-            National Health Context (2026 Benchmarks)
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            2026 National Benchmarks
           </p>
           <h3
             id="national-benchmarks-heading"
-            className="mt-1 text-xl font-bold text-[#F8FAFC] sm:text-lg"
+            className={`mt-1 ${HEADING_STYLES.h3}`}
           >
             KMFL vs. KNBS Beds per 1,000 People
           </h3>
-          <p className="mt-1 text-sm leading-6 text-slate-300">
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
             Comparing bed counts recorded in the KMFL facility registry against
             national totals in the KNBS Economic Survey 2026 (projected mid-2026
             population denominator).
@@ -92,91 +93,92 @@ function NationalBenchmarksCard({ benchmarks }) {
         </div>
 
         {gapMultiple && (
-          <div className="inline-flex shrink-0 items-center self-start rounded-full border border-[#06B6D4]/40 bg-[#06B6D4]/15 px-3 py-1 font-mono text-xs font-semibold text-[#67E8F9]">
+          <div className="inline-flex shrink-0 items-center self-start rounded-full border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-semibold text-slate-700">
             {gapMultiple}x reporting gap
           </div>
         )}
       </div>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3.5">
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium text-slate-200">
+          <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-medium text-slate-700">
               KMFL Reported Beds
             </span>
-            <span className="font-mono text-sm font-semibold tabular-nums text-[#F8FAFC]">
+            <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
               {formatPer1k(kmflBeds)}{" "}
-              <span className="text-xs font-normal text-slate-300">/ 1,000</span>
+              <span className="text-xs font-normal text-slate-500">/ 1,000</span>
             </span>
           </div>
           <div
-            className="h-3 w-full overflow-hidden rounded-full bg-slate-800/90"
+            className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
             role="img"
             aria-label={`KMFL Reported Beds: ${formatPer1k(kmflBeds)} per 1,000 people`}
           >
             <div
-              className="h-full rounded-full bg-slate-400"
+              className="h-full rounded-full bg-slate-500"
               style={{ width: `${kmflWidthPct}%` }}
             />
           </div>
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium text-[#F8FAFC]">
+          <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-medium text-slate-900">
               KNBS Economic Survey 2026
             </span>
-            <span className="font-mono text-sm font-bold tabular-nums text-[#06B6D4]">
+            <span className="font-mono text-sm font-semibold tabular-nums text-teal-800">
               {formatPer1k(knbsBeds2026)}{" "}
-              <span className="text-xs font-normal text-slate-300">
+              <span className="text-xs font-normal text-slate-500">
                 / 1,000 (nearly 2x gap)
               </span>
             </span>
           </div>
           <div
-            className="h-3 w-full overflow-hidden rounded-full bg-slate-800/90"
+            className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
             role="img"
             aria-label={`KNBS Economic Survey 2026: ${formatPer1k(knbsBeds2026)} beds per 1,000 people`}
           >
             <div
-              className="h-full rounded-full bg-[#06B6D4]"
+              className="h-full rounded-full bg-teal-700"
               style={{ width: `${knbsWidthPct}%` }}
             />
           </div>
         </div>
 
-        <p className="text-xs leading-5 text-slate-300">
+        <p className="text-xs leading-5 text-slate-600">
           Reference:{" "}
-          <span className="font-mono font-semibold text-[#F8FAFC]">
+          <span className="font-mono font-semibold text-slate-800">
             {formatPer1k(bedsAndCots)}
           </span>{" "}
           per 1,000 including cots (12,200 cots) | 2019 census baseline:{" "}
-          <span className="font-mono font-semibold text-[#F8FAFC]">
+          <span className="font-mono font-semibold text-slate-800">
             {formatPer1k(knbsBeds2019)}
           </span>{" "}
           beds / 1,000.
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-700/80 pt-5 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 lg:grid-cols-4">
         {contextMetrics.map((metric) => (
           <div
             key={metric.label}
-            className="rounded-xl border border-slate-700/70 bg-white/5 p-3.5"
+            className="rounded-xl border border-slate-200 bg-white p-3.5"
           >
-            <p className="text-xs font-medium text-slate-300">{metric.label}</p>
-            <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#F8FAFC] sm:text-2xl">
+            <p className="text-xs font-medium text-slate-600">{metric.label}</p>
+            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 sm:text-xl">
               {metric.value}
             </p>
-            <p className="mt-1 text-xs text-slate-400">{metric.sublabel}</p>
+            <p className="mt-0.5 text-xs text-slate-500">{metric.sublabel}</p>
           </div>
         ))}
       </div>
 
-      <p className="mt-4 text-xs text-slate-400">
-        Source: KMFL Registry, KNBS Economic Survey 2026, National Cancer Registry (national-level context)
+      <p className="mt-3.5 text-xs text-slate-500">
+        Source: KMFL Registry, KNBS Economic Survey 2026, National Cancer
+        Registry (national-level context)
       </p>
-    </section>
+    </div>
   )
 }
 

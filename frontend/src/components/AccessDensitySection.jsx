@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react"
+import { useMemo } from "react"
 import {
   ResponsiveContainer,
   BarChart,
@@ -8,9 +8,10 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts"
+import { HEADING_STYLES } from "../config/typography"
 import accessDensity from "../data/snapshot/access-density.json"
 
-function AccessDensitySection() {
+function AccessDensitySection({ embedded = false }) {
   const formatRate = (value) => Number(value || 0).toFixed(1)
 
   const calculateRate = (count, population) => {
@@ -96,30 +97,39 @@ function AccessDensitySection() {
     )
     .slice(0, 5)
 
-  return (
-    <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-health-700 sm:text-sm">
-            Version 2 Access Intelligence
-          </p>
+  const SubHeading = embedded ? "h4" : "h3"
+  const subHeadingClass = embedded ? HEADING_STYLES.h4 : HEADING_STYLES.h3
 
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
-            Population-Adjusted Access
-          </h2>
+  const content = (
+    <>
+      {!embedded ? (
+        <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div>
+            <h2 className={HEADING_STYLES.h2}>Population-Adjusted Access</h2>
 
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            Compare facility availability against county population size to
-            identify lower-access counties.
-          </p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+              Compare facility availability against county population size to
+              identify lower-access counties.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-health-50 px-4 py-3 text-sm font-medium text-health-800">
+            {accessDensity.length} counties matched with 2019 population data
+          </div>
         </div>
-
-        <div className="rounded-2xl bg-health-50 px-4 py-3 text-sm font-medium text-health-800">
-          {accessDensity.length} counties matched with 2019 population data
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span>
+            Formula: facility density = facilities / population × 100,000
+            residents (not a percentage).
+          </span>
+          <span className="rounded-full bg-health-50 px-2.5 py-1 font-medium text-health-800">
+            {accessDensity.length} counties matched with 2019 census data
+          </span>
         </div>
-      </div>
+      )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <AccessMetricCard
           title="National facility density"
           value={formatRate(nationalMetrics.facilitiesPer100k)}
@@ -149,28 +159,13 @@ function AccessDensitySection() {
         />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-health-100 bg-health-50 p-4">
-        <h3 className="text-sm font-semibold text-health-900">
-          How to read these numbers
-        </h3>
-
-        <p className="mt-2 text-sm leading-6 text-health-800">
-          These values are not percentages. They show how many facilities are
-          available for every 100,000 people.
-        </p>
-
-        <p className="mt-2 text-sm leading-6 text-health-800">
-          Formula: facility density = facilities / population * 100,000.
-        </p>
-      </div>
-
-      <div className="mt-6 grid gap-5 lg:mt-8 lg:grid-cols-2">
-        <div className="rounded-2xl border p-4 sm:p-5">
-          <h3 className="text-xl font-bold text-slate-950 sm:text-lg">
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <SubHeading className={subHeadingClass}>
             Lowest Facility Density Counties
-          </h3>
+          </SubHeading>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 text-sm leading-6 text-slate-500">
             Counties with the fewest facilities per 100,000 people.
           </p>
 
@@ -202,17 +197,17 @@ function AccessDensitySection() {
           </div>
         </div>
 
-        <div className="rounded-2xl border p-4 sm:p-5">
-          <h3 className="text-xl font-bold text-slate-950 sm:text-lg">
+        <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <SubHeading className={subHeadingClass}>
             Lowest Access-Density Watchlist
-          </h3>
+          </SubHeading>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-1.5 text-sm leading-6 text-slate-500">
             Counties that may need closer review based on public and ART
             facility density.
           </p>
 
-          <div className="mt-5 grid gap-5">
+          <div className="mt-4 grid gap-4">
             <DensityList
               title="Lowest public facility density"
               rows={lowestPublicDensity}
@@ -229,6 +224,16 @@ function AccessDensitySection() {
           </div>
         </div>
       </div>
+    </>
+  )
+
+  if (embedded) {
+    return <div>{content}</div>
+  }
+
+  return (
+    <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
+      {content}
     </section>
   )
 }
@@ -297,7 +302,9 @@ function MobileDensityBarList({ rows, metricKey, formatRate }) {
 function DensityList({ title, rows, metricKey, formatRate }) {
   return (
     <div>
-      <h4 className="text-sm font-bold text-slate-800">{title}</h4>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        {title}
+      </p>
 
       <div className="mt-3 overflow-hidden rounded-2xl border">
         {rows.map((row) => (
