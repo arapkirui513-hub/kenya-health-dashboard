@@ -327,9 +327,18 @@ export default function CountyComparisonTool({
   serviceGap,
   priorityIndex,
   healthNeedIndex,
+  initialCountyA = "",
 }) {
-  const [selectedA, setSelectedA] = useState("Nairobi")
-  const [selectedB, setSelectedB] = useState("Turkana")
+  const matchedInitialA = initialCountyA
+    ? findCounty(accessDensity, initialCountyA)?.county || "Nairobi"
+    : "Nairobi"
+  const defaultCountyB =
+    normalizeCounty(matchedInitialA) === normalizeCounty("Turkana")
+      ? "Nairobi"
+      : "Turkana"
+
+  const [selectedA, setSelectedA] = useState(matchedInitialA)
+  const [selectedB, setSelectedB] = useState(defaultCountyB)
 
   const countyOptions = useMemo(() => {
     return accessDensity

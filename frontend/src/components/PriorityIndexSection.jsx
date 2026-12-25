@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { HEADING_STYLES } from "../config/typography"
+import CountyQuickViewModal from "./CountyQuickViewModal"
 import priorityIndex from "../data/snapshot/planning-priority-index.json"
 
 const PRIORITY_LEVEL_FILTERS = [
@@ -330,9 +331,10 @@ function MethodologyModal({ onClose }) {
   )
 }
 
-function PriorityIndexSection() {
+function PriorityIndexSection({ onSelectCountyFacilities }) {
   const [selectedPriorityLevel, setSelectedPriorityLevel] = useState("High")
   const [selectedCountyLookup, setSelectedCountyLookup] = useState("")
+  const [activeCountyModal, setActiveCountyModal] = useState(null)
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false)
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false)
 
@@ -668,9 +670,18 @@ function PriorityIndexSection() {
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveCountyModal(lookedUpCounty)}
+                className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-teal-800"
+              >
+                See clinics &amp; services
+              </button>
               <Link
-                to="/county-explorer"
+                to={`/county-explorer?county=${encodeURIComponent(
+                  lookedUpCounty.county
+                )}`}
                 className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-semibold text-teal-900 transition hover:bg-teal-50"
               >
                 Compare county
@@ -738,10 +749,11 @@ function PriorityIndexSection() {
                     return (
                       <tr
                         key={county.county}
-                        className={`border-b border-slate-100 last:border-0 ${
+                        onClick={() => setActiveCountyModal(county)}
+                        className={`group cursor-pointer border-b border-slate-100 transition-colors last:border-0 ${
                           isTopPriority
-                            ? "bg-rose-50/45 hover:bg-rose-50/70"
-                            : "hover:bg-slate-50/70"
+                            ? "bg-rose-50/45 hover:bg-rose-50/80"
+                            : "hover:bg-slate-50"
                         }`}
                       >
                         <td
@@ -753,14 +765,33 @@ function PriorityIndexSection() {
                         >
                           #{rank}
                         </td>
-                        <td
-                          className={`px-2.5 py-2.5 ${
-                            isTopPriority
-                              ? "text-base font-bold text-slate-950"
-                              : "font-semibold text-slate-900"
-                          }`}
-                        >
-                          {county.county}
+                        <td className="px-2.5 py-2.5">
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              setActiveCountyModal(county)
+                            }}
+                            className={`inline-flex items-center gap-1 text-left underline-offset-2 group-hover:underline focus:underline focus:outline-none ${
+                              isTopPriority
+                                ? "text-base font-bold text-slate-950 group-hover:text-rose-900"
+                                : "font-semibold text-slate-900 group-hover:text-teal-800"
+                            }`}
+                          >
+                            <span>{county.county}</span>
+                            <svg
+                              className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-700"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                          </button>
                         </td>
                         <td className="w-24 px-2.5 py-2.5">
                           <span
@@ -827,6 +858,10 @@ function PriorityIndexSection() {
                   })}
                 </tbody>
               </table>
+              <p className="mt-2 text-xs text-slate-500">
+                Click any county row to see its clinics, available services, and
+                maternal &amp; child health numbers.
+              </p>
             </div>
 
             <div className="mt-3.5 space-y-3 md:hidden">
@@ -840,10 +875,11 @@ function PriorityIndexSection() {
                 return (
                   <div
                     key={county.county}
-                    className={`rounded-2xl border p-3.5 ${
+                    onClick={() => setActiveCountyModal(county)}
+                    className={`cursor-pointer rounded-2xl border p-3.5 transition ${
                       isTopPriority
-                        ? "border-rose-200 bg-rose-50/40"
-                        : "border-slate-200 bg-slate-50/70"
+                        ? "border-rose-200 bg-rose-50/40 active:bg-rose-50/70"
+                        : "border-slate-200 bg-slate-50/70 active:bg-slate-100"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -855,9 +891,28 @@ function PriorityIndexSection() {
                         >
                           Rank #{rank}
                         </p>
-                        <p className="text-base font-bold text-slate-950">
-                          {county.county}
-                        </p>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setActiveCountyModal(county)
+                          }}
+                          className="inline-flex items-center gap-1 text-left text-base font-bold text-slate-950"
+                        >
+                          <span>{county.county}</span>
+                          <svg
+                            className="h-4 w-4 text-slate-500"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </button>
                         <p className="text-xs text-slate-700">
                           Need score: {formatScore(county.priority_score)} / 100
                         </p>
@@ -933,6 +988,20 @@ function PriorityIndexSection() {
                         </p>
                       </div>
                     </div>
+
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          setActiveCountyModal(county)
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800"
+                      >
+                        <span>{`See ${county.county}'s clinics & services`}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
                   </div>
                 )
               })}
@@ -982,6 +1051,16 @@ function PriorityIndexSection() {
 
       {isMethodologyOpen ? (
         <MethodologyModal onClose={() => setIsMethodologyOpen(false)} />
+      ) : null}
+
+      {activeCountyModal ? (
+        <CountyQuickViewModal
+          county={activeCountyModal}
+          rank={getNationalRank(priorityIndex, activeCountyModal.county)}
+          totalCounties={priorityIndex.length}
+          onClose={() => setActiveCountyModal(null)}
+          onViewFacilities={onSelectCountyFacilities}
+        />
       ) : null}
     </>
   )

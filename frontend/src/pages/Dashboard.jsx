@@ -467,6 +467,19 @@ function Dashboard() {
     },
   ]
 
+  const handleSelectCountyFacilities = (countyName) => {
+    setSearch("")
+    setSelectedCounty(countyName)
+    setSelectedOwnership("")
+    setSelectedFacilityType("")
+    setPage(1)
+    setFacilityFinderVisible(true)
+
+    requestAnimationFrame(() => {
+      facilityFinderRef.current?.scrollIntoView({ behavior: "smooth" })
+    })
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
@@ -513,7 +526,9 @@ function Dashboard() {
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-3 sm:space-y-6 sm:px-6 sm:py-5">
         {summary && (
           <>
-            <PriorityIndexSection />
+            <PriorityIndexSection
+              onSelectCountyFacilities={handleSelectCountyFacilities}
+            />
 
             <section
               aria-labelledby="supporting-indices-heading"

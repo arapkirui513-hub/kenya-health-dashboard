@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import CountyComparisonTool from "../components/CountyComparisonTool"
 // Static snapshot (backend/build_snapshot.py): renders without waiting for the backend.
 import accessDensity from "../data/snapshot/access-density.json"
@@ -8,6 +8,9 @@ import priorityIndex from "../data/snapshot/planning-priority-index.json"
 import healthNeedIndex from "../data/snapshot/county-health-needs.json"
 
 export default function CountyExplorer() {
+  const [searchParams] = useSearchParams()
+  const initialCountyA = searchParams.get("county") || ""
+
   return (
     <main className="min-h-screen bg-slate-50 px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
@@ -43,6 +46,7 @@ export default function CountyExplorer() {
           serviceGap={serviceGap}
           priorityIndex={priorityIndex}
           healthNeedIndex={healthNeedIndex}
+          initialCountyA={initialCountyA}
         />
       </div>
     </main>
