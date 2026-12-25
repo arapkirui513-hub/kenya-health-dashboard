@@ -1,0 +1,45 @@
+version: 2
+
+seeds:
+  - name: national_health_context_2026
+    description: "Verified Kenya national health context indicators from KNBS 2019 Census, KNBS Economic Survey 2026, and National Cancer Registry estimates."
+    columns:
+      - name: indicator_id
+        description: "Unique snake_case identifier for each national context indicator."
+        data_tests:
+          - not_null
+          - unique
+      - name: category
+        description: "Indicator domain grouping (demographics, infrastructure, facility_tiers, disease_burden, financing)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "demographics"
+                  - "infrastructure"
+                  - "facility_tiers"
+                  - "disease_burden"
+                  - "financing"
+      - name: metric_name
+        description: "Human-readable name of the national health indicator."
+        data_tests:
+          - not_null
+      - name: value
+        description: "Numeric indicator value in the reported unit."
+        data_tests:
+          - not_null
+      - name: unit
+        description: "Measurement unit for value (count or KSh billions)."
+        data_tests:
+          - not_null
+      - name: reference_year
+        description: "Reference year or reporting period string for the indicator."
+        data_tests:
+          - not_null
+      - name: source_name
+        description: "Official publishing organization or report citation."
+        data_tests:
+          - not_null
+      - name: notes
+        description: "Supplementary context such as year-over-year change or scope caveats."

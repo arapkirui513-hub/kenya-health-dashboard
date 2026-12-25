@@ -93,3 +93,38 @@ models:
       - name: fully_vaccinated_basic_pct
         data_tests:
           - not_null
+
+  - name: stg_national_health_context
+    description: "Cleaned and typed Kenya national health context indicators from the national_health_context_2026 dbt seed."
+    columns:
+      - name: indicator_id
+        description: "Unique snake_case identifier for the national indicator."
+        data_tests:
+          - not_null
+          - unique
+      - name: category
+        description: "Lowercased indicator category grouping."
+        data_tests:
+          - not_null
+      - name: metric_name
+        description: "Human-readable indicator label."
+        data_tests:
+          - not_null
+      - name: value
+        description: "Numeric indicator value cast to double."
+        data_tests:
+          - not_null
+      - name: unit
+        description: "Measurement unit for the indicator."
+        data_tests:
+          - not_null
+      - name: reference_year
+        description: "Reference year or reporting period."
+        data_tests:
+          - not_null
+      - name: source_name
+        description: "Official publishing organization or report citation."
+        data_tests:
+          - not_null
+      - name: notes
+        description: "Optional context note for the indicator."

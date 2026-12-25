@@ -5,6 +5,7 @@ config-version: 2
 profile: "kenya_health_duckdb"
 
 model-paths: ["models"]
+seed-paths: ["data/seeds"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
 target-path: "target"
@@ -16,6 +17,19 @@ vars:
   facilities_csv: "analytics_dbt/raw/facilities.csv"
   county_population_csv: "backend/data/county_population.csv"
   kdhs_2022_csv: "backend/data/kdhs_2022_county_indicators.csv"
+
+seeds:
+  kenya_health_analytics:
+    national_health_context_2026:
+      +column_types:
+        indicator_id: varchar
+        category: varchar
+        metric_name: varchar
+        value: double
+        unit: varchar
+        reference_year: varchar
+        source_name: varchar
+        notes: varchar
 
 models:
   kenya_health_analytics:

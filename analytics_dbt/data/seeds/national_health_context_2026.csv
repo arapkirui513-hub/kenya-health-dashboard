@@ -1,0 +1,12 @@
+indicator_id,category,metric_name,value,unit,reference_year,source_name,notes
+pop_projection_2026,demographics,Mid-2026 population projection,54227015,count,2026,KNBS,National mid-2026 population projection
+pop_census_2019_baseline,demographics,2019 census baseline population,47600000,count,2019,KNBS 2019 Census,"Rounded national baseline (47 county census rows sum to 47,564,296)"
+hospital_beds_total,infrastructure,Total hospital beds,106300,count,2025,KNBS Economic Survey 2026,+5.0% YoY
+hospital_cots_total,infrastructure,Total hospital cots,12200,count,2025,KNBS Economic Survey 2026,+8.3% YoY
+facilities_level_4,facility_tiers,Level 4 facilities,1188,count,2025,KNBS Economic Survey 2026,Sub-county and primary referral hospitals
+facilities_level_5,facility_tiers,Level 5 facilities,37,count,2025,KNBS Economic Survey 2026,County referral hospitals
+facilities_level_6,facility_tiers,Level 6 facilities,7,count,2025,KNBS Economic Survey 2026,National referral hospitals
+hypertension_cases,disease_burden,Hypertension cases,1562124,count,2025,KNBS Economic Survey 2026,up from 1405298 in 2021
+cancer_annual_new_cases,disease_burden,Cancer annual new cases estimate,48000,count,~annual,National Cancer Registry estimate,led by breast and cervical cancers
+health_spending_national,financing,National health spending projection,150.9,KSh billions,2025/26,KNBS Economic Survey 2026,+22.8% YoY
+health_spending_county,financing,County health spending projection,133.4,KSh billions,2025/26,KNBS Economic Survey 2026,+23.3% YoY
