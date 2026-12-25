@@ -29,7 +29,15 @@ class SnapshotContentTests(unittest.TestCase):
         dashboard = build_snapshot.build_snapshot()["dashboard-data"]
         self.assertEqual(
             set(dashboard),
-            {"summary", "ownership", "facility_types", "counties", "services", "service_gap_scores"},
+            {
+                "summary",
+                "ownership",
+                "facility_types",
+                "counties",
+                "services",
+                "service_gap_scores",
+                "national_benchmarks",
+            },
         )
 
     def test_serialisation_is_deterministic(self):

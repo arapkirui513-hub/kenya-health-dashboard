@@ -172,7 +172,7 @@ Mart: `mart_need_access_gap` | Endpoint: `GET /need-access-gap-index`
 
 ## 9. National Health Context Benchmarks (Phase 2)
 
-Mart: `mart_national_benchmarks` (via seed `national_health_context_2026` and staging view `stg_national_health_context`)
+Mart: `mart_national_benchmarks` (via seed `national_health_context_2026` and staging view `stg_national_health_context`) | Endpoint: `GET /dashboard-data` (`national_benchmarks`)
 
 | Indicator | Numerator / Formula | Denominator | Unit | Source / Caveat |
 | --- | --- | --- | --- | --- |
