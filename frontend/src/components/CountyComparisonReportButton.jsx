@@ -1,4 +1,4 @@
-﻿const toNumber = (value) => {
+const toNumber = (value) => {
   const number = Number(value)
   return Number.isFinite(number) ? number : null
 }
@@ -405,6 +405,11 @@ export default function CountyComparisonReportButton({
       )
       .join("")
 
+    const appOrigin =
+      typeof window !== "undefined" && window.location?.origin
+        ? window.location.origin
+        : "https://kenya-health-dashboard.vercel.app"
+
     const reportHtml = `
       <!doctype html>
       <html>
@@ -659,8 +664,8 @@ export default function CountyComparisonReportButton({
             Data source: Kenya Health Facilities Dashboard<br />
             Dataset: Kenya health facilities, county population, service coverage, and planning priority processed data<br />
             Generated from: County Explorer<br />
-            Dashboard: https://kenya-health-dashboard.vercel.app/<br />
-            County Explorer: https://kenya-health-dashboard.vercel.app/county-explorer
+            Dashboard: ${escapeHtml(appOrigin)}/<br />
+            County Explorer: ${escapeHtml(appOrigin)}/county-explorer
           </p>
         </body>
       </html>

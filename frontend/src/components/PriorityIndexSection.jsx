@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { HEADING_STYLES } from "../config/typography"
+import {
+  CSV_HEADERS,
+  FULL_EXPORT_FILENAME,
+  buildPriorityCsvRows,
+  escapeCsvValue,
+  formatScore,
+  getFilteredExportFilename,
+  getNationalRank,
+  getSubScoreTag,
+  getTierDisplayLabel,
+} from "../utils/countyMetrics"
 import CountyQuickViewModal from "./CountyQuickViewModal"
 import priorityIndex from "../data/snapshot/planning-priority-index.json"
 
@@ -21,36 +32,8 @@ const PLAIN_REASON_LABELS = {
   "High public-sector dependence": "Relies mostly on government clinics",
 }
 
-const CSV_HEADERS = [
-  "national_rank",
-  "county",
-  "priority_score",
-  "priority_tier",
-  "access_risk",
-  "service_risk",
-  "ownership_risk",
-  "population_pressure",
-  "risk_drivers",
-]
-
-const FULL_EXPORT_FILENAME = "kenya-priority-index-all-47.csv"
-
-function formatScore(value) {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return "N/A"
-  }
-
-  return Number(value).toFixed(1)
-}
-
 function toPlainReason(flag) {
   return PLAIN_REASON_LABELS[flag] || flag
-}
-
-function getTierDisplayLabel(level) {
-  if (level === "High") return "Urgent"
-  if (level === "Medium") return "Medium"
-  return "Lower"
 }
 
 function getPriorityBadgeClass(level) {
@@ -105,77 +88,6 @@ function getScoreBarClass(level) {
   }
 
   return "bg-emerald-600"
-}
-
-function getSubScoreTag(value) {
-  const num = Number(value)
-  if (!Number.isFinite(num)) return { text: "", className: "text-slate-500" }
-  if (num >= 70) return { text: "High gap", className: "text-rose-700" }
-  if (num >= 40) return { text: "Med gap", className: "text-amber-800" }
-  return { text: "Lower gap", className: "text-emerald-700" }
-}
-
-function normalizeCounty(name = "") {
-  return String(name)
-    .toLowerCase()
-    .replace(/\bcity\b/g, "")
-    .replace(/[\u2019']/g, "")
-    .replace(/[^a-z0-9]/g, "")
-}
-
-function getNationalRank(allCounties, countyName) {
-  const rankIndex = allCounties.findIndex(
-    (county) => normalizeCounty(county.county) === normalizeCounty(countyName)
-  )
-
-  return rankIndex >= 0 ? rankIndex + 1 : "N/A"
-}
-
-function escapeCsvValue(value) {
-  if (value === null || value === undefined) {
-    return ""
-  }
-
-  const stringValue = String(value)
-
-  if (
-    stringValue.includes(",") ||
-    stringValue.includes('"') ||
-    stringValue.includes("\n")
-  ) {
-    return `"${stringValue.replace(/"/g, '""')}"`
-  }
-
-  return stringValue
-}
-
-function buildPriorityCsvRows(countiesToExport) {
-  return countiesToExport.map((county) => {
-    const flags =
-      Array.isArray(county.reason_flags) && county.reason_flags.length > 0
-        ? county.reason_flags.join("; ")
-        : "No major flags"
-
-    return [
-      getNationalRank(priorityIndex, county.county),
-      county.county || "",
-      formatScore(county.priority_score),
-      county.priority_level || "",
-      formatScore(county.component_scores?.access_risk),
-      formatScore(county.component_scores?.service_risk),
-      formatScore(county.component_scores?.ownership_risk),
-      formatScore(county.component_scores?.population_pressure),
-      flags,
-    ]
-  })
-}
-
-function getFilteredExportFilename(priorityLevel) {
-  if (priorityLevel === "All") {
-    return FULL_EXPORT_FILENAME
-  }
-
-  return `kenya-priority-index-${priorityLevel.toLowerCase()}.csv`
 }
 
 function downloadCsv(filename, rows) {
@@ -438,7 +350,7 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
 
     downloadCsv(filteredFilename, [
       CSV_HEADERS,
-      ...buildPriorityCsvRows(filteredPriorityIndex),
+      ...buildPriorityCsvRows(filteredPriorityIndex, priorityIndex),
     ])
     setIsExportMenuOpen(false)
   }
@@ -446,7 +358,7 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
   const handleExportAllCounties = () => {
     downloadCsv(FULL_EXPORT_FILENAME, [
       CSV_HEADERS,
-      ...buildPriorityCsvRows(priorityIndex),
+      ...buildPriorityCsvRows(priorityIndex, priorityIndex),
     ])
     setIsExportMenuOpen(false)
   }

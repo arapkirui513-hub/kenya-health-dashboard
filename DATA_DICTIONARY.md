@@ -14,6 +14,7 @@ This repository is a portfolio-stage public health analytics application built o
 | `backend/data/county_population.csv` | 47 | 1 row per county | `county` (normalized) | Kenya National Bureau of Statistics (KNBS) 2019 Kenya Population and Housing Census | Total population sums to `47,564,296`. Using 2019 census denominators against a later facility snapshot and 2022 survey indicators introduces a multi-year temporal lag; per-100k rates may overstate current access in faster-growing counties. |
 | `backend/data/kdhs_2022_county_indicators.csv` | 47 | 1 row per county | `county` (normalized) | Kenya Demographic and Health Survey (KDHS) 2022 Key Indicators Report (KNBS, MOH, ICF) | County survey estimates carry sample-size uncertainty not modeled in this dashboard. Source file labels Nairobi as `Nairobi City`; `stg_kdhs_2022` preserves `county_source` and normalizes `county` to `Nairobi` for cross-mart joins. |
 | `analytics_dbt/data/seeds/national_health_context_2026.csv` | 11 | 1 row per national indicator | `indicator_id` (0 nulls, 0 duplicates) | KNBS 2019 Census, KNBS Economic Survey 2026, National Cancer Registry estimate | National-level reference benchmarks spanning 2019 census baseline, 2025 infrastructure/disease counts, FY 2025/26 spending projections, and mid-2026 population projections. Not disaggregated to county level. |
+| `frontend/src/data/county-cancer-data.json` | 47 | 1 row per county | `county` (normalized) | National Cancer Institute of Kenya (NaCaRe-KE 2020-2023 Breast Cancer Registry; Nov 2026 Government Cancer Treatment Centres Directory) | Frontend-bundled static JSON covering notified breast cancer cases (15.1% of national cancer cases) and listed public cancer treatment centres across all 47 counties. Low resident/diagnosis counts in several counties reflect limited local diagnostic and registry reporting capacity rather than absence of cancer. |
 
 ### County Name Normalization Rule
 
@@ -189,10 +190,26 @@ Mart: `mart_national_benchmarks` (via seed `national_health_context_2026` and st
 
 ---
 
-## 10. Known Data and Architectural Limitations
+## 10. County Cancer Registry and Treatment Centres (NCI-Kenya)
 
-1. **Temporal alignment:** Facility records, KNBS 2019 population counts, KDHS 2022 survey indicators, and KNBS 2025/2026 national benchmarks come from different reference years.
+Dataset: `frontend/src/data/county-cancer-data.json` (frontend static JSON; surfaced in the Dashboard County Cancer section, County Quick-View Modal, County Explorer, and County Map).
+
+| Field | Definition | Unit | Source / Caveat |
+| --- | --- | --- | --- |
+| `breast_cancer_resident_cases_2020_2023` | Notified breast cancer cases attributed to patients residing in the county (`2020-2023`) | Cases (integer) | NCI-Kenya NaCaRe-KE 2020-2023 Breast Cancer Registry (`4,204` county-matched resident cases + `20` non-resident + `600` missing residence = `4,824` total notified). |
+| `breast_cancer_resident_cases_per_100k` | `breast_cancer_resident_cases_2020_2023 * 100,000 / population_2019` | Cases per 100,000 people (2 dp) | Uses KNBS 2019 county census population as denominator for comparability with access density. |
+| `breast_cancer_diagnosed_in_county_2020_2023` | Breast cancer cases diagnosed at reporting hospitals physically located in the county (`2020-2023`) | Cases (integer) | Sums to `4,824` across `22` diagnosing counties. Referral hubs (e.g., Nairobi, Uasin Gishu, Bomet) record cases from neighboring counties; `0` means no participating diagnosing hospital reported cases, not zero cancer incidence. |
+| `breast_cancer_by_year` | Annual breakdown of resident cases (`2020`, `2021`, `2022`, `2023`) | Object of integers | Reflects registry onboarding ramp-up as well as case notifications. |
+| `public_cancer_centres` | Listed government cancer treatment centres in the county | Array of hospital names | NCI-Kenya Government Cancer Treatment Centres Directory (Nov 2026); `13` counties have at least one listed public cancer centre, `34` do not. |
+| `has_public_cancer_centre` | `true` when `public_cancer_centres` is non-empty | Boolean | Covers listed public centres only; excludes private oncology clinics. |
+
+---
+
+## 11. Known Data and Architectural Limitations
+
+1. **Temporal alignment:** Facility records, KNBS 2019 population counts, KDHS 2022 survey indicators, NCI-Kenya 2020-2023 cancer notifications, and KNBS 2025/2026 national benchmarks come from different reference years.
 2. **Facility capacity omitted from density:** A dispensary and a Level 5 referral hospital each count as `1` facility in `facilities_per_100k_population`.
 3. **County naming difference across legacy API responses:** `GET /counties`, `GET /access-density`, and `GET /planning-priority-index` return `Nairobi`, while `GET /county-health-needs` and `GET /need-access-gap-index` retain `Nairobi City` from `kdhs_2022_county_indicators.csv`. All `analytics_dbt` marts standardize `county` to `Nairobi` and preserve `county_source` where applicable.
 4. **Floating-point tie rounding:** Python `round()` uses round-half-to-even while DuckDB `round()` uses round-half-away-from-zero. `backend/tests/test_dbt_parity.py` enforces tight numeric tolerances (`<= 0.02` on composite scores) and exact category parity across all 47 counties.
 5. **No live DHIS2/KHIS API connection:** All files in `backend/data/` are static snapshots bundled in the repository and served to the frontend via prebuilt JSON snapshots (`backend/build_snapshot.py`) for aggregate views, with FastAPI handling live facility search and CSV export.
+6. **Cancer dataset scope and location:** `frontend/src/data/county-cancer-data.json` covers notified breast cancer cases (15.1% of national cancer cases; 68.6% diagnosed at Stage III/IV) and listed public cancer centres, and is currently bundled in the frontend rather than exposed as a backend FastAPI endpoint or dbt mart.

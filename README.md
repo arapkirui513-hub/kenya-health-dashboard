@@ -33,10 +33,12 @@ Not claimed: clinical use, official Ministry of Health figures, or validated res
 ## Live Project
 
 * Frontend: https://kenya-health-dashboard.vercel.app/
+* Interactive Map: https://kenya-health-dashboard.vercel.app/map
 * County Explorer: https://kenya-health-dashboard.vercel.app/county-explorer
 * Backend API: https://kenya-health-dashboard-api.onrender.com/
 * API documentation: https://kenya-health-dashboard-api.onrender.com/docs
 * GitHub repository: https://github.com/arapkirui513-hub/kenya-health-dashboard
+* Handover & Operations Runbook: [`HANDOVER.md`](HANDOVER.md)
 
 ---
 
@@ -160,9 +162,8 @@ Latest mobile PageSpeed Insights score:
 ### What Improved
 
 * Added route-level code splitting for Dashboard, County Explorer, and Map pages.
-* Lazy-loaded heavy dashboard sections.
-* Deferred Facility Finder API calls until users scroll near that section.
-* Reduced the Dashboard JavaScript chunk from about 435 kB to about 48 kB.
+* Deferred Facility Finder API calls until users scroll near that section or jump to `#facility-finder`.
+* Initial V5 lazy-loading pass reduced the Dashboard JavaScript chunk from about 435 kB to about 48 kB; subsequent Priority-First landing page updates (rendering Priority Index eagerly plus the County Quick-View modal and 47-county cancer dataset) place the current Dashboard chunk at ~549 kB (~154 kB gzip).
 * Prevented the large MapPage bundle from loading during homepage initial load.
 
 ### Evidence
@@ -280,9 +281,11 @@ V4.0.2 added planning-grade reporting support:
 
 The project combines:
 
-* Kenya health facility records
-* 2019 Kenya county population data
+* Kenya health facility records (KMFL)
+* 2019 Kenya county population data (KNBS)
 * KDHS 2022 county-level indicator data
+* KNBS Economic Survey 2026 national health context benchmarks
+* NCI-Kenya 2020-2023 NaCaRe-KE Breast Cancer Registry and Nov 2026 Government Cancer Treatment Centres directory (`frontend/src/data/county-cancer-data.json`)
 
 Data work includes:
 
@@ -453,10 +456,37 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 python -m unittest discover -s backend/tests -t backend -v
 ```
 
+### Local Development Quickstart
+
+Requires **Python 3.12** (see `.python-version`) and **Node.js 22+**.
+
+```bash
+# 1. Backend API (http://127.0.0.1:8000, Swagger docs at /docs)
+python3.12 -m venv .venv312
+source .venv312/bin/activate
+pip install -r backend/requirements.txt
+uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+
+# 2. Frontend (http://localhost:5173)
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+Rebuild static aggregate snapshots after editing `backend/data/` or `backend/data_loader.py`:
+
+```bash
+python backend/build_snapshot.py
+python -m unittest discover -s backend/tests -t backend -v
+```
+
+See [`HANDOVER.md`](HANDOVER.md) for Windows PowerShell commands, environment variables (`VITE_API_BASE_URL`, `ALLOWED_ORIGINS`), deployment blueprints, and operational transfer steps.
+
 ### Deployment
 
-* Frontend: Vercel
-* Backend: Render
+* Frontend: Vercel (`frontend/vercel.json`)
+* Backend: Render (`render.yaml`)
 * API docs: FastAPI OpenAPI / Swagger UI
 
 ---
@@ -579,6 +609,7 @@ See `docs/V5_PRODUCTION_PORTFOLIO_RELEASE.md` for implementation details and rel
 
 ## Documentation
 
+* Engineering handover & operations runbook: `HANDOVER.md`
 * Consolidated data dictionary: `DATA_DICTIONARY.md`
 * V1 completion report: `docs/V1_COMPLETION_REPORT.md`
 * V2 completion report: `docs/V2_COMPLETION_REPORT.md`

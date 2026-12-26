@@ -1,4 +1,5 @@
 import io
+import os
 
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,10 +30,21 @@ from data_loader import (
 
 API_VERSION = "v5.0.2"
 
-ALLOWED_ORIGINS = [
+DEFAULT_ALLOWED_ORIGINS = [
     "https://kenya-health-dashboard.vercel.app",
     "http://localhost:5173",
 ]
+
+
+def parse_allowed_origins(raw_origins: str | None) -> list[str]:
+    """Parse comma-separated CORS origins from env, falling back to defaults."""
+    if not raw_origins:
+        return list(DEFAULT_ALLOWED_ORIGINS)
+    origins = [origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()]
+    return origins or list(DEFAULT_ALLOWED_ORIGINS)
+
+
+ALLOWED_ORIGINS = parse_allowed_origins(os.environ.get("ALLOWED_ORIGINS"))
 
 
 limiter = Limiter(key_func=get_remote_address)

@@ -1,4 +1,4 @@
-﻿# Kenya Health Facilities Dashboard Roadmap
+# Kenya Health Facilities Dashboard Roadmap
 
 
 
@@ -44,40 +44,22 @@ I build health data products that turn messy public datasets into practical plan
 
 ## Current Release State
 
-
-
 Current release:
 
-
-
 ```text
-
-v4.0.2
-
+V5+ (Backend API v5.0.2, Phase 2 National Benchmarks, Priority-First UX, 47-County NCI-Kenya Cancer Data)
 ```
-
-
 
 Current release focus:
 
-
-
 ```text
-
-Planning report polish, export support, methodology explanation, and user-facing resilience.
-
+Priority-first county decision workflow, plain-language county quick-view modal, 47-county NCI-Kenya cancer reporting and treatment centre visibility, and engineering handover readiness.
 ```
-
-
 
 Release status:
 
-
-
 ```text
-
-Production deployed and stable.
-
+Production deployed and stable (see HANDOVER.md for operations and local setup).
 ```
 
 

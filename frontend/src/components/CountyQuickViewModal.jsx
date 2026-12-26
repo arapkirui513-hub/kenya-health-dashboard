@@ -1,6 +1,14 @@
 import { useEffect, useMemo } from "react"
 import { Link } from "react-router-dom"
 import { HEADING_STYLES } from "../config/typography"
+import {
+  formatOutOfTen,
+  formatRoundedHundred,
+  getCancerDiagnosisNote,
+  getComparisonStatus,
+  getTierDisplayLabel,
+  normalizeCounty,
+} from "../utils/countyMetrics"
 import dashboardData from "../data/snapshot/dashboard-data.json"
 import accessDensity from "../data/snapshot/access-density.json"
 import healthNeedIndex from "../data/snapshot/county-health-needs.json"
@@ -45,14 +53,6 @@ const KENYA_KDHS_AVG = {
   teenPregnancy: averageKdhsMetric("teenage_pregnancy_pct"),
 }
 
-function normalizeCounty(name = "") {
-  return String(name)
-    .toLowerCase()
-    .replace(/\bcity\b/g, "")
-    .replace(/[\u2019']/g, "")
-    .replace(/[^a-z0-9]/g, "")
-}
-
 function findByCounty(list, countyName) {
   const key = normalizeCounty(countyName)
   return list.find((item) => normalizeCounty(item.county) === key) || null
@@ -64,80 +64,10 @@ function formatNumber(value) {
   return Math.round(num).toLocaleString()
 }
 
-function formatRoundedHundred(value) {
-  const num = Number(value)
-  if (!Number.isFinite(num) || num <= 0) return "N/A"
-  if (num >= 1000) {
-    return (Math.round(num / 100) * 100).toLocaleString()
-  }
-  return Math.round(num).toLocaleString()
-}
-
 function formatOneDecimal(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return "N/A"
   return num.toFixed(1)
-}
-
-function formatOutOfTen(pctValue, noun) {
-  const num = Number(pctValue)
-  if (!Number.isFinite(num)) return ""
-  if (num < 5) return `Fewer than 1 in 10 ${noun}`
-  const outOfTen = Math.min(10, Math.max(1, Math.round(num / 10)))
-  return `About ${outOfTen} in 10 ${noun}`
-}
-
-function getComparisonStatus(value, avg, lowerIsBetter = false) {
-  const num = Number(value)
-  if (!Number.isFinite(num)) {
-    return { text: "", badgeClass: "bg-slate-100 text-slate-600" }
-  }
-
-  const diff = num - avg
-  const avgRounded = Math.round(avg)
-
-  if (Math.abs(diff) < 2) {
-    return {
-      text: `Near Kenya avg (${avgRounded}%)`,
-      badgeClass: "bg-slate-100 text-slate-700",
-    }
-  }
-
-  const isBetter = lowerIsBetter ? diff < 0 : diff > 0
-  if (isBetter) {
-    return {
-      text: lowerIsBetter
-        ? `Lower than avg (${avgRounded}%)`
-        : `Above avg (${avgRounded}%)`,
-      badgeClass: "bg-emerald-50 text-emerald-800",
-    }
-  }
-
-  return {
-    text: lowerIsBetter
-      ? `Higher than avg (${avgRounded}%)`
-      : `Below avg (${avgRounded}%)`,
-    badgeClass: "bg-amber-50 text-amber-900",
-  }
-}
-
-function getCancerDiagnosisNote(residentCases, diagnosedInCounty) {
-  if (diagnosedInCounty === 0) {
-    return "None locally; patients travel for tests"
-  }
-  if (diagnosedInCounty > residentCases) {
-    return "Includes patients from nearby counties"
-  }
-  if (diagnosedInCounty < residentCases) {
-    return "Many residents travel elsewhere for tests"
-  }
-  return "Matches reported local resident cases"
-}
-
-function getTierDisplayLabel(level) {
-  if (level === "High") return "Urgent"
-  if (level === "Medium") return "Medium"
-  return "Lower"
 }
 
 function getPriorityBadgeClass(level) {

@@ -1,14 +1,16 @@
-﻿# Kenya Health Facilities Dashboard
+# Kenya Health Facilities Dashboard
 
 ## Summary
 
-The Kenya Health Facilities Dashboard is a production-ready healthcare analytics dashboard for exploring health facility distribution, ownership patterns, service availability, population-adjusted access, county planning priorities, and health need-access gaps across Kenya.
+The Kenya Health Facilities Dashboard is a public health analytics dashboard for exploring health facility distribution, ownership patterns, service availability, population-adjusted access, county planning priorities, maternal and child health needs, and county cancer reporting across all 47 counties in Kenya.
 
-The project combines a React frontend, a FastAPI backend, county-level planning intelligence, public API documentation, interactive comparison tools, export/reporting features, and production-grade performance optimization into a full-stack healthcare analytics platform.
+The project combines a React frontend, a FastAPI backend, a dbt-DuckDB analytics layer, interactive county comparisons, a county map, plain-language county quick-view summaries, and exportable planning reports.
 
 ## Live Links
 
 - Frontend: https://kenya-health-dashboard.vercel.app/
+- Interactive County Map: https://kenya-health-dashboard.vercel.app/map
+- County Explorer: https://kenya-health-dashboard.vercel.app/county-explorer
 - Backend API: https://kenya-health-dashboard-api.onrender.com
 - API Documentation: https://kenya-health-dashboard-api.onrender.com/docs
 - GitHub Repository: https://github.com/arapkirui513-hub/kenya-health-dashboard
@@ -17,114 +19,62 @@ The project combines a React frontend, a FastAPI backend, county-level planning 
 
 The dashboard helps users explore:
 
-- How health facilities are distributed across Kenyan counties
-- Which counties have more or fewer recorded facilities
+- Which counties face the biggest clinic and service gaps first (Priority Index)
+- How many people share each clinic in a county compared to Kenya's average
 - How facility ownership varies between public, private, faith-based, NGO, community, and academic categories
-- Which selected health services are available across counties
-- Where service coverage gaps may exist
-- How population-adjusted facility access differs between counties
-- Which counties may need closer planning attention
-- How health need and facility access gaps compare across Kenya
+- Which selected health services (FP, IPD, HBC, C-IMCI, ART) are available across counties
+- How KDHS 2022 maternal and child health indicators compare against Kenya averages
+- How health need and facility access gaps align across counties
+- Breast cancer registry notifications (2020 to 2023) and public cancer treatment centres across all 47 counties (NCI-Kenya)
+- National hospital bed, disease burden, and public health spending context (KNBS Economic Survey 2026)
 
 ## Core Features
 
-- National overview of health facilities
-- Facility ownership breakdown
-- Facility category analysis
-- County-level facility distribution
-- Service availability analysis
-- ART service gap indicators
-- Population-adjusted access analysis
-- Planning Priority Index
-- Health Need Index
-- Need vs Access Gap Index
-- County Explorer and county comparison workflow
-- Facility Finder with search, filtering, pagination, and CSV export
-- Public backend API
-- API documentation
-- Printable and export-ready reporting support
+- Priority-first landing page with county quick-check dropdown and plain-language risk reasons
+- Clickable County Quick-View modal with people-per-clinic ratios, out-of-10 KDHS translations, and county cancer summary
+- Collapsed supporting index panels (Access Density, Health Need, Need vs Access Gap, Market Dynamics, County Cancer Reporting & Care)
+- National context card comparing KMFL records with KNBS 2026 benchmarks
+- Interactive choropleth County Map (`/map`)
+- County Explorer side-by-side comparison and printable planning reports (`/county-explorer`)
+- Facility Finder with live search, county pre-filtering, pagination, and CSV export
+- Tier-filtered and all-47 county Priority Index CSV exports
+- Public FastAPI backend with SlowAPI rate limiting and OpenAPI docs
 
 ## Technical Stack
 
 Frontend:
 
-- React
-- Vite
-- Tailwind CSS
+- React 19
+- Vite 8
+- Tailwind CSS 3
 - Recharts
+- Leaflet / React-Leaflet
 - React Router
 
-Backend:
+Backend & Analytics:
 
-- FastAPI
-- Python
-- Pandas
-- CSV-based data processing
-- RESTful API design
-- Render deployment
+- FastAPI (Python 3.12)
+- Pandas / NumPy
+- SlowAPI rate limiting
+- dbt + DuckDB analytics models and parity tests
 
 Infrastructure:
 
 - Vercel frontend deployment
-- Render backend deployment
-- Static snapshot of aggregate data bundled with the frontend, so pages render without waiting for the backend to start
-- GitHub release/version documentation
+- Render backend deployment (`render.yaml`)
+- Committed static JSON snapshots for fast initial loads without waiting for Render cold starts
+- GitHub Actions CI (backend unit tests + frontend lint, unit tests, and build)
 
-## Production Performance
+## Performance & Bundle Notes
 
-The dashboard was optimized for production performance.
-
-PageSpeed Insights mobile results after optimization:
-
-| Category | Score |
-|---|---:|
-| Performance | 95 |
-| Accessibility | 100 |
-| Best Practices | 100 |
-| SEO | 100 |
-| Agentic Browsing | 2/3 |
-
-Performance work included:
-
-- Route-level code splitting
-- Lazy-loaded dashboard sections
-- Deferred Facility Finder API calls
-- Reduced Dashboard JavaScript chunk from about 435 kB to about 48 kB
-- Prevented the large MapPage bundle from loading during homepage initial load
-
-## Portfolio Value
-
-This project demonstrates:
-
-- Healthcare data analytics
-- Public health dashboard design
-- Full-stack web development
-- FastAPI backend engineering
-- React frontend engineering
-- Data storytelling
-- Accessibility awareness
-- SEO readiness
-- Performance optimization
-- Product thinking for healthcare and public health systems
-
-## Intended Audience
-
-This dashboard is useful for:
-
-- Healthcare planners
-- Public health analysts
-- County-level decision makers
-- Health systems researchers
-- Portfolio reviewers
-- Recruiters evaluating healthcare data/product work
-- Developers reviewing full-stack dashboard implementation
+- Aggregate pages paint from committed static JSON snapshots without blocking on Render cold starts.
+- Route-level code splitting isolates `/map` and `/county-explorer` from the initial landing bundle.
+- Facility Finder defers live API calls until scrolled into view or jumped to directly.
+- Note: Earlier V5 lazy-loading benchmarks reduced the Dashboard chunk to ~48 kB; the current priority-first landing page renders the Priority Index and quick-view analytics eagerly (~549 kB uncompressed / ~154 kB gzip).
 
 ## Project Status
 
-Current Release:
-
-- Frontend: V5.0.0
+- Frontend: Priority-First V5+ with 47-county NCI-Kenya cancer reporting
 - Backend API: v5.0.2
-- Project Summary: V5.0.1
-
-The project is actively maintained as a production-ready healthcare analytics portfolio demonstrating full-stack development, healthcare data analysis, and product-oriented public health intelligence.
+- Operations & onboarding guide: `HANDOVER.md`
+- Data dictionary & caveats: `DATA_DICTIONARY.md`

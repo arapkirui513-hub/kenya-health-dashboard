@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "vitest run",
     "preview": "vite preview",
     "build:boundaries": "mapshaper -i data-source/ken_admin1.json -filter-fields adm1_name -simplify 6% keep-shapes -o src/data/ken_admin1.json format=geojson precision=0.00001 force"
   },
@@ -32,6 +33,7 @@
     "mapshaper": "^0.8.21",
     "postcss": "^8.5.15",
     "tailwindcss": "^3.4.19",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "vitest": "^5.1.2"
   }
 }

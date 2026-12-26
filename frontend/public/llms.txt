@@ -1,11 +1,12 @@
-﻿# Kenya Health Facilities Dashboard
+# Kenya Health Facilities Dashboard
 
-Kenya Health Facilities Dashboard is an interactive public health analytics dashboard for exploring healthcare facility distribution, ownership, service availability, population-adjusted access, and county planning priorities across Kenya.
+Kenya Health Facilities Dashboard is an interactive public health analytics dashboard for exploring healthcare facility distribution, ownership, service availability, population-adjusted access, county planning priorities, maternal and child health needs, and county cancer reporting across Kenya.
 
 ## Key Pages
 
-- Homepage: https://kenya-health-dashboard.vercel.app/
-- County Explorer: https://kenya-health-dashboard.vercel.app/county-explorer
+- Homepage (Priority Index & National Overview): https://kenya-health-dashboard.vercel.app/
+- Interactive County Map: https://kenya-health-dashboard.vercel.app/map
+- County Explorer (Side-by-Side Comparison): https://kenya-health-dashboard.vercel.app/county-explorer
 - API Documentation: https://kenya-health-dashboard-api.onrender.com/docs
 - GitHub Repository: https://github.com/arapkirui513-hub/kenya-health-dashboard
 
@@ -13,6 +14,7 @@ Kenya Health Facilities Dashboard is an interactive public health analytics dash
 
 - API Base URL: https://kenya-health-dashboard-api.onrender.com
 - Health Check: https://kenya-health-dashboard-api.onrender.com/health
+- Dashboard Data (incl. National Benchmarks): https://kenya-health-dashboard-api.onrender.com/dashboard-data
 - Summary: https://kenya-health-dashboard-api.onrender.com/summary
 - Counties: https://kenya-health-dashboard-api.onrender.com/counties
 - Facility Types: https://kenya-health-dashboard-api.onrender.com/facility-types
@@ -22,20 +24,23 @@ Kenya Health Facilities Dashboard is an interactive public health analytics dash
 - Planning Priority Index: https://kenya-health-dashboard-api.onrender.com/planning-priority-index
 - County Health Needs: https://kenya-health-dashboard-api.onrender.com/county-health-needs
 - Need Access Gap Index: https://kenya-health-dashboard-api.onrender.com/need-access-gap-index
+- Facility Search: https://kenya-health-dashboard-api.onrender.com/facilities
 
 ## Main Data Themes
 
-- County-level health facility distribution
+- Priority-first county ranking with plain-language risk reasons and county quick-view modal
+- County-level health facility distribution and people-per-clinic ratios
 - Public, private, faith-based, NGO, community, and academic ownership patterns
-- Population-adjusted facility access per 100,000 people
-- Service availability across selected health services
-- County planning priority ranking
-- Health need and access gap analysis
+- Service availability across selected health services (FP, IPD, HBC, C-IMCI, ART)
+- KDHS 2022 maternal and child health need indicators
+- Need vs access gap analysis
+- 47-county NCI-Kenya breast cancer registry notifications (2020 to 2023) and public cancer treatment centres (Nov 2026)
+- KNBS Economic Survey 2026 national health context benchmarks
 
 ## Intended Users
 
-This dashboard is intended for public health analysts, healthcare planners, health-tech teams, students, portfolio reviewers, and decision-support workflow designers.
+This dashboard is intended for county residents, public health analysts, healthcare planners, health-tech teams, students, portfolio reviewers, and decision-support workflow designers.
 
 ## Notes for AI Agents
 
-Use the API documentation page for available endpoints and response structures. Use the dashboard pages for human-readable summaries, visual insights, and county-level interpretation.
+Use the API documentation page for live facility endpoints and response structures. See `DATA_DICTIONARY.md` for indicator definitions and caveats, and `HANDOVER.md` for local setup and deployment procedures.

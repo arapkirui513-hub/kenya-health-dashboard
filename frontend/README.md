@@ -1,16 +1,29 @@
-# React + Vite
+# Kenya Health Facilities Dashboard - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite 8 + Tailwind CSS 3 frontend for the Kenya Health Facilities Dashboard.
 
-Currently, two official plugins are available:
+## Quickstart
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cp .env.example .env.local
+npm ci
+npm run dev
+```
 
-## React Compiler
+The dev server starts at `http://localhost:5173`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Available Scripts
 
-## Expanding the ESLint configuration
+- `npm run dev` - Start local Vite development server
+- `npm run lint` - Run ESLint across the frontend codebase
+- `npm test` - Run Vitest unit tests
+- `npm run build` - Build production bundle into `dist/` (source maps disabled)
+- `npm run preview` - Serve the production build locally
+- `npm run build:boundaries` - Rebuild simplified county GeoJSON boundaries from `data-source/ken_admin1.json`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Data Architecture
+
+- Aggregate pages (Dashboard, County Explorer, Map) read from committed static snapshots in `src/data/snapshot/*.json` and `src/data/county-cancer-data.json` so initial renders do not wait for the Render API to wake up.
+- Live Facility Finder search (`/facilities`) and full facility CSV exports (`/facilities/export`) call `VITE_API_BASE_URL` (defined in `.env.local` or Vercel environment settings; defaults to the public Render API).
+
+See `../HANDOVER.md` for full-stack setup, backend snapshot regeneration, and deployment instructions.
