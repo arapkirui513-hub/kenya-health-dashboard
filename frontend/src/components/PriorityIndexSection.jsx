@@ -107,6 +107,14 @@ function getScoreBarClass(level) {
   return "bg-emerald-600"
 }
 
+function getSubScoreTag(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return { text: "", className: "text-slate-500" }
+  if (num >= 70) return { text: "High gap", className: "text-rose-700" }
+  if (num >= 40) return { text: "Med gap", className: "text-amber-800" }
+  return { text: "Lower gap", className: "text-emerald-700" }
+}
+
 function normalizeCounty(name = "") {
   return String(name)
     .toLowerCase()
@@ -859,8 +867,9 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                 </tbody>
               </table>
               <p className="mt-2 text-xs text-slate-500">
-                Click any county row to see its clinics, available services, and
-                maternal &amp; child health numbers.
+                Click any county row to see its clinics, services, maternal
+                health, and cancer data. All sub-scores are out of 100 (higher
+                number means a bigger gap).
               </p>
             </div>
 
@@ -871,6 +880,24 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                 const flags = Array.isArray(county.reason_flags)
                   ? county.reason_flags.slice(0, 3)
                   : []
+                const subScores = [
+                  {
+                    label: "Clinics",
+                    value: county.component_scores?.access_risk,
+                  },
+                  {
+                    label: "Services",
+                    value: county.component_scores?.service_risk,
+                  },
+                  {
+                    label: "Govt Mix",
+                    value: county.component_scores?.ownership_risk,
+                  },
+                  {
+                    label: "Pop.",
+                    value: county.component_scores?.population_pressure,
+                  },
+                ]
 
                 return (
                   <div
@@ -953,40 +980,27 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                     </div>
 
                     <div className="mt-3 grid grid-cols-4 gap-1.5 text-center text-xs">
-                      <div className="rounded-xl bg-white px-1 py-2">
-                        <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Clinics
-                        </p>
-                        <p className="mt-0.5 font-bold tabular-nums text-slate-900">
-                          {formatScore(county.component_scores?.access_risk)}
-                        </p>
-                      </div>
-                      <div className="rounded-xl bg-white px-1 py-2">
-                        <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Services
-                        </p>
-                        <p className="mt-0.5 font-bold tabular-nums text-slate-900">
-                          {formatScore(county.component_scores?.service_risk)}
-                        </p>
-                      </div>
-                      <div className="rounded-xl bg-white px-1 py-2">
-                        <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Govt Mix
-                        </p>
-                        <p className="mt-0.5 font-bold tabular-nums text-slate-900">
-                          {formatScore(county.component_scores?.ownership_risk)}
-                        </p>
-                      </div>
-                      <div className="rounded-xl bg-white px-1 py-2">
-                        <p className="text-[10px] font-semibold uppercase text-slate-500">
-                          Pop.
-                        </p>
-                        <p className="mt-0.5 font-bold tabular-nums text-slate-900">
-                          {formatScore(
-                            county.component_scores?.population_pressure
-                          )}
-                        </p>
-                      </div>
+                      {subScores.map((item) => {
+                        const tag = getSubScoreTag(item.value)
+                        return (
+                          <div
+                            key={item.label}
+                            className="rounded-xl bg-white px-1 py-2"
+                          >
+                            <p className="text-[10px] font-semibold uppercase text-slate-500">
+                              {item.label}
+                            </p>
+                            <p className="mt-0.5 font-bold tabular-nums text-slate-900">
+                              {formatScore(item.value)}
+                            </p>
+                            <p
+                              className={`mt-0.5 text-[10px] font-semibold ${tag.className}`}
+                            >
+                              {tag.text}
+                            </p>
+                          </div>
+                        )
+                      })}
                     </div>
 
                     <div className="mt-3 flex justify-end">

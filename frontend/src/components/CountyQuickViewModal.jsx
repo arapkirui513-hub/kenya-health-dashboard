@@ -16,6 +16,35 @@ const PLAIN_REASON_LABELS = {
   "High public-sector dependence": "Relies mostly on government clinics",
 }
 
+// Compute real Kenya baselines directly from the static snapshot datasets.
+const NATIONAL_TOTAL_POP = accessDensity.reduce(
+  (sum, row) => sum + Number(row.population_2019 || 0),
+  0
+)
+const NATIONAL_TOTAL_FACILITIES = accessDensity.reduce(
+  (sum, row) => sum + Number(row.total_facilities || 0),
+  0
+)
+const NATIONAL_PEOPLE_PER_CLINIC =
+  NATIONAL_TOTAL_FACILITIES > 0
+    ? Math.round(NATIONAL_TOTAL_POP / NATIONAL_TOTAL_FACILITIES)
+    : 4500
+
+const averageKdhsMetric = (key) => {
+  const values = healthNeedIndex
+    .map((row) => Number(row.input_metrics?.[key]))
+    .filter(Number.isFinite)
+  if (!values.length) return 0
+  return values.reduce((sum, val) => sum + val, 0) / values.length
+}
+
+const KENYA_KDHS_AVG = {
+  clinicBirths: averageKdhsMetric("facility_delivery_pct"),
+  anc4Plus: averageKdhsMetric("anc_4plus_visits_pct"),
+  vaccinated: averageKdhsMetric("fully_vaccinated_basic_pct"),
+  teenPregnancy: averageKdhsMetric("teenage_pregnancy_pct"),
+}
+
 function normalizeCounty(name = "") {
   return String(name)
     .toLowerCase()
@@ -35,10 +64,74 @@ function formatNumber(value) {
   return Math.round(num).toLocaleString()
 }
 
+function formatRoundedHundred(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num) || num <= 0) return "N/A"
+  if (num >= 1000) {
+    return (Math.round(num / 100) * 100).toLocaleString()
+  }
+  return Math.round(num).toLocaleString()
+}
+
 function formatOneDecimal(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return "N/A"
   return num.toFixed(1)
+}
+
+function formatOutOfTen(pctValue, noun) {
+  const num = Number(pctValue)
+  if (!Number.isFinite(num)) return ""
+  if (num < 5) return `Fewer than 1 in 10 ${noun}`
+  const outOfTen = Math.min(10, Math.max(1, Math.round(num / 10)))
+  return `About ${outOfTen} in 10 ${noun}`
+}
+
+function getComparisonStatus(value, avg, lowerIsBetter = false) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) {
+    return { text: "", badgeClass: "bg-slate-100 text-slate-600" }
+  }
+
+  const diff = num - avg
+  const avgRounded = Math.round(avg)
+
+  if (Math.abs(diff) < 2) {
+    return {
+      text: `Near Kenya avg (${avgRounded}%)`,
+      badgeClass: "bg-slate-100 text-slate-700",
+    }
+  }
+
+  const isBetter = lowerIsBetter ? diff < 0 : diff > 0
+  if (isBetter) {
+    return {
+      text: lowerIsBetter
+        ? `Lower than avg (${avgRounded}%)`
+        : `Above avg (${avgRounded}%)`,
+      badgeClass: "bg-emerald-50 text-emerald-800",
+    }
+  }
+
+  return {
+    text: lowerIsBetter
+      ? `Higher than avg (${avgRounded}%)`
+      : `Below avg (${avgRounded}%)`,
+    badgeClass: "bg-amber-50 text-amber-900",
+  }
+}
+
+function getCancerDiagnosisNote(residentCases, diagnosedInCounty) {
+  if (diagnosedInCounty === 0) {
+    return "None locally; patients travel for tests"
+  }
+  if (diagnosedInCounty > residentCases) {
+    return "Includes patients from nearby counties"
+  }
+  if (diagnosedInCounty < residentCases) {
+    return "Many residents travel elsewhere for tests"
+  }
+  return "Matches reported local resident cases"
 }
 
 function getTierDisplayLabel(level) {
@@ -166,11 +259,8 @@ export default function CountyQuickViewModal({
     const population = Number(
       accessRecord?.population_2019 ?? county.input_metrics?.population_2019 ?? 0
     )
-    const per100k = Number(
-      accessRecord?.facilities_per_100k_population ??
-        county.input_metrics?.facilities_per_100k ??
-        0
-    )
+    const peoplePerClinic =
+      totalFacilities > 0 ? Math.round(population / totalFacilities) : 0
 
     const reasons = Array.isArray(county.reason_flags)
       ? county.reason_flags.map((flag) => PLAIN_REASON_LABELS[flag] || flag)
@@ -180,32 +270,77 @@ export default function CountyQuickViewModal({
       filterCountyName: countyRecord?.county || county.county,
       totalFacilities,
       population,
-      per100k,
+      peoplePerClinic,
       publicPct: pct(publicCount),
       artCount: Number(servicesRecord?.art || 0),
       ownershipSegments,
       serviceRows,
       reasons,
-      kdhs: {
-        clinicBirths: kdhs.facility_delivery_pct,
-        anc4Plus: kdhs.anc_4plus_visits_pct,
-        vaccinated: kdhs.fully_vaccinated_basic_pct,
-        teenPregnancy: kdhs.teenage_pregnancy_pct,
-      },
+      kdhsCards: [
+        {
+          label: "Births in a clinic",
+          value: kdhs.facility_delivery_pct,
+          plain: formatOutOfTen(kdhs.facility_delivery_pct, "births"),
+          comparison: getComparisonStatus(
+            kdhs.facility_delivery_pct,
+            KENYA_KDHS_AVG.clinicBirths,
+            false
+          ),
+        },
+        {
+          label: "4+ clinic checkups",
+          value: kdhs.anc_4plus_visits_pct,
+          plain: formatOutOfTen(kdhs.anc_4plus_visits_pct, "mothers"),
+          comparison: getComparisonStatus(
+            kdhs.anc_4plus_visits_pct,
+            KENYA_KDHS_AVG.anc4Plus,
+            false
+          ),
+        },
+        {
+          label: "Child vaccinations",
+          value: kdhs.fully_vaccinated_basic_pct,
+          plain: formatOutOfTen(kdhs.fully_vaccinated_basic_pct, "children"),
+          comparison: getComparisonStatus(
+            kdhs.fully_vaccinated_basic_pct,
+            KENYA_KDHS_AVG.vaccinated,
+            false
+          ),
+        },
+        {
+          label: "Teen pregnancy",
+          value: kdhs.teenage_pregnancy_pct,
+          plain: formatOutOfTen(kdhs.teenage_pregnancy_pct, "teen girls"),
+          comparison: getComparisonStatus(
+            kdhs.teenage_pregnancy_pct,
+            KENYA_KDHS_AVG.teenPregnancy,
+            true
+          ),
+        },
+      ],
       cancer: cancerRecord
         ? {
             residentCases: cancerRecord.breast_cancer_resident_cases_2020_2023,
-            per100k: cancerRecord.breast_cancer_resident_cases_per_100k,
             diagnosedInCounty:
               cancerRecord.breast_cancer_diagnosed_in_county_2020_2023,
             centres: cancerRecord.public_cancer_centres || [],
             hasCentre: Boolean(cancerRecord.has_public_cancer_centre),
+            diagnosisNote: getCancerDiagnosisNote(
+              cancerRecord.breast_cancer_resident_cases_2020_2023,
+              cancerRecord.breast_cancer_diagnosed_in_county_2020_2023
+            ),
           }
         : null,
     }
   }, [county])
 
   if (!county || !details) return null
+
+  const moreCrowdedThanAvg =
+    details.peoplePerClinic > NATIONAL_PEOPLE_PER_CLINIC * 1.1
+  const betterServedThanAvg =
+    details.peoplePerClinic > 0 &&
+    details.peoplePerClinic < NATIONAL_PEOPLE_PER_CLINIC * 0.9
 
   return (
     <div
@@ -254,15 +389,15 @@ export default function CountyQuickViewModal({
                 <strong className="font-semibold text-slate-900">
                   {`${formatNumber(details.population)} people`}
                 </strong>
-                {` (${formatOneDecimal(details.per100k)} per 100,000). Government runs `}
+                {`, or about `}
                 <strong className="font-semibold text-slate-900">
-                  {`${details.publicPct}%`}
+                  {`1 clinic per ${formatRoundedHundred(
+                    details.peoplePerClinic
+                  )} people`}
                 </strong>
-                {` of clinics, and `}
-                <strong className="font-semibold text-slate-900">
-                  {`${formatNumber(details.artCount)}`}
-                </strong>
-                {` offer HIV treatment (ART).`}
+                {` (Kenya average is 1 per ${formatRoundedHundred(
+                  NATIONAL_PEOPLE_PER_CLINIC
+                )}).`}
               </p>
             </div>
 
@@ -293,7 +428,7 @@ export default function CountyQuickViewModal({
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 Total clinics
@@ -301,7 +436,41 @@ export default function CountyQuickViewModal({
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
                 {formatNumber(details.totalFacilities)}
               </p>
+              <p className="mt-0.5 text-[11px] text-slate-600">
+                {`${details.publicPct}% run by government`}
+              </p>
             </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                People per clinic
+              </p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
+                {`~${formatRoundedHundred(details.peoplePerClinic)}`}
+              </p>
+              <p
+                className={`mt-0.5 text-[11px] font-medium ${
+                  moreCrowdedThanAvg
+                    ? "text-amber-800"
+                    : betterServedThanAvg
+                      ? "text-emerald-800"
+                      : "text-slate-600"
+                }`}
+              >
+                {moreCrowdedThanAvg
+                  ? `More crowded than Kenya avg (~${formatRoundedHundred(
+                      NATIONAL_PEOPLE_PER_CLINIC
+                    )})`
+                  : betterServedThanAvg
+                    ? `Better than Kenya avg (~${formatRoundedHundred(
+                        NATIONAL_PEOPLE_PER_CLINIC
+                      )})`
+                    : `Near Kenya avg (~${formatRoundedHundred(
+                        NATIONAL_PEOPLE_PER_CLINIC
+                      )})`}
+              </p>
+            </div>
+
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 Population
@@ -309,13 +478,8 @@ export default function CountyQuickViewModal({
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
                 {formatNumber(details.population)}
               </p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Per 100k people
-              </p>
-              <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
-                {formatOneDecimal(details.per100k)}
+              <p className="mt-0.5 text-[11px] text-slate-600">
+                2019 Kenya census
               </p>
             </div>
           </div>
@@ -359,14 +523,17 @@ export default function CountyQuickViewModal({
             <div className="mt-3 space-y-2.5">
               {details.serviceRows.map((row) => (
                 <div key={row.label}>
-                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
                     <span className="font-medium text-slate-800">
                       {row.label}
                     </span>
                     <span className="tabular-nums text-slate-600">
-                      {`${formatNumber(row.count)} of ${formatNumber(
-                        details.totalFacilities
-                      )} clinics (${formatOneDecimal(row.pct)}%)`}
+                      <strong className="font-semibold text-slate-900">
+                        {`${formatNumber(row.count)} of ${formatNumber(
+                          details.totalFacilities
+                        )} clinics`}
+                      </strong>
+                      {` (${Math.round(row.pct)}%)`}
                     </span>
                   </div>
                   <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
@@ -386,31 +553,33 @@ export default function CountyQuickViewModal({
             <p className={HEADING_STYLES.h4}>
               Maternal &amp; child health (KDHS 2022)
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-                <p className="text-[11px] text-slate-500">Births in a clinic</p>
-                <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
-                  {`${formatOneDecimal(details.kdhs.clinicBirths)}%`}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-                <p className="text-[11px] text-slate-500">4+ clinic checkups</p>
-                <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
-                  {`${formatOneDecimal(details.kdhs.anc4Plus)}%`}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-                <p className="text-[11px] text-slate-500">Child vaccinations</p>
-                <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
-                  {`${formatOneDecimal(details.kdhs.vaccinated)}%`}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-                <p className="text-[11px] text-slate-500">Teen pregnancy</p>
-                <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
-                  {`${formatOneDecimal(details.kdhs.teenPregnancy)}%`}
-                </p>
-              </div>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Compared against the average across Kenya&apos;s 47 counties.
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {details.kdhsCards.map((card) => (
+                <div
+                  key={card.label}
+                  className="rounded-xl border border-slate-200 bg-white p-3"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-xs font-medium text-slate-600">
+                      {card.label}
+                    </p>
+                    <span className="text-sm font-bold tabular-nums text-slate-950">
+                      {`${formatOneDecimal(card.value)}%`}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-semibold text-slate-800">
+                    {card.plain}
+                  </p>
+                  <span
+                    className={`mt-1.5 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${card.comparison.badgeClass}`}
+                  >
+                    {card.comparison.text}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -421,43 +590,51 @@ export default function CountyQuickViewModal({
                   Cancer reporting &amp; care (NCI-Kenya)
                 </p>
                 <span className="text-[11px] font-medium text-slate-500">
-                  NaCaRe-KE 2020 to 2023
+                  2020 to 2023 registry
                 </span>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                  <p className="text-[11px] text-slate-500">
-                    Breast cancer (residents)
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs text-slate-600">
+                    {`${county.county} residents with breast cancer`}
                   </p>
-                  <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
-                    {formatNumber(details.cancer.residentCases)}
+                  <p className="mt-1 text-lg font-bold tabular-nums text-slate-950">
+                    {`${formatNumber(details.cancer.residentCases)} cases`}
                   </p>
-                  <p className="text-[11px] text-slate-500">
-                    {`${formatOneDecimal(details.cancer.per100k)} per 100k`}
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Reported to national registry (2020 to 2023)
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                  <p className="text-[11px] text-slate-500">
-                    Diagnosed in county
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs text-slate-600">
+                    {`Diagnosed at ${county.county} hospitals`}
                   </p>
-                  <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
-                    {formatNumber(details.cancer.diagnosedInCounty)}
+                  <p className="mt-1 text-lg font-bold tabular-nums text-slate-950">
+                    {`${formatNumber(details.cancer.diagnosedInCounty)} cases`}
                   </p>
-                  <p className="text-[11px] text-slate-500">2020 to 2023</p>
+                  <p className="mt-0.5 text-[11px] text-slate-600">
+                    {details.cancer.diagnosisNote}
+                  </p>
                 </div>
+              </div>
 
-                <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:col-span-1">
-                  <p className="text-[11px] text-slate-500">
-                    Public cancer centre
-                  </p>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-900">
-                    {details.cancer.hasCentre
-                      ? details.cancer.centres.join(", ")
-                      : "None listed locally"}
-                  </p>
-                </div>
+              <div
+                className={`mt-2.5 rounded-xl border p-3 ${
+                  details.cancer.hasCentre
+                    ? "border-emerald-200 bg-emerald-50/70"
+                    : "border-amber-200 bg-amber-50/70"
+                }`}
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  Public cancer hospital in this county
+                </p>
+                <p className="mt-1 text-xs font-semibold leading-5 text-slate-950">
+                  {details.cancer.hasCentre
+                    ? details.cancer.centres.join(", ")
+                    : "None listed in this county (patients travel to regional or national referral hospitals)"}
+                </p>
               </div>
 
               <p className="mt-2.5 text-[11px] leading-4 text-slate-500">

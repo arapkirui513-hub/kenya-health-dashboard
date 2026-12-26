@@ -170,10 +170,10 @@ export default function CountyCancerSection({ embedded = false }) {
             <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
               <tr className="border-b border-slate-200">
                 <th className="px-3.5 py-2.5">County</th>
-                <th className="px-3.5 py-2.5">Residents (2020 to 2023)</th>
-                <th className="px-3.5 py-2.5">Per 100k</th>
-                <th className="px-3.5 py-2.5">Diagnosed in county</th>
-                <th className="px-3.5 py-2.5">Public cancer treatment centre</th>
+                <th className="px-3.5 py-2.5">County residents (2020 to 2023)</th>
+                <th className="px-3.5 py-2.5">Per 100k people</th>
+                <th className="px-3.5 py-2.5">Diagnosed at local hospitals</th>
+                <th className="px-3.5 py-2.5">Public cancer hospital</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
