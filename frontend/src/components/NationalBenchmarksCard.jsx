@@ -87,7 +87,7 @@ function NationalBenchmarksCard({ benchmarks }) {
           </h3>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
             The national facility list (KMFL) shows fewer hospital beds than the
-            2026 KNBS national survey — meaning many real beds are not yet
+            2026 KNBS national survey, meaning many real beds are not yet
             updated in the registry.
           </p>
         </div>

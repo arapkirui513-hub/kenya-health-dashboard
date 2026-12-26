@@ -1,0 +1,709 @@
+{
+  "metadata": {
+    "registry_source": "National Cancer Registry of Kenya (NaCaRe-KE), National Cancer Institute of Kenya",
+    "registry_period": "2020-2023",
+    "registry_url": "https://wp.ncikenya.go.ke/2024/11/15/breast-cancer-status-in-kenya-national-cancer-registry-of-kenya-nacare-ke/",
+    "centres_source": "National Cancer Institute of Kenya (Government Cancer Treatment Centres Directory, Nov 2026)",
+    "centres_url": "https://wp.ncikenya.go.ke/2026/11/17/government-cancer-treatment-centres-in-kenya-where-can-patients-access-cancer-care/",
+    "total_breast_cancer_notified_2020_2023": 4824,
+    "county_matched_resident_cases": 4204,
+    "non_resident_cases": 20,
+    "missing_residence_cases": 600,
+    "late_stage_iii_iv_pct": 68.6,
+    "national_top_cancers_pct": {
+      "breast": 15.1,
+      "cervix": 13.3,
+      "oesophagus": 11.8
+    },
+    "counties_with_public_cancer_centre": 13,
+    "caveat": "Registry counts cover notified breast cancer cases (Kenya's most common cancer, 15.1% of all cases) from participating facilities. Very low counts in some counties reflect limited local diagnosis and reporting, not absence of cancer."
+  },
+  "counties": [
+    {
+      "county": "Nairobi",
+      "breast_cancer_resident_cases_2020_2023": 550,
+      "breast_cancer_resident_cases_per_100k": 12.51,
+      "breast_cancer_diagnosed_in_county_2020_2023": 2150,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 51,
+        "2022": 354,
+        "2023": 144
+      },
+      "public_cancer_centres": [
+        "Kenyatta National Hospital (KNH)",
+        "Kenyatta University Teaching, Referral and Research Hospital (KUTRRH)",
+        "Mbagathi County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Nakuru",
+      "breast_cancer_resident_cases_2020_2023": 398,
+      "breast_cancer_resident_cases_per_100k": 18.41,
+      "breast_cancer_diagnosed_in_county_2020_2023": 460,
+      "breast_cancer_by_year": {
+        "2020": 96,
+        "2021": 105,
+        "2022": 130,
+        "2023": 67
+      },
+      "public_cancer_centres": [
+        "Nakuru County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Nyeri",
+      "breast_cancer_resident_cases_2020_2023": 369,
+      "breast_cancer_resident_cases_per_100k": 48.61,
+      "breast_cancer_diagnosed_in_county_2020_2023": 385,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 96,
+        "2022": 179,
+        "2023": 94
+      },
+      "public_cancer_centres": [
+        "Nyeri County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Kiambu",
+      "breast_cancer_resident_cases_2020_2023": 283,
+      "breast_cancer_resident_cases_per_100k": 11.71,
+      "breast_cancer_diagnosed_in_county_2020_2023": 35,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 14,
+        "2022": 199,
+        "2023": 70
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Machakos",
+      "breast_cancer_resident_cases_2020_2023": 219,
+      "breast_cancer_resident_cases_per_100k": 15.4,
+      "breast_cancer_diagnosed_in_county_2020_2023": 317,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 30,
+        "2022": 112,
+        "2023": 77
+      },
+      "public_cancer_centres": [
+        "Machakos County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Mombasa",
+      "breast_cancer_resident_cases_2020_2023": 190,
+      "breast_cancer_resident_cases_per_100k": 15.72,
+      "breast_cancer_diagnosed_in_county_2020_2023": 298,
+      "breast_cancer_by_year": {
+        "2020": 4,
+        "2021": 20,
+        "2022": 23,
+        "2023": 143
+      },
+      "public_cancer_centres": [
+        "Coast General Teaching and Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Meru",
+      "breast_cancer_resident_cases_2020_2023": 177,
+      "breast_cancer_resident_cases_per_100k": 11.45,
+      "breast_cancer_diagnosed_in_county_2020_2023": 141,
+      "breast_cancer_by_year": {
+        "2020": 61,
+        "2021": 27,
+        "2022": 65,
+        "2023": 24
+      },
+      "public_cancer_centres": [
+        "Meru County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Makueni",
+      "breast_cancer_resident_cases_2020_2023": 153,
+      "breast_cancer_resident_cases_per_100k": 15.49,
+      "breast_cancer_diagnosed_in_county_2020_2023": 75,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 8,
+        "2022": 96,
+        "2023": 49
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Kirinyaga",
+      "breast_cancer_resident_cases_2020_2023": 152,
+      "breast_cancer_resident_cases_per_100k": 24.9,
+      "breast_cancer_diagnosed_in_county_2020_2023": 8,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 33,
+        "2022": 69,
+        "2023": 49
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Murang’a",
+      "breast_cancer_resident_cases_2020_2023": 152,
+      "breast_cancer_resident_cases_per_100k": 14.39,
+      "breast_cancer_diagnosed_in_county_2020_2023": 10,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 6,
+        "2022": 111,
+        "2023": 35
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Embu",
+      "breast_cancer_resident_cases_2020_2023": 140,
+      "breast_cancer_resident_cases_per_100k": 23,
+      "breast_cancer_diagnosed_in_county_2020_2023": 139,
+      "breast_cancer_by_year": {
+        "2020": 2,
+        "2021": 36,
+        "2022": 75,
+        "2023": 27
+      },
+      "public_cancer_centres": [
+        "Embu County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Kitui",
+      "breast_cancer_resident_cases_2020_2023": 132,
+      "breast_cancer_resident_cases_per_100k": 11.62,
+      "breast_cancer_diagnosed_in_county_2020_2023": 66,
+      "breast_cancer_by_year": {
+        "2020": 22,
+        "2021": 19,
+        "2022": 59,
+        "2023": 32
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Kakamega",
+      "breast_cancer_resident_cases_2020_2023": 128,
+      "breast_cancer_resident_cases_per_100k": 6.85,
+      "breast_cancer_diagnosed_in_county_2020_2023": 180,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 23,
+        "2022": 65,
+        "2023": 40
+      },
+      "public_cancer_centres": [
+        "Kakamega County Teaching and Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Kajiado",
+      "breast_cancer_resident_cases_2020_2023": 92,
+      "breast_cancer_resident_cases_per_100k": 8.23,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 9,
+        "2022": 47,
+        "2023": 36
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Laikipia",
+      "breast_cancer_resident_cases_2020_2023": 92,
+      "breast_cancer_resident_cases_per_100k": 17.74,
+      "breast_cancer_diagnosed_in_county_2020_2023": 10,
+      "breast_cancer_by_year": {
+        "2020": 10,
+        "2021": 13,
+        "2022": 36,
+        "2023": 33
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Nyandarua",
+      "breast_cancer_resident_cases_2020_2023": 81,
+      "breast_cancer_resident_cases_per_100k": 12.69,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 10,
+        "2021": 17,
+        "2022": 39,
+        "2023": 15
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Kisumu",
+      "breast_cancer_resident_cases_2020_2023": 80,
+      "breast_cancer_resident_cases_per_100k": 6.92,
+      "breast_cancer_diagnosed_in_county_2020_2023": 147,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 15,
+        "2022": 37,
+        "2023": 28
+      },
+      "public_cancer_centres": [
+        "Jaramogi Oginga Odinga Teaching and Referral Hospital (JOOTRH)"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Kilifi",
+      "breast_cancer_resident_cases_2020_2023": 79,
+      "breast_cancer_resident_cases_per_100k": 5.43,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 4,
+        "2021": 9,
+        "2022": 7,
+        "2023": 59
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Kisii",
+      "breast_cancer_resident_cases_2020_2023": 75,
+      "breast_cancer_resident_cases_per_100k": 5.92,
+      "breast_cancer_diagnosed_in_county_2020_2023": 30,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 7,
+        "2022": 37,
+        "2023": 30
+      },
+      "public_cancer_centres": [
+        "Kisii Teaching and Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Siaya",
+      "breast_cancer_resident_cases_2020_2023": 58,
+      "breast_cancer_resident_cases_per_100k": 5.84,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 10,
+        "2022": 26,
+        "2023": 22
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Uasin Gishu",
+      "breast_cancer_resident_cases_2020_2023": 58,
+      "breast_cancer_resident_cases_per_100k": 4.99,
+      "breast_cancer_diagnosed_in_county_2020_2023": 231,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 29,
+        "2022": 21,
+        "2023": 7
+      },
+      "public_cancer_centres": [
+        "Moi Teaching and Referral Hospital (MTRH)"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Taita Taveta",
+      "breast_cancer_resident_cases_2020_2023": 53,
+      "breast_cancer_resident_cases_per_100k": 15.56,
+      "breast_cancer_diagnosed_in_county_2020_2023": 41,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 13,
+        "2022": 21,
+        "2023": 19
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Bungoma",
+      "breast_cancer_resident_cases_2020_2023": 46,
+      "breast_cancer_resident_cases_per_100k": 2.75,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 16,
+        "2022": 16,
+        "2023": 14
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Busia",
+      "breast_cancer_resident_cases_2020_2023": 43,
+      "breast_cancer_resident_cases_per_100k": 4.81,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 15,
+        "2022": 17,
+        "2023": 11
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Vihiga",
+      "breast_cancer_resident_cases_2020_2023": 43,
+      "breast_cancer_resident_cases_per_100k": 7.29,
+      "breast_cancer_diagnosed_in_county_2020_2023": 3,
+      "breast_cancer_by_year": {
+        "2020": 8,
+        "2021": 15,
+        "2022": 20,
+        "2023": 0
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Nandi",
+      "breast_cancer_resident_cases_2020_2023": 42,
+      "breast_cancer_resident_cases_per_100k": 4.74,
+      "breast_cancer_diagnosed_in_county_2020_2023": 27,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 5,
+        "2022": 13,
+        "2023": 24
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Kwale",
+      "breast_cancer_resident_cases_2020_2023": 34,
+      "breast_cancer_resident_cases_per_100k": 3.92,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 3,
+        "2022": 4,
+        "2023": 26
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Baringo",
+      "breast_cancer_resident_cases_2020_2023": 27,
+      "breast_cancer_resident_cases_per_100k": 4.05,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 6,
+        "2021": 12,
+        "2022": 4,
+        "2023": 5
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Homa Bay",
+      "breast_cancer_resident_cases_2020_2023": 27,
+      "breast_cancer_resident_cases_per_100k": 2.39,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 5,
+        "2022": 9,
+        "2023": 12
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Migori",
+      "breast_cancer_resident_cases_2020_2023": 27,
+      "breast_cancer_resident_cases_per_100k": 2.42,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 3,
+        "2022": 15,
+        "2023": 9
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Tharaka-Nithi",
+      "breast_cancer_resident_cases_2020_2023": 26,
+      "breast_cancer_resident_cases_per_100k": 6.61,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 6,
+        "2022": 15,
+        "2023": 5
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Trans Nzoia",
+      "breast_cancer_resident_cases_2020_2023": 26,
+      "breast_cancer_resident_cases_per_100k": 2.63,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 9,
+        "2022": 8,
+        "2023": 9
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Kericho",
+      "breast_cancer_resident_cases_2020_2023": 24,
+      "breast_cancer_resident_cases_per_100k": 2.66,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 8,
+        "2022": 10,
+        "2023": 5
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Nyamira",
+      "breast_cancer_resident_cases_2020_2023": 24,
+      "breast_cancer_resident_cases_per_100k": 3.96,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 4,
+        "2022": 6,
+        "2023": 14
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Bomet",
+      "breast_cancer_resident_cases_2020_2023": 22,
+      "breast_cancer_resident_cases_per_100k": 2.51,
+      "breast_cancer_diagnosed_in_county_2020_2023": 48,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 10,
+        "2022": 10,
+        "2023": 2
+      },
+      "public_cancer_centres": [
+        "Longisa County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Narok",
+      "breast_cancer_resident_cases_2020_2023": 20,
+      "breast_cancer_resident_cases_per_100k": 1.73,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 6,
+        "2022": 5,
+        "2023": 9
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Garissa",
+      "breast_cancer_resident_cases_2020_2023": 13,
+      "breast_cancer_resident_cases_per_100k": 1.55,
+      "breast_cancer_diagnosed_in_county_2020_2023": 23,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 4,
+        "2022": 8,
+        "2023": 1
+      },
+      "public_cancer_centres": [
+        "Garissa County Referral Hospital"
+      ],
+      "has_public_cancer_centre": true
+    },
+    {
+      "county": "Lamu",
+      "breast_cancer_resident_cases_2020_2023": 10,
+      "breast_cancer_resident_cases_per_100k": 6.95,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 2,
+        "2022": 1,
+        "2023": 6
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Isiolo",
+      "breast_cancer_resident_cases_2020_2023": 7,
+      "breast_cancer_resident_cases_per_100k": 2.61,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 5,
+        "2023": 2
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Marsabit",
+      "breast_cancer_resident_cases_2020_2023": 6,
+      "breast_cancer_resident_cases_per_100k": 1.3,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 2,
+        "2022": 1,
+        "2023": 3
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "West Pokot",
+      "breast_cancer_resident_cases_2020_2023": 6,
+      "breast_cancer_resident_cases_per_100k": 0.97,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 2,
+        "2022": 2,
+        "2023": 2
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Elgeyo-Marakwet",
+      "breast_cancer_resident_cases_2020_2023": 5,
+      "breast_cancer_resident_cases_per_100k": 1.1,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 2,
+        "2022": 2,
+        "2023": 1
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Mandera",
+      "breast_cancer_resident_cases_2020_2023": 5,
+      "breast_cancer_resident_cases_per_100k": 0.58,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 5,
+        "2023": 0
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Samburu",
+      "breast_cancer_resident_cases_2020_2023": 4,
+      "breast_cancer_resident_cases_per_100k": 1.29,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 1,
+        "2021": 0,
+        "2022": 2,
+        "2023": 1
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Turkana",
+      "breast_cancer_resident_cases_2020_2023": 3,
+      "breast_cancer_resident_cases_per_100k": 0.32,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 1,
+        "2022": 1,
+        "2023": 1
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Tana River",
+      "breast_cancer_resident_cases_2020_2023": 2,
+      "breast_cancer_resident_cases_per_100k": 0.63,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 1,
+        "2023": 1
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    },
+    {
+      "county": "Wajir",
+      "breast_cancer_resident_cases_2020_2023": 1,
+      "breast_cancer_resident_cases_per_100k": 0.13,
+      "breast_cancer_diagnosed_in_county_2020_2023": 0,
+      "breast_cancer_by_year": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 1,
+        "2023": 0
+      },
+      "public_cancer_centres": [],
+      "has_public_cancer_centre": false
+    }
+  ]
+}

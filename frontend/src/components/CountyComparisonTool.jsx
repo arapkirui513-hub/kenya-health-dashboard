@@ -1,10 +1,12 @@
 import { Fragment, useMemo, useState } from "react"
 import CountyInsightBrief from "./CountyInsightBrief"
 import CountyComparisonReportButton from "./CountyComparisonReportButton"
+import countyCancerData from "../data/county-cancer-data.json"
 
 const normalizeCounty = (name = "") =>
   String(name)
     .toLowerCase()
+    .replace(/\bcity\b/g, "")
     .replace(/[\u2019']/g, "")
     .replace(/[^a-z0-9]/g, "")
 
@@ -362,9 +364,52 @@ export default function CountyComparisonTool({
   const countyAHealthNeed = findCounty(healthNeedIndex, selectedA)
   const countyBHealthNeed = findCounty(healthNeedIndex, selectedB)
 
+  const countyACancer = findCounty(countyCancerData.counties, selectedA)
+  const countyBCancer = findCounty(countyCancerData.counties, selectedB)
+
+  const formatCancerCentres = (centres) => {
+    if (!Array.isArray(centres) || centres.length === 0) {
+      return "None listed"
+    }
+    return centres.join(", ")
+  }
+
   const sameCounty = normalizeCounty(selectedA) === normalizeCounty(selectedB)
 
   const metricGroups = [
+    {
+      title: "Cancer Reporting & Care (NCI-Kenya)",
+      rows: [
+        {
+          label: "Breast cancer cases (residents, 2020-2023)",
+          a: countyACancer?.breast_cancer_resident_cases_2020_2023,
+          b: countyBCancer?.breast_cancer_resident_cases_2020_2023,
+          formatter: formatCount,
+          highlight: true,
+        },
+        {
+          label: "Reported breast cancer cases per 100k",
+          a: countyACancer?.breast_cancer_resident_cases_per_100k,
+          b: countyBCancer?.breast_cancer_resident_cases_per_100k,
+          formatter: formatRate,
+          highlight: true,
+        },
+        {
+          label: "Breast cancer cases diagnosed in county",
+          a: countyACancer?.breast_cancer_diagnosed_in_county_2020_2023,
+          b: countyBCancer?.breast_cancer_diagnosed_in_county_2020_2023,
+          formatter: formatCount,
+          highlight: false,
+        },
+        {
+          label: "Government cancer treatment centre",
+          a: countyACancer?.public_cancer_centres,
+          b: countyBCancer?.public_cancer_centres,
+          formatter: formatCancerCentres,
+          highlight: false,
+        },
+      ],
+    },
     {
       title: "KDHS Health Need",
       rows: [

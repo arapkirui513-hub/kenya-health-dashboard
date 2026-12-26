@@ -1,18 +1,20 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 import kenyaCounties from "../data/ken_admin1.json"
 // Static snapshot (backend/build_snapshot.py): renders without waiting for the backend.
 import counties from "../data/snapshot/counties.json"
+import countyCancerData from "../data/county-cancer-data.json"
 
 const BUCKETS = [0, 100, 200, 300, 500]
 const COLORS = ["#d1fae5", "#6ee7b7", "#34d399", "#059669", "#065f46"]
 
 function normalizeCountyName(name) {
-  return name
+  return String(name || "")
     .toLowerCase()
-    .replace(/'/g, "")
+    .replace(/\bcity\b/g, "")
+    .replace(/[\u2019']/g, "")
     .replace(/-/g, " ")
     .replace(/\s+/g, " ")
     .trim()
@@ -90,7 +92,7 @@ function MapLegend({ mobile = false }) {
   )
 }
 
-function CountyInfoCard({ county, onClose }) {
+function CountyInfoCard({ county, cancer, onClose }) {
   if (!county) return null
 
   const ownershipRows = [
@@ -134,6 +136,40 @@ function CountyInfoCard({ county, onClose }) {
           </div>
         ))}
       </div>
+
+      {cancer ? (
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+          <p className="font-semibold text-slate-900">
+            Cancer Registry &amp; Care (NCI-Kenya)
+          </p>
+          <div className="mt-2 space-y-1.5 text-slate-700">
+            <div className="flex justify-between gap-3">
+              <span>Breast cancer cases (residents, 2020-2023)</span>
+              <span className="font-semibold tabular-nums text-slate-900">
+                {Number(
+                  cancer.breast_cancer_resident_cases_2020_2023 || 0
+                ).toLocaleString()}
+              </span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span>Diagnosed inside county</span>
+              <span className="font-semibold tabular-nums text-slate-900">
+                {Number(
+                  cancer.breast_cancer_diagnosed_in_county_2020_2023 || 0
+                ).toLocaleString()}
+              </span>
+            </div>
+            <div className="pt-1">
+              <span className="text-slate-500">Public cancer centre: </span>
+              <span className="font-semibold text-slate-900">
+                {cancer.has_public_cancer_centre
+                  ? cancer.public_cancer_centres.join(", ")
+                  : "None listed locally"}
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -147,6 +183,14 @@ function MapPage() {
       counties.map((county) => [normalizeCountyName(county.county), county])
     )
   }, [])
+  const cancerDataMap = useMemo(() => {
+    return new Map(
+      countyCancerData.counties.map((row) => [
+        normalizeCountyName(row.county),
+        row,
+      ])
+    )
+  }, [])
 
   const totals = counties.map((county) => county.total)
   const minTotal = totals.length ? Math.min(...totals) : 0
@@ -156,6 +200,11 @@ function MapPage() {
     const geoName = feature.properties.adm1_name
     const normalizedName = normalizeCountyName(geoName)
     return countyDataMap.get(normalizedName)
+  }
+
+  function getCancerData(countyName) {
+    if (!countyName) return null
+    return cancerDataMap.get(normalizeCountyName(countyName)) || null
   }
 
   function countyStyle(feature) {
@@ -197,6 +246,7 @@ function MapPage() {
   function onEachCounty(feature, layer) {
     const geoName = feature.properties.adm1_name
     const countyData = getCountyData(feature)
+    const cancerData = getCancerData(countyData?.county || geoName)
 
     layer.on({
       mouseover: highlightFeature,
@@ -218,6 +268,16 @@ function MapPage() {
       return
     }
 
+    const cancerTooltipLine = cancerData
+      ? `<br/>Breast cancer cases (2020-2023): ${escapeHtml(
+          cancerData.breast_cancer_resident_cases_2020_2023
+        )}<br/>Public cancer centre: ${escapeHtml(
+          cancerData.has_public_cancer_centre
+            ? cancerData.public_cancer_centres[0]
+            : "None listed"
+        )}`
+      : ""
+
     layer.bindTooltip(
       `
        <strong>${escapeHtml(countyData.county)}</strong><br/>
@@ -234,7 +294,7 @@ function MapPage() {
         countyData.faith_based,
         countyData.total
       ))})<br/>
-       NGO: ${escapeHtml(countyData.ngo)} (${escapeHtml(percentage(countyData.ngo, countyData.total))})
+       NGO: ${escapeHtml(countyData.ngo)} (${escapeHtml(percentage(countyData.ngo, countyData.total))})${cancerTooltipLine}
       `,
       { sticky: true }
     )
@@ -309,12 +369,13 @@ function MapPage() {
                 {selectedCounty ? (
                   <CountyInfoCard
                     county={selectedCounty}
+                    cancer={getCancerData(selectedCounty.county)}
                     onClose={() => setSelectedCounty(null)}
                   />
                 ) : (
                   <div className="rounded-2xl border bg-slate-50 p-4 text-sm leading-6 text-slate-600">
                     Tap a county on the map to view its facility ownership
-                    breakdown.
+                    breakdown and cancer data.
                   </div>
                 )}
 

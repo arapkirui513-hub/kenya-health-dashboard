@@ -9,6 +9,7 @@ import AccessDensitySection from "../components/AccessDensitySection"
 import NeedAccessGapSection from "../components/NeedAccessGapSection"
 import HealthNeedIndexSection from "../components/HealthNeedIndexSection"
 import MarketDynamicsSection from "../components/MarketDynamicsSection"
+import CountyCancerSection from "../components/CountyCancerSection"
 import NationalBenchmarksCard from "../components/NationalBenchmarksCard"
 import dashboardData from "../data/snapshot/dashboard-data.json"
 import {
@@ -256,10 +257,17 @@ function Dashboard() {
 
   const supportingLenses = [
     {
+      id: "cancer-data",
+      title: "Cancer Cases & Treatment Centres by County",
+      subtitle:
+        "Reported breast cancer cases (2020 to 2023) across all 47 counties and which counties have a government cancer treatment centre (13 of 47 counties).",
+      render: () => <CountyCancerSection embedded />,
+    },
+    {
       id: "access-density",
       title: "Clinics per Person (Population-Adjusted Access)",
       subtitle:
-        "How many clinics exist for every 100,000 people — shows where clinics are scarcest (fewest in Mandera).",
+        "How many clinics exist for every 100,000 people, showing where clinics are scarcest (fewest in Mandera).",
       render: () => <AccessDensitySection embedded />,
     },
     {
@@ -279,9 +287,9 @@ function Dashboard() {
     {
       id: "service-coverage",
       title: "Services Missing Inside Clinics (FP, Inpatient, HIV/ART)",
-      subtitle: `Checks what share of existing clinics actually offer family planning, inpatient care, home care, child care, and HIV care — lowest in ${
+      subtitle: `Checks what share of existing clinics offer family planning, inpatient care, home care, child care, and HIV care (lowest in ${
         lowestCoverageLeader?.county || "Kirinyaga"
-      } (${Number(lowestCoverageLeader?.coverage_score || 0).toFixed(1)}%).`,
+      } at ${Number(lowestCoverageLeader?.coverage_score || 0).toFixed(1)}%).`,
       render: () => (
         <div className="space-y-5">
           <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
@@ -490,7 +498,7 @@ function Dashboard() {
             </h1>
             <p className="mt-0.5 text-sm leading-5 text-slate-600">
               See which Kenyan counties need more clinics and health services
-              first — and why.
+              first, and why.
             </p>
           </div>
 
@@ -543,8 +551,9 @@ function Dashboard() {
                 </h2>
                 <p className="mt-1 max-w-3xl text-sm leading-5 text-slate-600">
                   Open any topic below to dig deeper. Different counties appear
-                  first because each topic checks a different problem — such as
-                  clinic shortages, maternal health needs, or missing services.
+                  first because each topic checks a different problem, such as
+                  cancer care, clinic shortages, maternal health, or missing
+                  services.
                 </p>
               </div>
 

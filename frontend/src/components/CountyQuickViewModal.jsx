@@ -4,6 +4,7 @@ import { HEADING_STYLES } from "../config/typography"
 import dashboardData from "../data/snapshot/dashboard-data.json"
 import accessDensity from "../data/snapshot/access-density.json"
 import healthNeedIndex from "../data/snapshot/county-health-needs.json"
+import countyCancerData from "../data/county-cancer-data.json"
 
 const PLAIN_REASON_LABELS = {
   "Facilities per 100k below critical threshold":
@@ -81,6 +82,7 @@ export default function CountyQuickViewModal({
     )
     const accessRecord = findByCounty(accessDensity, county.county)
     const healthNeedRecord = findByCounty(healthNeedIndex, county.county)
+    const cancerRecord = findByCounty(countyCancerData.counties, county.county)
 
     const totalFacilities = Number(
       countyRecord?.total ?? accessRecord?.total_facilities ?? 0
@@ -190,6 +192,16 @@ export default function CountyQuickViewModal({
         vaccinated: kdhs.fully_vaccinated_basic_pct,
         teenPregnancy: kdhs.teenage_pregnancy_pct,
       },
+      cancer: cancerRecord
+        ? {
+            residentCases: cancerRecord.breast_cancer_resident_cases_2020_2023,
+            per100k: cancerRecord.breast_cancer_resident_cases_per_100k,
+            diagnosedInCounty:
+              cancerRecord.breast_cancer_diagnosed_in_county_2020_2023,
+            centres: cancerRecord.public_cancer_centres || [],
+            hasCentre: Boolean(cancerRecord.has_public_cancer_centre),
+          }
+        : null,
     }
   }, [county])
 
@@ -401,6 +413,59 @@ export default function CountyQuickViewModal({
               </div>
             </div>
           </div>
+
+          {details.cancer ? (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className={HEADING_STYLES.h4}>
+                  Cancer reporting &amp; care (NCI-Kenya)
+                </p>
+                <span className="text-[11px] font-medium text-slate-500">
+                  NaCaRe-KE 2020 to 2023
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                  <p className="text-[11px] text-slate-500">
+                    Breast cancer (residents)
+                  </p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
+                    {formatNumber(details.cancer.residentCases)}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {`${formatOneDecimal(details.cancer.per100k)} per 100k`}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                  <p className="text-[11px] text-slate-500">
+                    Diagnosed in county
+                  </p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-slate-900">
+                    {formatNumber(details.cancer.diagnosedInCounty)}
+                  </p>
+                  <p className="text-[11px] text-slate-500">2020 to 2023</p>
+                </div>
+
+                <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:col-span-1">
+                  <p className="text-[11px] text-slate-500">
+                    Public cancer centre
+                  </p>
+                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-900">
+                    {details.cancer.hasCentre
+                      ? details.cancer.centres.join(", ")
+                      : "None listed locally"}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-2.5 text-[11px] leading-4 text-slate-500">
+                Low registry counts in some counties reflect limited local
+                diagnosis and reporting, not absence of cancer.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex shrink-0 flex-col gap-2.5 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
