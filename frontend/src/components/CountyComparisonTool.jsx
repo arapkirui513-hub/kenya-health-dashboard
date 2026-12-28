@@ -1,17 +1,24 @@
-import { Fragment, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import CountyInsightBrief from "./CountyInsightBrief"
 import CountyComparisonReportButton from "./CountyComparisonReportButton"
 import countyCancerData from "../data/county-cancer-data.json"
-
-const normalizeCounty = (name = "") =>
-  String(name)
-    .toLowerCase()
-    .replace(/\bcity\b/g, "")
-    .replace(/[\u2019']/g, "")
-    .replace(/[^a-z0-9]/g, "")
+import {
+  formatRoundedHundred,
+  getTierDisplayLabel,
+  normalizeCounty,
+} from "../utils/countyMetrics"
+import {
+  computeCoreNeedScore,
+  evaluateMetricComparison,
+  getOwnershipPointsContribution,
+  toPlainHealthNeedFlag,
+  toPlainReason,
+} from "../utils/priorityRanking"
 
 const findCounty = (rows, countyName) =>
-  rows.find((row) => normalizeCounty(row.county) === normalizeCounty(countyName))
+  rows.find(
+    (row) => normalizeCounty(row.county) === normalizeCounty(countyName)
+  )
 
 const toNumber = (value) => {
   const number = Number(value)
@@ -20,7 +27,7 @@ const toNumber = (value) => {
 
 const formatCount = (value) => {
   const number = toNumber(value)
-  return number === null ? "N/A" : number.toLocaleString()
+  return number === null ? "N/A" : Math.round(number).toLocaleString()
 }
 
 const formatRate = (value) => {
@@ -33,149 +40,143 @@ const formatDecimal = (value) => {
   return number === null ? "-" : number.toFixed(1)
 }
 
-const formatPriorityScore = (value) => {
+const formatScore = (value) => {
   const number = toNumber(value)
-  return number === null ? "N/A" : number.toFixed(1)
+  return number === null ? "N/A" : `${number.toFixed(1)} / 100`
 }
 
-const formatPriorityLevel = (value) => value || "N/A"
-
-const formatHealthNeedScore = (value) => {
-  const number = toNumber(value)
-  return number === null ? "N/A" : number.toFixed(2)
-}
-
-const formatHealthNeedLevel = (value) => value || "N/A"
-
-const formatReasonFlags = (value) => {
-  if (!Array.isArray(value) || value.length === 0) {
-    return "No major flags"
-  }
-
-  return value.slice(0, 2).join(", ")
+const formatPlainNeedLevel = (level) => {
+  if (!level) return "N/A"
+  if (level === "High Health Need") return "High need"
+  if (level === "Moderate Health Need") return "Moderate need"
+  if (level === "Lower Health Need") return "Lower need"
+  return level
 }
 
 const formatArea = (value) => {
   const number = toNumber(value)
-  return number === null ? "-" : `${number.toLocaleString()} sq km`
+  return number === null ? "-" : `${Math.round(number).toLocaleString()} sq km`
 }
 
 const formatPercent = (value) => {
   const number = toNumber(value)
-
-  if (number === null) {
-    return "-"
-  }
-
+  if (number === null) return "-"
   return `${number.toFixed(1)}%`
 }
 
 const ownershipPercent = (part, total) => {
   const partValue = toNumber(part)
   const totalValue = toNumber(total)
-
   if (partValue === null || totalValue === null || totalValue === 0) {
     return null
   }
-
   return (partValue / totalValue) * 100
-}
-
-const getHigherSide = (a, b, shouldHighlight) => {
-  if (!shouldHighlight) {
-    return null
-  }
-
-  const aValue = toNumber(a)
-  const bValue = toNumber(b)
-
-  if (aValue === null || bValue === null || aValue === bValue) {
-    return null
-  }
-
-  return aValue > bValue ? "A" : "B"
 }
 
 const getPriorityBadgeClass = (level) => {
   if (level === "High") {
-    return "border-red-200 bg-red-50 text-red-800"
+    return "border-rose-200 bg-rose-50 text-rose-900"
   }
-
   if (level === "Medium") {
-    return "border-amber-200 bg-amber-50 text-amber-800"
+    return "border-amber-200 bg-amber-50 text-amber-900"
   }
-
-  return "border-emerald-200 bg-emerald-50 text-emerald-800"
+  return "border-emerald-200 bg-emerald-50 text-emerald-900"
 }
 
 const getHealthNeedBadgeClass = (level) => {
   if (level === "High Health Need") {
-    return "border-rose-200 bg-rose-50 text-rose-800"
+    return "border-rose-200 bg-rose-50 text-rose-900"
   }
-
   if (level === "Moderate Health Need") {
-    return "border-amber-200 bg-amber-50 text-amber-800"
+    return "border-amber-200 bg-amber-50 text-amber-900"
   }
-
-  return "border-emerald-200 bg-emerald-50 text-emerald-800"
+  return "border-emerald-200 bg-emerald-50 text-emerald-900"
 }
 
-function MetricCell({ value, formatter, isHighlighted }) {
+function getComparisonCellStyles(status) {
+  if (status === "better") {
+    return {
+      cell: "bg-emerald-50/80 text-emerald-950 ring-1 ring-inset ring-emerald-200/80",
+      card: "border-emerald-200 bg-emerald-50/70",
+      badge: "bg-emerald-100 text-emerald-900",
+    }
+  }
+  if (status === "worse") {
+    return {
+      cell: "bg-rose-50/80 text-rose-950 ring-1 ring-inset ring-rose-200/80",
+      card: "border-rose-200 bg-rose-50/70",
+      badge: "bg-rose-100 text-rose-900",
+    }
+  }
+  return {
+    cell: "text-slate-800",
+    card: "border-stone-200 bg-stone-50/70",
+    badge: "bg-stone-200 text-slate-700",
+  }
+}
+
+function MetricCell({ value, formatter, status, tag }) {
+  const styles = getComparisonCellStyles(status)
+
   return (
-    <td
-      className={`px-4 py-3 text-sm ${
-        isHighlighted
-          ? "rounded-xl bg-teal-50 font-semibold text-teal-900 ring-1 ring-inset ring-teal-100"
-          : "text-slate-700"
-      }`}
-    >
-      {formatter(value)}
+    <td className={`rounded-xl px-4 py-3 text-sm ${styles.cell}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={status !== "neutral" ? "font-semibold" : "font-medium"}>
+          {formatter(value)}
+        </span>
+        {tag ? (
+          <span
+            className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${styles.badge}`}
+          >
+            {tag}
+          </span>
+        ) : null}
+      </div>
     </td>
   )
 }
 
 function MobileMetricCard({ row, selectedA, selectedB }) {
-  const higherSide = getHigherSide(row.a, row.b, row.highlight)
+  const cmp = evaluateMetricComparison(row.a, row.b, row.direction)
+  const stylesA = getComparisonCellStyles(cmp.statusA)
+  const stylesB = getComparisonCellStyles(cmp.statusB)
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <article className="rounded-xl border border-stone-200 bg-white p-3.5">
       <h4 className="text-sm font-semibold text-slate-950">{row.label}</h4>
+      {row.note ? (
+        <p className="mt-1 text-xs leading-5 text-slate-600">{row.note}</p>
+      ) : null}
 
-      <div className="mt-3 grid gap-3">
-        <div
-          className={`rounded-xl border p-3 ${
-            higherSide === "A"
-              ? "border-teal-100 bg-teal-50"
-              : "border-slate-100 bg-slate-50"
-          }`}
-        >
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-            {selectedA}
-          </p>
-          <p
-            className={`mt-1 text-base font-bold ${
-              higherSide === "A" ? "text-teal-900" : "text-slate-900"
-            }`}
-          >
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <div className={`rounded-xl border p-3 ${stylesA.card}`}>
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <p className="text-xs font-semibold text-slate-700">{selectedA}</p>
+            {cmp.tagA ? (
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${stylesA.badge}`}
+              >
+                {cmp.tagA}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1.5 text-base font-bold tabular-nums text-slate-950">
             {row.formatter(row.a)}
           </p>
         </div>
 
-        <div
-          className={`rounded-xl border p-3 ${
-            higherSide === "B"
-              ? "border-teal-100 bg-teal-50"
-              : "border-slate-100 bg-slate-50"
-          }`}
-        >
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-            {selectedB}
-          </p>
-          <p
-            className={`mt-1 text-base font-bold ${
-              higherSide === "B" ? "text-teal-900" : "text-slate-900"
-            }`}
-          >
+        <div className={`rounded-xl border p-3 ${stylesB.card}`}>
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <p className="text-xs font-semibold text-slate-700">{selectedB}</p>
+            {cmp.tagB ? (
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${stylesB.badge}`}
+              >
+                {cmp.tagB}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1.5 text-base font-bold tabular-nums text-slate-950">
             {row.formatter(row.b)}
           </p>
         </div>
@@ -184,142 +185,328 @@ function MobileMetricCard({ row, selectedA, selectedB }) {
   )
 }
 
-function PriorityReasonCard({ title, priority }) {
-  const flags = Array.isArray(priority?.reason_flags)
-    ? priority.reason_flags.slice(0, 5)
-    : []
+function KeyDifferencesPanel({
+  selectedA,
+  selectedB,
+  countyADensity,
+  countyBDensity,
+  countyAPriority,
+  countyBPriority,
+  countyAGap,
+  countyBGap,
+  countyAHealthNeed,
+  countyBHealthNeed,
+  countyACancer,
+  countyBCancer,
+}) {
+  const peoplePerA =
+    countyADensity?.total_facilities > 0
+      ? Math.round(
+          countyADensity.population_2019 / countyADensity.total_facilities
+        )
+      : 0
+  const peoplePerB =
+    countyBDensity?.total_facilities > 0
+      ? Math.round(
+          countyBDensity.population_2019 / countyBDensity.total_facilities
+        )
+      : 0
+
+  const coreA = computeCoreNeedScore(countyAPriority)
+  const coreB = computeCoreNeedScore(countyBPriority)
+
+  const highlights = [
+    {
+      label: "Facilities per 100k people",
+      valA: formatRate(countyADensity?.facilities_per_100k_population),
+      subA: peoplePerA
+        ? `1 per ${formatRoundedHundred(peoplePerA)} people`
+        : "",
+      valB: formatRate(countyBDensity?.facilities_per_100k_population),
+      subB: peoplePerB
+        ? `1 per ${formatRoundedHundred(peoplePerB)} people`
+        : "",
+      cmp: evaluateMetricComparison(
+        countyADensity?.facilities_per_100k_population,
+        countyBDensity?.facilities_per_100k_population,
+        "higher_better"
+      ),
+    },
+    {
+      label: "Overall need score",
+      valA: formatScore(countyAPriority?.priority_score),
+      subA: `${getTierDisplayLabel(countyAPriority?.priority_level)} (Core: ${coreA.toFixed(1)})`,
+      valB: formatScore(countyBPriority?.priority_score),
+      subB: `${getTierDisplayLabel(countyBPriority?.priority_level)} (Core: ${coreB.toFixed(1)})`,
+      cmp: evaluateMetricComparison(
+        countyAPriority?.priority_score,
+        countyBPriority?.priority_score,
+        "higher_worse"
+      ),
+    },
+    {
+      label: "Key service coverage",
+      valA: formatPercent(countyAGap?.coverage_score),
+      subA: "Average across 5 core services",
+      valB: formatPercent(countyBGap?.coverage_score),
+      subB: "Average across 5 core services",
+      cmp: evaluateMetricComparison(
+        countyAGap?.coverage_score,
+        countyBGap?.coverage_score,
+        "higher_better"
+      ),
+    },
+    {
+      label: "Maternal & child health need",
+      valA: formatScore(countyAHealthNeed?.health_need_score),
+      subA: formatPlainNeedLevel(countyAHealthNeed?.health_need_level),
+      valB: formatScore(countyBHealthNeed?.health_need_score),
+      subB: formatPlainNeedLevel(countyBHealthNeed?.health_need_level),
+      cmp: evaluateMetricComparison(
+        countyAHealthNeed?.health_need_score,
+        countyBHealthNeed?.health_need_score,
+        "higher_worse"
+      ),
+    },
+  ]
 
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex items-start justify-between gap-3">
+    <section
+      aria-labelledby="key-differences-heading"
+      className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5"
+    >
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <div>
-          <h3 className="text-base font-bold text-slate-950 sm:text-lg">
-            {title}
+          <h3
+            id="key-differences-heading"
+            className="text-lg font-bold text-slate-950"
+          >
+            Key Differences First
           </h3>
-          <p className="mt-1 text-sm text-slate-700">Planning priority</p>
+          <p className="mt-0.5 text-sm leading-6 text-slate-600">
+            Green marks the stronger health measure; red marks the bigger gap or
+            higher need.
+          </p>
         </div>
-
-        <span
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${getPriorityBadgeClass(
-            priority?.priority_level
-          )}`}
-        >
-          {priority?.priority_level || "N/A"}
-        </span>
-      </div>
-
-      <p className="mt-4 text-3xl font-black text-slate-950">
-        {formatPriorityScore(priority?.priority_score)}
-      </p>
-
-      <p className="mt-1 text-sm text-slate-700">
-        Higher scores signal stronger planning attention.
-      </p>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {flags.length > 0 ? (
-          flags.map((flag) => (
-            <span
-              key={flag}
-              className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700"
-            >
-              {flag}
-            </span>
-          ))
-        ) : (
-          <span className="text-sm text-slate-700">No major flags</span>
-        )}
-      </div>
-    </article>
-  )
-}
-
-function HealthNeedReasonCard({ title, healthNeed }) {
-  const flags = Array.isArray(healthNeed?.reason_flags)
-    ? healthNeed.reason_flags
-    : []
-
-  return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold text-slate-950 sm:text-lg">
-            {title}
-          </h3>
-          <p className="mt-1 text-sm text-slate-700">KDHS health need</p>
-        </div>
-
-        <span
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${getHealthNeedBadgeClass(
-            healthNeed?.health_need_level
-          )}`}
-        >
-          {healthNeed?.health_need_level || "N/A"}
-        </span>
-      </div>
-
-      <p className="mt-4 text-3xl font-black text-slate-950">
-        {formatHealthNeedScore(healthNeed?.health_need_score)}
-      </p>
-
-      <p className="mt-1 text-sm text-slate-700">
-        Higher scores signal stronger KDHS-based health need.
-      </p>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {flags.length ? (
-          flags.slice(0, 4).map((flag) => (
-            <span
-              key={flag}
-              className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"
-            >
-              {flag}
-            </span>
-          ))
-        ) : (
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            No major flags
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-900">
+            Better outcome / access
           </span>
-        )}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-900">
+            Worse outcome / bigger gap
+          </span>
+        </div>
       </div>
-    </article>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {highlights.map((item) => {
+          const styleA = getComparisonCellStyles(item.cmp.statusA)
+          const styleB = getComparisonCellStyles(item.cmp.statusB)
+          return (
+            <div
+              key={item.label}
+              className="rounded-xl border border-stone-200 bg-stone-50/50 p-3.5"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                {item.label}
+              </p>
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <div className={`rounded-xl border p-2.5 ${styleA.card}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-slate-700">
+                      {selectedA}
+                    </span>
+                    {item.cmp.tagA ? (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${styleA.badge}`}
+                      >
+                        {item.cmp.tagA}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-base font-bold tabular-nums text-slate-950">
+                    {item.valA}
+                  </p>
+                  {item.subA ? (
+                    <p className="mt-0.5 text-xs text-slate-600">{item.subA}</p>
+                  ) : null}
+                </div>
+
+                <div className={`rounded-xl border p-2.5 ${styleB.card}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-slate-700">
+                      {selectedB}
+                    </span>
+                    {item.cmp.tagB ? (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${styleB.badge}`}
+                      >
+                        {item.cmp.tagB}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-base font-bold tabular-nums text-slate-950">
+                    {item.valB}
+                  </p>
+                  {item.subB ? (
+                    <p className="mt-0.5 text-xs text-slate-600">{item.subB}</p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="mt-3 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-sm text-slate-700">
+        <span className="font-semibold text-slate-900">
+          Public cancer centre:{" "}
+        </span>
+        <span>
+          <strong className="font-semibold text-slate-900">{selectedA}:</strong>{" "}
+          {countyACancer?.has_public_cancer_centre
+            ? countyACancer.public_cancer_centres.join(", ")
+            : "None listed locally"}
+        </span>
+        <span aria-hidden="true" className="mx-2 text-stone-400">
+          ·
+        </span>
+        <span>
+          <strong className="font-semibold text-slate-900">{selectedB}:</strong>{" "}
+          {countyBCancer?.has_public_cancer_centre
+            ? countyBCancer.public_cancer_centres.join(", ")
+            : "None listed locally"}
+        </span>
+      </div>
+    </section>
   )
 }
 
-function SummaryCard({ title, density }) {
+function CountyNeedSummaryCards({
+  selectedA,
+  selectedB,
+  countyAPriority,
+  countyBPriority,
+  countyAHealthNeed,
+  countyBHealthNeed,
+}) {
+  const cards = [
+    {
+      title: selectedA,
+      priority: countyAPriority,
+      healthNeed: countyAHealthNeed,
+    },
+    {
+      title: selectedB,
+      priority: countyBPriority,
+      healthNeed: countyBHealthNeed,
+    },
+  ]
+
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <h3 className="text-base font-bold text-slate-950 sm:text-lg">{title}</h3>
+    <div className="grid gap-4 md:grid-cols-2">
+      {cards.map(({ title, priority, healthNeed }) => {
+        const priorityFlags = (
+          Array.isArray(priority?.reason_flags) ? priority.reason_flags : []
+        ).map(toPlainReason)
+        const healthFlags = (
+          Array.isArray(healthNeed?.reason_flags) ? healthNeed.reason_flags : []
+        )
+          .slice(0, 3)
+          .map(toPlainHealthNeedFlag)
+        const ownershipPts = getOwnershipPointsContribution(priority)
+        const coreScore = computeCoreNeedScore(priority)
 
-      <dl className="mt-4 grid grid-cols-3 gap-2 sm:block sm:space-y-3">
-        <div className="rounded-2xl bg-slate-50 p-2 sm:bg-transparent sm:p-0">
-          <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-700 sm:text-xs">
-            Population
-          </dt>
-          <dd className="mt-1 text-base font-bold text-slate-950 sm:text-2xl">
-            {formatCount(density?.population_2019)}
-          </dd>
-        </div>
+        return (
+          <article
+            key={title}
+            className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-lg font-bold text-slate-950">{title}</h3>
+              <div className="flex flex-wrap gap-1.5">
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getPriorityBadgeClass(
+                    priority?.priority_level
+                  )}`}
+                >
+                  {`${getTierDisplayLabel(priority?.priority_level)} (${Number(
+                    priority?.priority_score || 0
+                  ).toFixed(1)}/100)`}
+                </span>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getHealthNeedBadgeClass(
+                    healthNeed?.health_need_level
+                  )}`}
+                >
+                  {`Maternal/child: ${formatPlainNeedLevel(
+                    healthNeed?.health_need_level
+                  )}`}
+                </span>
+              </div>
+            </div>
 
-        <div className="rounded-2xl bg-slate-50 p-2 sm:bg-transparent sm:p-0">
-          <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-700 sm:text-xs">
-            Total facilities
-          </dt>
-          <dd className="mt-1 text-base font-bold text-slate-950 sm:text-2xl">
-            {formatCount(density?.total_facilities)}
-          </dd>
-        </div>
+            <p className="mt-2 text-xs leading-5 text-slate-600">
+              Single-owner reliance adds{" "}
+              <strong className="font-semibold text-slate-800">
+                {ownershipPts.toFixed(1)} pts
+              </strong>{" "}
+              to the overall score (core access &amp; services score without it:{" "}
+              <strong className="font-semibold text-slate-800">
+                {coreScore.toFixed(1)} / 100
+              </strong>
+              ).
+            </p>
 
-        <div className="rounded-2xl bg-teal-50 p-2 sm:bg-transparent sm:p-0">
-          <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-700 sm:text-xs">
-            Facility density
-          </dt>
-          <dd className="mt-1 text-base font-bold text-teal-800 sm:text-2xl">
-            {formatRate(density?.facilities_per_100k_population)}
-          </dd>
-        </div>
-      </dl>
-    </article>
+            <div className="mt-3 space-y-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Main facility &amp; service gaps
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {priorityFlags.length > 0 ? (
+                    priorityFlags.map((flag) => (
+                      <span
+                        key={flag}
+                        className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-xs font-medium text-slate-800"
+                      >
+                        {flag}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-xs text-slate-600">
+                      No major facility shortage flags
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Maternal &amp; child health flags (KDHS 2022)
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {healthFlags.length > 0 ? (
+                    healthFlags.map((flag) => (
+                      <span
+                        key={flag}
+                        className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-xs font-medium text-slate-800"
+                      >
+                        {flag}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                      No major maternal or child health flags
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        )
+      })}
+    </div>
   )
 }
 
@@ -341,6 +528,11 @@ export default function CountyComparisonTool({
 
   const [selectedA, setSelectedA] = useState(matchedInitialA)
   const [selectedB, setSelectedB] = useState(defaultCountyB)
+
+  // Keep only Facility Access open by default so phone height stays compact.
+  const [openGroups, setOpenGroups] = useState({
+    "facility-access": true,
+  })
 
   const countyOptions = useMemo(() => {
     return accessDensity
@@ -378,238 +570,281 @@ export default function CountyComparisonTool({
 
   const metricGroups = [
     {
-      title: "Cancer Reporting & Care (NCI-Kenya)",
+      id: "facility-access",
+      title: "Health Facility Access",
+      preview: `${selectedA}: ${formatRate(
+        countyADensity?.facilities_per_100k_population
+      )} · ${selectedB}: ${formatRate(
+        countyBDensity?.facilities_per_100k_population
+      )}`,
       rows: [
         {
-          label: "Breast cancer cases (residents, 2020-2023)",
-          a: countyACancer?.breast_cancer_resident_cases_2020_2023,
-          b: countyBCancer?.breast_cancer_resident_cases_2020_2023,
-          formatter: formatCount,
-          highlight: true,
-        },
-        {
-          label: "Reported breast cancer cases per 100k",
-          a: countyACancer?.breast_cancer_resident_cases_per_100k,
-          b: countyBCancer?.breast_cancer_resident_cases_per_100k,
+          label: "Health facilities per 100,000 people",
+          a: countyADensity?.facilities_per_100k_population,
+          b: countyBDensity?.facilities_per_100k_population,
           formatter: formatRate,
-          highlight: true,
+          direction: "higher_better",
         },
         {
-          label: "Breast cancer cases diagnosed in county",
-          a: countyACancer?.breast_cancer_diagnosed_in_county_2020_2023,
-          b: countyBCancer?.breast_cancer_diagnosed_in_county_2020_2023,
+          label: "Government facilities per 100,000 people",
+          a: countyADensity?.public_facilities_per_100k_population,
+          b: countyBDensity?.public_facilities_per_100k_population,
+          formatter: formatRate,
+          direction: "higher_better",
+        },
+        {
+          label: "HIV care (ART) facilities per 100,000 people",
+          a: countyADensity?.art_facilities_per_100k_population,
+          b: countyBDensity?.art_facilities_per_100k_population,
+          formatter: formatRate,
+          direction: "higher_better",
+        },
+        {
+          label: "Total recorded health facilities (raw count)",
+          a: countyADensity?.total_facilities,
+          b: countyBDensity?.total_facilities,
           formatter: formatCount,
-          highlight: false,
-        },
-        {
-          label: "Government cancer treatment centre",
-          a: countyACancer?.public_cancer_centres,
-          b: countyBCancer?.public_cancer_centres,
-          formatter: formatCancerCentres,
-          highlight: false,
+          direction: "neutral",
+          note: "Raw count without adjusting for population size.",
         },
       ],
     },
     {
-      title: "KDHS Health Need",
+      id: "maternal-child-health",
+      title: "Maternal, Child & Reproductive Health (KDHS 2022)",
+      preview: `${selectedA}: ${formatScore(
+        countyAHealthNeed?.health_need_score
+      )} · ${selectedB}: ${formatScore(countyBHealthNeed?.health_need_score)}`,
       rows: [
         {
-          label: "Health need score",
+          label: "Maternal & child health need score",
           a: countyAHealthNeed?.health_need_score,
           b: countyBHealthNeed?.health_need_score,
-          formatter: formatHealthNeedScore,
-          highlight: true,
-        },
-        {
-          label: "Health need level",
-          a: countyAHealthNeed?.health_need_level,
-          b: countyBHealthNeed?.health_need_level,
-          formatter: formatHealthNeedLevel,
-          highlight: false,
-        },
-        {
-          label: "Key health-need flags",
-          a: countyAHealthNeed?.reason_flags,
-          b: countyBHealthNeed?.reason_flags,
-          formatter: formatReasonFlags,
-          highlight: false,
+          formatter: formatScore,
+          direction: "higher_worse",
         },
         {
           label: "Teenage pregnancy",
           a: countyAHealthNeed?.input_metrics?.teenage_pregnancy_pct,
           b: countyBHealthNeed?.input_metrics?.teenage_pregnancy_pct,
           formatter: formatPercent,
-          highlight: true,
-        },
-        {
-          label: "Modern contraceptive use",
-          a: countyAHealthNeed?.input_metrics?.modern_contraceptive_use_pct,
-          b: countyBHealthNeed?.input_metrics?.modern_contraceptive_use_pct,
-          formatter: formatPercent,
-          highlight: true,
+          direction: "higher_worse",
         },
         {
           label: "Unmet need for family planning",
           a: countyAHealthNeed?.input_metrics?.unmet_need_family_planning_pct,
           b: countyBHealthNeed?.input_metrics?.unmet_need_family_planning_pct,
           formatter: formatPercent,
-          highlight: true,
+          direction: "higher_worse",
         },
         {
-          label: "ANC 4+ visits",
+          label: "Modern contraceptive use",
+          a: countyAHealthNeed?.input_metrics?.modern_contraceptive_use_pct,
+          b: countyBHealthNeed?.input_metrics?.modern_contraceptive_use_pct,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+        {
+          label: "4+ antenatal checkups",
           a: countyAHealthNeed?.input_metrics?.anc_4plus_visits_pct,
           b: countyBHealthNeed?.input_metrics?.anc_4plus_visits_pct,
           formatter: formatPercent,
-          highlight: true,
+          direction: "higher_better",
         },
         {
-          label: "Skilled delivery",
+          label: "Births with a skilled provider",
           a: countyAHealthNeed?.input_metrics?.skilled_delivery_pct,
           b: countyBHealthNeed?.input_metrics?.skilled_delivery_pct,
           formatter: formatPercent,
-          highlight: true,
+          direction: "higher_better",
         },
         {
-          label: "Facility delivery",
+          label: "Births in a health facility",
           a: countyAHealthNeed?.input_metrics?.facility_delivery_pct,
           b: countyBHealthNeed?.input_metrics?.facility_delivery_pct,
           formatter: formatPercent,
-          highlight: true,
+          direction: "higher_better",
         },
         {
-          label: "Fully vaccinated basic",
+          label: "Basic child vaccinations",
           a: countyAHealthNeed?.input_metrics?.fully_vaccinated_basic_pct,
           b: countyBHealthNeed?.input_metrics?.fully_vaccinated_basic_pct,
           formatter: formatPercent,
-          highlight: true,
+          direction: "higher_better",
         },
       ],
     },
     {
-      title: "Planning Priority",
+      id: "service-coverage",
+      title: "Services Inside Health Facilities",
+      preview: `${selectedA}: ${formatPercent(
+        countyAGap?.coverage_score
+      )} · ${selectedB}: ${formatPercent(countyBGap?.coverage_score)}`,
       rows: [
         {
-          label: "Priority score",
+          label: "Overall service coverage",
+          a: countyAGap?.coverage_score,
+          b: countyBGap?.coverage_score,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+        {
+          label: "Family planning (FP)",
+          a: countyAGap?.fp_coverage,
+          b: countyBGap?.fp_coverage,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+        {
+          label: "HIV care (ART)",
+          a: countyAGap?.art_coverage,
+          b: countyBGap?.art_coverage,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+        {
+          label: "Child care (C-IMCI)",
+          a: countyAGap?.c_imci_coverage,
+          b: countyBGap?.c_imci_coverage,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+        {
+          label: "Inpatient care (beds)",
+          a: countyAGap?.ipd_coverage,
+          b: countyBGap?.ipd_coverage,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+        {
+          label: "Home-based care",
+          a: countyAGap?.hbc_coverage,
+          b: countyBGap?.hbc_coverage,
+          formatter: formatPercent,
+          direction: "higher_better",
+        },
+      ],
+    },
+    {
+      id: "need-score-breakdown",
+      title: "Overall Need Score Breakdown",
+      preview: `${selectedA}: ${formatScore(
+        countyAPriority?.priority_score
+      )} · ${selectedB}: ${formatScore(countyBPriority?.priority_score)}`,
+      rows: [
+        {
+          label: "Overall need score (includes single-owner reliance)",
           a: countyAPriority?.priority_score,
           b: countyBPriority?.priority_score,
-          formatter: formatPriorityScore,
-          highlight: true,
+          formatter: formatScore,
+          direction: "higher_worse",
         },
         {
-          label: "Priority level",
-          a: countyAPriority?.priority_level,
-          b: countyBPriority?.priority_level,
-          formatter: formatPriorityLevel,
-          highlight: false,
+          label: "Core access & services score (excludes single-owner reliance)",
+          a: computeCoreNeedScore(countyAPriority),
+          b: computeCoreNeedScore(countyBPriority),
+          formatter: formatScore,
+          direction: "higher_worse",
         },
         {
-          label: "Access risk",
+          label: "Facility shortage score",
           a: countyAPriority?.component_scores?.access_risk,
           b: countyBPriority?.component_scores?.access_risk,
-          formatter: formatPriorityScore,
-          highlight: true,
+          formatter: formatScore,
+          direction: "higher_worse",
         },
         {
-          label: "Service risk",
+          label: "Missing services score",
           a: countyAPriority?.component_scores?.service_risk,
           b: countyBPriority?.component_scores?.service_risk,
-          formatter: formatPriorityScore,
-          highlight: true,
+          formatter: formatScore,
+          direction: "higher_worse",
         },
         {
-          label: "Ownership risk",
+          label: "Single-owner reliance score (context)",
           a: countyAPriority?.component_scores?.ownership_risk,
           b: countyBPriority?.component_scores?.ownership_risk,
-          formatter: formatPriorityScore,
-          highlight: true,
+          formatter: formatScore,
+          direction: "neutral",
+          note: "Measures heavy concentration under one facility owner (government, private, or mission/NGO); shown as context.",
         },
         {
-          label: "Population pressure",
+          label: "Population pressure score",
           a: countyAPriority?.component_scores?.population_pressure,
           b: countyBPriority?.component_scores?.population_pressure,
-          formatter: formatPriorityScore,
-          highlight: true,
+          formatter: formatScore,
+          direction: "higher_worse",
         },
       ],
     },
     {
-      title: "Population & Geography",
+      id: "cancer-reporting",
+      title: "Cancer Reporting & Care (NCI-Kenya)",
+      preview: `${selectedA}: ${formatRate(
+        countyACancer?.breast_cancer_resident_cases_per_100k
+      )} · ${selectedB}: ${formatRate(
+        countyBCancer?.breast_cancer_resident_cases_per_100k
+      )}`,
+      caveat:
+        "Not highlighted as higher or lower: low numbers (for example Turkana's 0.3 per 100k) may reflect missed diagnosis or limited reporting rather than fewer cases, while referral hubs like Nairobi record visiting patients from other counties.",
       rows: [
         {
-          label: "Population 2019",
-          a: countyADensity?.population_2019,
-          b: countyBDensity?.population_2019,
+          label: "Notified breast cancer cases per 100k residents (2020 to 2023)",
+          a: countyACancer?.breast_cancer_resident_cases_per_100k,
+          b: countyBCancer?.breast_cancer_resident_cases_per_100k,
+          formatter: formatRate,
+          direction: "neutral",
+          note: "Depends heavily on local screening, diagnostic capacity, and registry reporting.",
+        },
+        {
+          label: "Notified breast cancer cases (county residents)",
+          a: countyACancer?.breast_cancer_resident_cases_2020_2023,
+          b: countyBCancer?.breast_cancer_resident_cases_2020_2023,
           formatter: formatCount,
-          highlight: true,
+          direction: "neutral",
         },
         {
-          label: "Land area",
-          a: countyADensity?.area_km2,
-          b: countyBDensity?.area_km2,
-          formatter: formatArea,
-          highlight: true,
-        },
-        {
-          label: "Population density per sq km",
-          a: countyADensity?.density_per_km2,
-          b: countyBDensity?.density_per_km2,
-          formatter: formatDecimal,
-          highlight: true,
-        },
-      ],
-    },
-    {
-      title: "Facility Access",
-      rows: [
-        {
-          label: "Total facilities",
-          a: countyADensity?.total_facilities,
-          b: countyBDensity?.total_facilities,
+          label: "Breast cancer cases diagnosed at local hospitals",
+          a: countyACancer?.breast_cancer_diagnosed_in_county_2020_2023,
+          b: countyBCancer?.breast_cancer_diagnosed_in_county_2020_2023,
           formatter: formatCount,
-          highlight: true,
+          direction: "neutral",
+          note: "Counts reflect where diagnosis happened, including patients travelling from neighbouring counties.",
         },
         {
-          label: "Facilities per 100,000 people",
-          a: countyADensity?.facilities_per_100k_population,
-          b: countyBDensity?.facilities_per_100k_population,
-          formatter: formatRate,
-          highlight: true,
-        },
-        {
-          label: "Public facilities per 100,000 people",
-          a: countyADensity?.public_facilities_per_100k_population,
-          b: countyBDensity?.public_facilities_per_100k_population,
-          formatter: formatRate,
-          highlight: true,
-        },
-        {
-          label: "ART facilities per 100,000 people",
-          a: countyADensity?.art_facilities_per_100k_population,
-          b: countyBDensity?.art_facilities_per_100k_population,
-          formatter: formatRate,
-          highlight: true,
+          label: "Government cancer treatment centre",
+          a: countyACancer?.public_cancer_centres,
+          b: countyBCancer?.public_cancer_centres,
+          formatter: formatCancerCentres,
+          direction: "neutral",
         },
       ],
     },
     {
-      title: "Ownership Mix",
+      id: "ownership-geography",
+      title: "Who Runs Facilities & County Geography (Context)",
+      preview: `${selectedA}: ${formatPercent(
+        ownershipPercent(countyACounties?.public, countyACounties?.total)
+      )} govt · ${selectedB}: ${formatPercent(
+        ownershipPercent(countyBCounties?.public, countyBCounties?.total)
+      )} govt`,
       rows: [
         {
-          label: "% Public",
+          label: "Government-run facilities",
           a: ownershipPercent(countyACounties?.public, countyACounties?.total),
           b: ownershipPercent(countyBCounties?.public, countyBCounties?.total),
           formatter: formatPercent,
-          highlight: false,
+          direction: "neutral",
         },
         {
-          label: "% Private",
+          label: "Private facilities",
           a: ownershipPercent(countyACounties?.private, countyACounties?.total),
           b: ownershipPercent(countyBCounties?.private, countyBCounties?.total),
           formatter: formatPercent,
-          highlight: false,
+          direction: "neutral",
         },
         {
-          label: "% Faith-Based",
+          label: "Faith-based facilities",
           a: ownershipPercent(
             countyACounties?.faith_based,
             countyACounties?.total
@@ -619,164 +854,323 @@ export default function CountyComparisonTool({
             countyBCounties?.total
           ),
           formatter: formatPercent,
-          highlight: false,
-        },
-      ],
-    },
-    {
-      title: "Service Coverage",
-      rows: [
-        {
-          label: "Overall coverage score",
-          a: countyAGap?.coverage_score,
-          b: countyBGap?.coverage_score,
-          formatter: formatPercent,
-          highlight: true,
+          direction: "neutral",
         },
         {
-          label: "FP coverage",
-          a: countyAGap?.fp_coverage,
-          b: countyBGap?.fp_coverage,
-          formatter: formatPercent,
-          highlight: true,
+          label: "Population (2019 census)",
+          a: countyADensity?.population_2019,
+          b: countyBDensity?.population_2019,
+          formatter: formatCount,
+          direction: "neutral",
         },
         {
-          label: "ART coverage",
-          a: countyAGap?.art_coverage,
-          b: countyBGap?.art_coverage,
-          formatter: formatPercent,
-          highlight: true,
+          label: "Land area",
+          a: countyADensity?.area_km2,
+          b: countyBDensity?.area_km2,
+          formatter: formatArea,
+          direction: "neutral",
         },
         {
-          label: "C-IMCI coverage",
-          a: countyAGap?.c_imci_coverage,
-          b: countyBGap?.c_imci_coverage,
-          formatter: formatPercent,
-          highlight: true,
-        },
-        {
-          label: "IPD coverage",
-          a: countyAGap?.ipd_coverage,
-          b: countyBGap?.ipd_coverage,
-          formatter: formatPercent,
-          highlight: true,
-        },
-        {
-          label: "HBC coverage",
-          a: countyAGap?.hbc_coverage,
-          b: countyBGap?.hbc_coverage,
-          formatter: formatPercent,
-          highlight: true,
+          label: "People per sq km",
+          a: countyADensity?.density_per_km2,
+          b: countyBDensity?.density_per_km2,
+          formatter: formatDecimal,
+          direction: "neutral",
         },
       ],
     },
   ]
 
+  const allOpen = metricGroups.every((group) => Boolean(openGroups[group.id]))
+
+  const toggleGroup = (id) => {
+    setOpenGroups((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }))
+  }
+
+  const toggleAllGroups = () => {
+    if (allOpen) {
+      setOpenGroups({ "facility-access": true })
+    } else {
+      const next = {}
+      metricGroups.forEach((group) => {
+        next[group.id] = true
+      })
+      setOpenGroups(next)
+    }
+  }
+
   return (
-    <section className="space-y-4 sm:space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 sm:text-sm">
-              Side-by-Side Comparison
-            </p>
+    <section className="space-y-5">
+      {/* Compact sticky county selector bar for phone & desktop ergonomics */}
+      <div className="sticky top-0 z-20 -mx-4 border-y border-stone-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur-sm sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-3">
+          <label htmlFor="county-a-select" className="block min-w-0">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-700">
+              County A
+            </span>
+            <select
+              id="county-a-select"
+              aria-label="Select county A for comparison"
+              value={selectedA}
+              onChange={(event) => setSelectedA(event.target.value)}
+              className="mt-1 min-h-10 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100 sm:px-3"
+            >
+              {countyOptions.map((county) => (
+                <option key={county} value={county}>
+                  {county}
+                </option>
+              ))}
+            </select>
+          </label>
 
-            <h2 className="mt-2 text-xl font-bold text-slate-950 sm:text-2xl">
-              Compare Two Counties
-            </h2>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedA(selectedB)
+              setSelectedB(selectedA)
+            }}
+            aria-label={`Swap ${selectedA} and ${selectedB}`}
+            title="Swap counties"
+            className="inline-flex h-10 items-center justify-center rounded-xl border border-stone-300 bg-stone-50 px-2.5 text-xs font-semibold text-slate-800 transition hover:bg-stone-100 sm:px-3"
+          >
+            <span aria-hidden="true">⇄</span>
+            <span className="ml-1 hidden sm:inline">Swap</span>
+          </button>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:block">
-              Select two counties to compare access, ownership, and service
-              coverage.
-            </p>
-          </div>
-
-          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-xl">
-            <label htmlFor="county-a-select" className="space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-                County A
-              </span>
-              <select
-                id="county-a-select"
-                aria-label="Select county A for comparison"
-                value={selectedA}
-                onChange={(event) => setSelectedA(event.target.value)}
-                className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:text-sm"
-              >
-                {countyOptions.map((county) => (
-                  <option key={county} value={county}>
-                    {county}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label htmlFor="county-b-select" className="space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-                County B
-              </span>
-              <select
-                id="county-b-select"
-                aria-label="Select county B for comparison"
-                value={selectedB}
-                onChange={(event) => setSelectedB(event.target.value)}
-                className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:text-sm"
-              >
-                {countyOptions.map((county) => (
-                  <option key={county} value={county}>
-                    {county}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="col-span-full">
-              <CountyComparisonReportButton
-                selectedA={selectedA}
-                selectedB={selectedB}
-                countyADensity={countyADensity}
-                countyBDensity={countyBDensity}
-                countyACounties={countyACounties}
-                countyBCounties={countyBCounties}
-                countyAGap={countyAGap}
-                countyBGap={countyBGap}
-                countyAPriority={countyAPriority}
-                countyBPriority={countyBPriority}
-                priorityIndex={priorityIndex}
-              />
-            </div>
-          </div>
+          <label htmlFor="county-b-select" className="block min-w-0">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-700">
+              County B
+            </span>
+            <select
+              id="county-b-select"
+              aria-label="Select county B for comparison"
+              value={selectedB}
+              onChange={(event) => setSelectedB(event.target.value)}
+              className="mt-1 min-h-10 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100 sm:px-3"
+            >
+              {countyOptions.map((county) => (
+                <option key={county} value={county}>
+                  {county}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 
+      {!sameCounty ? (
+        <div className="flex justify-end">
+          <div className="w-full sm:w-auto">
+            <CountyComparisonReportButton
+              selectedA={selectedA}
+              selectedB={selectedB}
+              countyADensity={countyADensity}
+              countyBDensity={countyBDensity}
+              countyACounties={countyACounties}
+              countyBCounties={countyBCounties}
+              countyAGap={countyAGap}
+              countyBGap={countyBGap}
+              countyAPriority={countyAPriority}
+              countyBPriority={countyBPriority}
+              priorityIndex={priorityIndex}
+            />
+          </div>
+        </div>
+      ) : null}
+
       {sameCounty ? (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50 p-4 sm:p-6">
-          <p className="text-sm font-medium text-amber-900">
-            Select two different counties to compare.
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+          <p className="text-sm font-medium text-amber-950">
+            Select two different counties above to compare them side by side.
           </p>
         </div>
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <SummaryCard title={selectedA} density={countyADensity} />
-            <SummaryCard title={selectedB} density={countyBDensity} />
+          <KeyDifferencesPanel
+            selectedA={selectedA}
+            selectedB={selectedB}
+            countyADensity={countyADensity}
+            countyBDensity={countyBDensity}
+            countyAPriority={countyAPriority}
+            countyBPriority={countyBPriority}
+            countyAGap={countyAGap}
+            countyBGap={countyBGap}
+            countyAHealthNeed={countyAHealthNeed}
+            countyBHealthNeed={countyBHealthNeed}
+            countyACancer={countyACancer}
+            countyBCancer={countyBCancer}
+          />
+
+          <CountyNeedSummaryCards
+            selectedA={selectedA}
+            selectedB={selectedB}
+            countyAPriority={countyAPriority}
+            countyBPriority={countyBPriority}
+            countyAHealthNeed={countyAHealthNeed}
+            countyBHealthNeed={countyBHealthNeed}
+          />
+
+          <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <div className="flex flex-col gap-3 border-b border-stone-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div>
+                <h3 className="text-lg font-bold text-slate-950">
+                  Detailed Comparison by Topic
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-slate-600">
+                  Open any section to inspect individual indicators. Better
+                  values are marked in green and worse gaps are marked in red;
+                  descriptive context and cancer counts are left neutral.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleAllGroups}
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-stone-100 sm:text-sm"
+              >
+                {allOpen ? "Collapse sections" : "Expand all sections"}
+              </button>
+            </div>
+
+            <div className="divide-y divide-stone-200">
+              {metricGroups.map((group) => {
+                const isOpen = Boolean(openGroups[group.id])
+                const panelId = `explorer-group-${group.id}`
+                const buttonId = `explorer-trigger-${group.id}`
+
+                return (
+                  <section key={group.id}>
+                    <h4>
+                      <button
+                        id={buttonId}
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => toggleGroup(group.id)}
+                        className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 sm:px-5"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-base font-semibold text-slate-950">
+                            {group.title}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-slate-600 sm:text-sm">
+                            {group.preview}
+                          </span>
+                        </span>
+
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-slate-700">
+                          <span>{isOpen ? "Hide" : "Show"}</span>
+                          <svg
+                            className={`h-3.5 w-3.5 transition-transform ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </span>
+                      </button>
+                    </h4>
+
+                    {isOpen ? (
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        className="border-t border-stone-100 bg-stone-50/40 px-4 py-4 sm:px-5"
+                      >
+                        {group.caveat ? (
+                          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm leading-6 text-amber-950">
+                            <strong className="font-semibold">
+                              Reporting caveat:{" "}
+                            </strong>
+                            {group.caveat}
+                          </div>
+                        ) : null}
+
+                        <div className="space-y-3 md:hidden">
+                          {group.rows.map((row) => (
+                            <MobileMetricCard
+                              key={`${group.id}-${row.label}`}
+                              row={row}
+                              selectedA={selectedA}
+                              selectedB={selectedB}
+                            />
+                          ))}
+                        </div>
+
+                        <div className="hidden overflow-x-auto md:block">
+                          <table className="min-w-full border-separate border-spacing-y-1.5">
+                            <thead>
+                              <tr className="text-left">
+                                <th className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                                  Indicator
+                                </th>
+                                <th className="w-56 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                                  {selectedA}
+                                </th>
+                                <th className="w-56 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                                  {selectedB}
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {group.rows.map((row) => {
+                                const cmp = evaluateMetricComparison(
+                                  row.a,
+                                  row.b,
+                                  row.direction
+                                )
+
+                                return (
+                                  <tr
+                                    key={`${group.id}-${row.label}`}
+                                    className="bg-white"
+                                  >
+                                    <td className="rounded-l-xl px-4 py-3 text-sm text-slate-900">
+                                      <p className="font-medium">{row.label}</p>
+                                      {row.note ? (
+                                        <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                                          {row.note}
+                                        </p>
+                                      ) : null}
+                                    </td>
+
+                                    <MetricCell
+                                      value={row.a}
+                                      formatter={row.formatter}
+                                      status={cmp.statusA}
+                                      tag={cmp.tagA}
+                                    />
+
+                                    <MetricCell
+                                      value={row.b}
+                                      formatter={row.formatter}
+                                      status={cmp.statusB}
+                                      tag={cmp.tagB}
+                                    />
+                                  </tr>
+                                )
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ) : null}
+                  </section>
+                )
+              })}
+            </div>
           </div>
-
-          <section className="grid gap-4 sm:grid-cols-2">
-            <PriorityReasonCard title={selectedA} priority={countyAPriority} />
-            <PriorityReasonCard title={selectedB} priority={countyBPriority} />
-          </section>
-
-          <section className="grid gap-4 sm:grid-cols-2">
-            <HealthNeedReasonCard
-              title={selectedA}
-              healthNeed={countyAHealthNeed}
-            />
-            <HealthNeedReasonCard
-              title={selectedB}
-              healthNeed={countyBHealthNeed}
-            />
-          </section>
 
           <CountyInsightBrief
             selectedA={selectedA}
@@ -789,101 +1183,6 @@ export default function CountyComparisonTool({
             countyBPriority={countyBPriority}
             priorityIndex={priorityIndex}
           />
-
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-200 p-4 sm:p-5">
-              <h3 className="text-base font-bold text-slate-950 sm:text-lg">
-                Comparison Metrics
-              </h3>
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Highlighted values show the higher value for that metric.
-                Ownership mix is shown as descriptive context and is not
-                highlighted.
-              </p>
-            </div>
-
-            <div className="space-y-5 p-4 md:hidden">
-              {metricGroups.map((group) => (
-                <section key={group.title} className="space-y-3">
-                  <h4 className="rounded-2xl bg-slate-100 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-700">
-                    {group.title}
-                  </h4>
-
-                  <div className="grid gap-3">
-                    {group.rows.map((row) => (
-                      <MobileMetricCard
-                        key={`${group.title}-${row.label}`}
-                        row={row}
-                        selectedA={selectedA}
-                        selectedB={selectedB}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-
-            <div className="hidden overflow-x-auto md:block">
-              <table className="min-w-full border-separate border-spacing-y-1 p-3">
-                <thead>
-                  <tr className="text-left">
-                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-700">
-                      Metric
-                    </th>
-                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-700">
-                      {selectedA}
-                    </th>
-                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-700">
-                      {selectedB}
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {metricGroups.map((group) => (
-                    <Fragment key={group.title}>
-                      <tr>
-                        <td
-                          colSpan={3}
-                          className="bg-slate-100 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-700"
-                        >
-                          {group.title}
-                        </td>
-                      </tr>
-
-                      {group.rows.map((row) => {
-                        const higherSide = getHigherSide(
-                          row.a,
-                          row.b,
-                          row.highlight
-                        )
-
-                        return (
-                          <tr key={`${group.title}-${row.label}`}>
-                            <td className="px-4 py-3 text-sm font-medium text-slate-900">
-                              {row.label}
-                            </td>
-
-                            <MetricCell
-                              value={row.a}
-                              formatter={row.formatter}
-                              isHighlighted={higherSide === "A"}
-                            />
-
-                            <MetricCell
-                              value={row.b}
-                              formatter={row.formatter}
-                              isHighlighted={higherSide === "B"}
-                            />
-                          </tr>
-                        )
-                      })}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </>
       )}
     </section>

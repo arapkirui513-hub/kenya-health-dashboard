@@ -138,12 +138,12 @@ const buildRows = ({
   priorityIndex,
 }) => [
   [
-    "Planning priority score",
+    "Overall need score (0 to 100)",
     formatPriorityScore(getPriorityScore(countyAPriority)),
     formatPriorityScore(getPriorityScore(countyBPriority)),
   ],
   [
-    "Priority level",
+    "Need level",
     getPriorityLevel(countyAPriority),
     getPriorityLevel(countyBPriority),
   ],
@@ -157,7 +157,7 @@ const buildRows = ({
       : "N/A",
   ],
   [
-    "Access risk",
+    "Facility shortage score",
     formatPriorityScore(
       getRiskValue(countyAPriority, ["access_risk", "access_risk_score"])
     ),
@@ -166,7 +166,7 @@ const buildRows = ({
     ),
   ],
   [
-    "Service risk",
+    "Missing services score",
     formatPriorityScore(
       getRiskValue(countyAPriority, ["service_risk", "service_risk_score"])
     ),
@@ -175,7 +175,7 @@ const buildRows = ({
     ),
   ],
   [
-    "Ownership/equity risk",
+    "Single-owner reliance score (context)",
     formatPriorityScore(
       getRiskValue(countyAPriority, [
         "ownership_equity_risk",
@@ -194,7 +194,7 @@ const buildRows = ({
     ),
   ],
   [
-    "Population pressure",
+    "Population pressure score",
     formatPriorityScore(
       getRiskValue(countyAPriority, [
         "population_pressure",

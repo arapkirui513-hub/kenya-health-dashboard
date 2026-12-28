@@ -108,18 +108,19 @@ export default function CountyCancerSection({ embedded = false }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs leading-5 text-amber-950">
+      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm leading-6 text-amber-950">
         <span className="font-semibold">How to read these numbers: </span>
         These are official breast cancer cases (Kenya&apos;s most common cancer,
         15.1% of all cases) notified to the National Cancer Registry (NaCaRe-KE,
         2020 to 2023). Very low numbers in counties like Wajir (1), Tana River
-        (2), or Turkana (3) reflect limited local cancer diagnosis and reporting,
-        not an absence of cancer. Nairobi shows 2,150 diagnosed cases vs. 550
-        residents because patients travel there from across Kenya.
+        (2), or Turkana (3, or 0.3 per 100k) may reflect missed diagnosis and
+        limited local reporting rather than fewer cases. Nairobi shows 2,150
+        diagnosed cases vs. 550 residents because patients travel there from
+        across Kenya.
       </div>
 
-      <div className="rounded-xl border border-slate-200">
-        <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/80 p-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="rounded-xl border border-stone-200">
+        <div className="flex flex-col gap-3 border-b border-stone-200 bg-stone-50/80 p-3.5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <SubHeading className={subHeadingClass}>
               All 47 Counties: Reported Cases &amp; Government Cancer Centres
@@ -142,7 +143,7 @@ export default function CountyCancerSection({ embedded = false }) {
                     className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
                       isSelected
                         ? "border-slate-400 bg-slate-200/80 text-slate-950"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        : "border-stone-200 bg-white text-slate-700 hover:bg-stone-50"
                     }`}
                   >
                     {filter.label}
@@ -160,52 +161,66 @@ export default function CountyCancerSection({ embedded = false }) {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Filter county or hospital..."
-              className="rounded-xl border border-slate-300 bg-white px-3 py-1 text-xs text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+              className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             />
           </div>
         </div>
 
         <div className="max-h-96 overflow-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
-              <tr className="border-b border-slate-200">
+            <thead className="sticky top-0 bg-stone-50 text-xs uppercase tracking-wide text-slate-600">
+              <tr className="border-b border-stone-200">
                 <th className="px-3.5 py-2.5">County</th>
-                <th className="px-3.5 py-2.5">County residents (2020 to 2023)</th>
-                <th className="px-3.5 py-2.5">Per 100k people</th>
+                <th className="px-3.5 py-2.5">Notified residents (2020 to 2023)</th>
+                <th className="px-3.5 py-2.5">Reported per 100k*</th>
                 <th className="px-3.5 py-2.5">Diagnosed at local hospitals</th>
                 <th className="px-3.5 py-2.5">Public cancer hospital</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {filteredCounties.map((row) => (
-                <tr key={row.county} className="hover:bg-slate-50/70">
-                  <td className="px-3.5 py-2.5 font-semibold text-slate-900">
-                    {row.county}
-                  </td>
-                  <td className="px-3.5 py-2.5 font-semibold tabular-nums text-slate-900">
-                    {formatNumber(row.breast_cancer_resident_cases_2020_2023)}
-                  </td>
-                  <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
-                    {formatRate(row.breast_cancer_resident_cases_per_100k)}
-                  </td>
-                  <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
-                    {formatNumber(
-                      row.breast_cancer_diagnosed_in_county_2020_2023
-                    )}
-                  </td>
-                  <td className="px-3.5 py-2.5 text-xs">
-                    {row.has_public_cancer_centre ? (
-                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-900">
-                        {row.public_cancer_centres.join(", ")}
+            <tbody className="divide-y divide-stone-100 bg-white">
+              {filteredCounties.map((row) => {
+                const lowReportingLikely =
+                  Number(row.breast_cancer_diagnosed_in_county_2020_2023 || 0) ===
+                    0 &&
+                  Number(row.breast_cancer_resident_cases_per_100k || 0) < 3
+
+                return (
+                  <tr key={row.county} className="hover:bg-stone-50/70">
+                    <td className="px-3.5 py-2.5 font-semibold text-slate-900">
+                      {row.county}
+                    </td>
+                    <td className="px-3.5 py-2.5 font-semibold tabular-nums text-slate-900">
+                      {formatNumber(row.breast_cancer_resident_cases_2020_2023)}
+                    </td>
+                    <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
+                      <span>
+                        {formatRate(row.breast_cancer_resident_cases_per_100k)}
                       </span>
-                    ) : (
-                      <span className="text-slate-500">
-                        None listed (referral needed)
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                      {lowReportingLikely ? (
+                        <span className="ml-1.5 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                          likely under-reported
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
+                      {formatNumber(
+                        row.breast_cancer_diagnosed_in_county_2020_2023
+                      )}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-xs">
+                      {row.has_public_cancer_centre ? (
+                        <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-900">
+                          {row.public_cancer_centres.join(", ")}
+                        </span>
+                      ) : (
+                        <span className="text-slate-600">
+                          None listed (referral needed)
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

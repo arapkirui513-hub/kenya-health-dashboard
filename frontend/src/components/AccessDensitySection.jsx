@@ -175,23 +175,36 @@ function AccessDensitySection({ embedded = false }) {
             formatRate={formatRate}
           />
 
-          <div className="mt-5 hidden h-80 md:block">
+          <div className="mt-5 hidden h-96 md:block">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={lowestFacilityDensity}
                 layout="vertical"
-                margin={{ top: 5, right: 20, left: 40, bottom: 5 }}
+                margin={{ top: 6, right: 24, left: 16, bottom: 6 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="county" type="category" width={110} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 12, fill: "#475569" }}
+                />
+                <YAxis
+                  dataKey="county"
+                  type="category"
+                  width={120}
+                  interval={0}
+                  tick={{ fontSize: 12, fill: "#1e293b" }}
+                />
                 <Tooltip
                   formatter={(value) => [
                     `${formatRate(value)} per 100k`,
-                    "Facilities",
+                    "Health facilities",
                   ]}
                 />
-                <Bar dataKey="facilities_per_100k_population" fill="#047857" />
+                <Bar
+                  dataKey="facilities_per_100k_population"
+                  fill="#047857"
+                  radius={[0, 4, 4, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { Link } from "react-router-dom"
 import { HEADING_STYLES } from "../config/typography"
 import {
@@ -9,20 +9,15 @@ import {
   getTierDisplayLabel,
   normalizeCounty,
 } from "../utils/countyMetrics"
+import {
+  computeCoreNeedScore,
+  getOwnershipPointsContribution,
+  toPlainReason,
+} from "../utils/priorityRanking"
 import dashboardData from "../data/snapshot/dashboard-data.json"
 import accessDensity from "../data/snapshot/access-density.json"
 import healthNeedIndex from "../data/snapshot/county-health-needs.json"
 import countyCancerData from "../data/county-cancer-data.json"
-
-const PLAIN_REASON_LABELS = {
-  "Facilities per 100k below critical threshold":
-    "Very few clinics for the population",
-  "Public facilities per 100k below minimum planning threshold":
-    "Too few government clinics",
-  "High service risk from low coverage score":
-    "Many clinics lack key services",
-  "High public-sector dependence": "Relies mostly on government clinics",
-}
 
 // Compute real Kenya baselines directly from the static snapshot datasets.
 const NATIONAL_TOTAL_POP = accessDensity.reduce(
@@ -33,7 +28,7 @@ const NATIONAL_TOTAL_FACILITIES = accessDensity.reduce(
   (sum, row) => sum + Number(row.total_facilities || 0),
   0
 )
-const NATIONAL_PEOPLE_PER_CLINIC =
+const NATIONAL_PEOPLE_PER_FACILITY =
   NATIONAL_TOTAL_FACILITIES > 0
     ? Math.round(NATIONAL_TOTAL_POP / NATIONAL_TOTAL_FACILITIES)
     : 4500
@@ -47,7 +42,7 @@ const averageKdhsMetric = (key) => {
 }
 
 const KENYA_KDHS_AVG = {
-  clinicBirths: averageKdhsMetric("facility_delivery_pct"),
+  facilityBirths: averageKdhsMetric("facility_delivery_pct"),
   anc4Plus: averageKdhsMetric("anc_4plus_visits_pct"),
   vaccinated: averageKdhsMetric("fully_vaccinated_basic_pct"),
   teenPregnancy: averageKdhsMetric("teenage_pregnancy_pct"),
@@ -71,28 +66,43 @@ function formatOneDecimal(value) {
 }
 
 function getPriorityBadgeClass(level) {
-  if (level === "High") return "border-red-300 bg-red-50 text-red-800"
-  if (level === "Medium") return "border-amber-300 bg-amber-50 text-amber-800"
-  return "border-emerald-200 bg-emerald-50 text-emerald-800"
+  if (level === "High") return "border-rose-300 bg-rose-50 text-rose-900"
+  if (level === "Medium") return "border-amber-300 bg-amber-50 text-amber-900"
+  return "border-emerald-200 bg-emerald-50 text-emerald-900"
 }
 
 export default function CountyQuickViewModal({
   county,
   rank,
   totalCounties,
+  activeScore,
+  activeLevel,
+  rankingModeLabel,
   onClose,
   onViewFacilities,
 }) {
+  const dialogRef = useRef(null)
+  const closeButtonRef = useRef(null)
+
   useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose()
+    const dialog = dialogRef.current
+    if (!dialog || !county) return undefined
+
+    const previouslyFocused = document.activeElement
+    if (!dialog.open && typeof dialog.showModal === "function") {
+      dialog.showModal()
+    }
+    closeButtonRef.current?.focus()
+
+    return () => {
+      if (dialog.open) {
+        dialog.close()
+      }
+      if (previouslyFocused && typeof previouslyFocused.focus === "function") {
+        previouslyFocused.focus()
       }
     }
-
-    document.addEventListener("keydown", handleKeyDown)
-    return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [onClose])
+  }, [county])
 
   const details = useMemo(() => {
     if (!county) return null
@@ -189,36 +199,37 @@ export default function CountyQuickViewModal({
     const population = Number(
       accessRecord?.population_2019 ?? county.input_metrics?.population_2019 ?? 0
     )
-    const peoplePerClinic =
+    const peoplePerFacility =
       totalFacilities > 0 ? Math.round(population / totalFacilities) : 0
 
     const reasons = Array.isArray(county.reason_flags)
-      ? county.reason_flags.map((flag) => PLAIN_REASON_LABELS[flag] || flag)
+      ? county.reason_flags.map(toPlainReason)
       : []
 
     return {
       filterCountyName: countyRecord?.county || county.county,
       totalFacilities,
       population,
-      peoplePerClinic,
+      peoplePerFacility,
       publicPct: pct(publicCount),
-      artCount: Number(servicesRecord?.art || 0),
+      ownershipPoints: getOwnershipPointsContribution(county),
+      coreScore: computeCoreNeedScore(county),
       ownershipSegments,
       serviceRows,
       reasons,
       kdhsCards: [
         {
-          label: "Births in a clinic",
+          label: "Births in a health facility",
           value: kdhs.facility_delivery_pct,
           plain: formatOutOfTen(kdhs.facility_delivery_pct, "births"),
           comparison: getComparisonStatus(
             kdhs.facility_delivery_pct,
-            KENYA_KDHS_AVG.clinicBirths,
+            KENYA_KDHS_AVG.facilityBirths,
             false
           ),
         },
         {
-          label: "4+ clinic checkups",
+          label: "4+ antenatal checkups",
           value: kdhs.anc_4plus_visits_pct,
           plain: formatOutOfTen(kdhs.anc_4plus_visits_pct, "mothers"),
           comparison: getComparisonStatus(
@@ -228,7 +239,7 @@ export default function CountyQuickViewModal({
           ),
         },
         {
-          label: "Child vaccinations",
+          label: "Basic child vaccinations",
           value: kdhs.fully_vaccinated_basic_pct,
           plain: formatOutOfTen(kdhs.fully_vaccinated_basic_pct, "children"),
           comparison: getComparisonStatus(
@@ -251,6 +262,7 @@ export default function CountyQuickViewModal({
       cancer: cancerRecord
         ? {
             residentCases: cancerRecord.breast_cancer_resident_cases_2020_2023,
+            per100k: cancerRecord.breast_cancer_resident_cases_per_100k,
             diagnosedInCounty:
               cancerRecord.breast_cancer_diagnosed_in_county_2020_2023,
             centres: cancerRecord.public_cancer_centres || [],
@@ -266,39 +278,45 @@ export default function CountyQuickViewModal({
 
   if (!county || !details) return null
 
+  const displayScore = activeScore ?? county.priority_score
+  const displayLevel = activeLevel ?? county.priority_level
   const moreCrowdedThanAvg =
-    details.peoplePerClinic > NATIONAL_PEOPLE_PER_CLINIC * 1.1
+    details.peoplePerFacility > NATIONAL_PEOPLE_PER_FACILITY * 1.1
   const betterServedThanAvg =
-    details.peoplePerClinic > 0 &&
-    details.peoplePerClinic < NATIONAL_PEOPLE_PER_CLINIC * 0.9
+    details.peoplePerFacility > 0 &&
+    details.peoplePerFacility < NATIONAL_PEOPLE_PER_FACILITY * 0.9
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 px-3 py-4 sm:items-center sm:px-4 sm:py-6"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby="county-quick-view-title"
+      className="app-modal"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
+        if (event.target === dialogRef.current) {
           onClose()
         }
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
         <div className="overflow-y-auto p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
                   {`Rank #${rank} of ${totalCounties}`}
+                  {rankingModeLabel ? ` · ${rankingModeLabel}` : ""}
                 </span>
                 <span
                   className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getPriorityBadgeClass(
-                    county.priority_level
+                    displayLevel
                   )}`}
                 >
-                  {`${getTierDisplayLabel(county.priority_level)} · ${formatOneDecimal(
-                    county.priority_score
+                  {`${getTierDisplayLabel(displayLevel)} · ${formatOneDecimal(
+                    displayScore
                   )} / 100`}
                 </span>
               </div>
@@ -310,32 +328,33 @@ export default function CountyQuickViewModal({
                 {`${county.county} County`}
               </h3>
 
-              <p className="mt-1.5 text-sm leading-6 text-slate-600">
+              <p className="mt-1.5 text-sm leading-6 text-slate-700">
                 {`${county.county} has `}
-                <strong className="font-semibold text-slate-900">
-                  {`${formatNumber(details.totalFacilities)} clinics`}
+                <strong className="font-semibold text-slate-950">
+                  {`${formatNumber(details.totalFacilities)} health facilities`}
                 </strong>
                 {` for `}
-                <strong className="font-semibold text-slate-900">
+                <strong className="font-semibold text-slate-950">
                   {`${formatNumber(details.population)} people`}
                 </strong>
                 {`, or about `}
-                <strong className="font-semibold text-slate-900">
-                  {`1 clinic per ${formatRoundedHundred(
-                    details.peoplePerClinic
+                <strong className="font-semibold text-slate-950">
+                  {`1 facility per ${formatRoundedHundred(
+                    details.peoplePerFacility
                   )} people`}
                 </strong>
                 {` (Kenya average is 1 per ${formatRoundedHundred(
-                  NATIONAL_PEOPLE_PER_CLINIC
+                  NATIONAL_PEOPLE_PER_FACILITY
                 )}).`}
               </p>
             </div>
 
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
               aria-label={`Close ${county.county} details`}
-              className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="shrink-0 rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
             >
               Close
             </button>
@@ -358,30 +377,47 @@ export default function CountyQuickViewModal({
             )}
           </div>
 
+          <p className="mt-3 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs leading-5 text-slate-700">
+            <strong className="font-semibold text-slate-900">
+              Score context:{" "}
+            </strong>
+            Single-owner reliance contributes{" "}
+            <strong className="font-semibold text-slate-900">
+              {formatOneDecimal(details.ownershipPoints)} pts
+            </strong>{" "}
+            of the standard {formatOneDecimal(county.priority_score)} score.
+            Excluding single-owner reliance, {county.county}&apos;s core access
+            &amp; services score is{" "}
+            <strong className="font-semibold text-slate-900">
+              {formatOneDecimal(details.coreScore)} / 100
+            </strong>
+            .
+          </p>
+
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Total clinics
+            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Health facilities
               </p>
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
                 {formatNumber(details.totalFacilities)}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-600">
+              <p className="mt-0.5 text-xs text-slate-600">
                 {`${details.publicPct}% run by government`}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                People per clinic
+            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                People per facility
               </p>
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
-                {`~${formatRoundedHundred(details.peoplePerClinic)}`}
+                {`~${formatRoundedHundred(details.peoplePerFacility)}`}
               </p>
               <p
-                className={`mt-0.5 text-[11px] font-medium ${
+                className={`mt-0.5 text-xs font-medium ${
                   moreCrowdedThanAvg
-                    ? "text-amber-800"
+                    ? "text-amber-900"
                     : betterServedThanAvg
                       ? "text-emerald-800"
                       : "text-slate-600"
@@ -389,34 +425,34 @@ export default function CountyQuickViewModal({
               >
                 {moreCrowdedThanAvg
                   ? `More crowded than Kenya avg (~${formatRoundedHundred(
-                      NATIONAL_PEOPLE_PER_CLINIC
+                      NATIONAL_PEOPLE_PER_FACILITY
                     )})`
                   : betterServedThanAvg
                     ? `Better than Kenya avg (~${formatRoundedHundred(
-                        NATIONAL_PEOPLE_PER_CLINIC
+                        NATIONAL_PEOPLE_PER_FACILITY
                       )})`
                     : `Near Kenya avg (~${formatRoundedHundred(
-                        NATIONAL_PEOPLE_PER_CLINIC
+                        NATIONAL_PEOPLE_PER_FACILITY
                       )})`}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
                 Population
               </p>
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
                 {formatNumber(details.population)}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-600">
-                2019 Kenya census
+              <p className="mt-0.5 text-xs text-slate-600">
+                KNBS 2019 census
               </p>
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-slate-200 p-4">
-            <p className={HEADING_STYLES.h4}>Who runs the clinics</p>
-            <div className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-4 rounded-2xl border border-stone-200 p-4">
+            <p className={HEADING_STYLES.h4}>Who runs the health facilities</p>
+            <div className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
               {details.ownershipSegments.map((seg) =>
                 seg.count > 0 ? (
                   <div
@@ -430,9 +466,12 @@ export default function CountyQuickViewModal({
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-700">
               {details.ownershipSegments.map((seg) => (
-                <span key={seg.label} className="inline-flex items-center gap-1.5">
+                <span
+                  key={seg.label}
+                  className="inline-flex items-center gap-1.5"
+                >
                   <span
-                    className={`h-2 w-2 rounded-full ${seg.dotClass}`}
+                    className={`h-2.5 w-2.5 rounded-full ${seg.dotClass}`}
                     aria-hidden="true"
                   />
                   <span className="font-medium text-slate-900">
@@ -446,14 +485,14 @@ export default function CountyQuickViewModal({
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-slate-200 p-4">
+          <div className="mt-4 rounded-2xl border border-stone-200 p-4">
             <p className={HEADING_STYLES.h4}>
-              {`Services available inside ${county.county}'s clinics`}
+              {`Services available inside ${county.county}'s facilities`}
             </p>
             <div className="mt-3 space-y-2.5">
               {details.serviceRows.map((row) => (
                 <div key={row.label}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm">
                     <span className="font-medium text-slate-800">
                       {row.label}
                     </span>
@@ -461,12 +500,12 @@ export default function CountyQuickViewModal({
                       <strong className="font-semibold text-slate-900">
                         {`${formatNumber(row.count)} of ${formatNumber(
                           details.totalFacilities
-                        )} clinics`}
+                        )} facilities`}
                       </strong>
                       {` (${Math.round(row.pct)}%)`}
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-stone-100">
                     <div
                       className="h-full rounded-full bg-teal-600"
                       style={{
@@ -479,32 +518,32 @@ export default function CountyQuickViewModal({
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="mt-4 rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
             <p className={HEADING_STYLES.h4}>
               Maternal &amp; child health (KDHS 2022)
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-600">
               Compared against the average across Kenya&apos;s 47 counties.
             </p>
             <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {details.kdhsCards.map((card) => (
                 <div
                   key={card.label}
-                  className="rounded-xl border border-slate-200 bg-white p-3"
+                  className="rounded-xl border border-stone-200 bg-white p-3"
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-xs font-medium text-slate-600">
+                    <p className="text-xs font-medium text-slate-700">
                       {card.label}
                     </p>
                     <span className="text-sm font-bold tabular-nums text-slate-950">
                       {`${formatOneDecimal(card.value)}%`}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-slate-800">
+                  <p className="mt-1 text-sm font-semibold text-slate-800">
                     {card.plain}
                   </p>
                   <span
-                    className={`mt-1.5 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${card.comparison.badgeClass}`}
+                    className={`mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${card.comparison.badgeClass}`}
                   >
                     {card.comparison.text}
                   </span>
@@ -514,37 +553,40 @@ export default function CountyQuickViewModal({
           </div>
 
           {details.cancer ? (
-            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className={HEADING_STYLES.h4}>
                   Cancer reporting &amp; care (NCI-Kenya)
                 </p>
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="text-xs font-medium text-slate-600">
                   2020 to 2023 registry
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs text-slate-600">
+                <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                  <p className="text-xs text-slate-700">
                     {`${county.county} residents with breast cancer`}
                   </p>
                   <p className="mt-1 text-lg font-bold tabular-nums text-slate-950">
                     {`${formatNumber(details.cancer.residentCases)} cases`}
+                    <span className="ml-1.5 text-xs font-medium text-slate-600">
+                      ({formatOneDecimal(details.cancer.per100k)} per 100k)
+                    </span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Reported to national registry (2020 to 2023)
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Notified to national registry (2020 to 2023)
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs text-slate-600">
+                <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                  <p className="text-xs text-slate-700">
                     {`Diagnosed at ${county.county} hospitals`}
                   </p>
                   <p className="mt-1 text-lg font-bold tabular-nums text-slate-950">
                     {`${formatNumber(details.cancer.diagnosedInCounty)} cases`}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-600">
+                  <p className="mt-0.5 text-xs text-slate-600">
                     {details.cancer.diagnosisNote}
                   </p>
                 </div>
@@ -557,47 +599,47 @@ export default function CountyQuickViewModal({
                     : "border-amber-200 bg-amber-50/70"
                 }`}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   Public cancer hospital in this county
                 </p>
-                <p className="mt-1 text-xs font-semibold leading-5 text-slate-950">
+                <p className="mt-1 text-sm font-semibold leading-5 text-slate-950">
                   {details.cancer.hasCentre
                     ? details.cancer.centres.join(", ")
                     : "None listed in this county (patients travel to regional or national referral hospitals)"}
                 </p>
               </div>
 
-              <p className="mt-2.5 text-[11px] leading-4 text-slate-500">
-                Low registry counts in some counties reflect limited local
-                diagnosis and reporting, not absence of cancer.
+              <p className="mt-2.5 text-xs leading-5 text-slate-600">
+                Low registry counts in some counties reflect missed diagnosis
+                and limited local reporting, not absence of cancer.
               </p>
             </div>
           ) : null}
         </div>
 
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-stone-200 bg-stone-50 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <button
             type="button"
             onClick={() => {
               onViewFacilities?.(details.filterCountyName)
               onClose()
             }}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900"
           >
             {`See ${county.county}'s ${formatNumber(
               details.totalFacilities
-            )} clinics`}
+            )} facilities`}
           </button>
 
           <Link
             to={`/county-explorer?county=${encodeURIComponent(county.county)}`}
             onClick={onClose}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-stone-50"
           >
             {`Compare ${county.county} with another county`}
           </Link>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
