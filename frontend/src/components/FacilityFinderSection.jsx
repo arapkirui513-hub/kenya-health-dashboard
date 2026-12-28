@@ -323,8 +323,8 @@ export default function FacilityFinderSection({
           and sort results by name, county, or beds.
         </p>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-4">
-          <div>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+          <div className="col-span-2 md:col-span-1">
             <label htmlFor="facility-search" className="sr-only">
               Search facility name
             </label>
@@ -355,7 +355,7 @@ export default function FacilityFinderSection({
                 onCountyChange(event.target.value)
                 setPage(1)
               }}
-              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             >
               <option value="">All counties</option>
               {counties.map((county) => (
@@ -379,7 +379,7 @@ export default function FacilityFinderSection({
                 setSelectedOwnership(event.target.value)
                 setPage(1)
               }}
-              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             >
               <option value="">All ownership</option>
               {ownership.map((item) => (
@@ -390,7 +390,7 @@ export default function FacilityFinderSection({
             </select>
           </div>
 
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <label htmlFor="facility-category-filter" className="sr-only">
               Filter by facility category
             </label>

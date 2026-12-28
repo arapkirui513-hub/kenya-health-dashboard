@@ -137,7 +137,7 @@ export default function HeroNeedMap({ rankedCounties, onSelectCounty }) {
         </Link>
       </div>
 
-      <div className="relative mx-auto mt-2 w-full max-w-[330px]">
+      <div className="relative mx-auto mt-2 w-full max-w-[240px] sm:max-w-[320px]">
         <svg
           viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
           role="img"

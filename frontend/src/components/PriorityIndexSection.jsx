@@ -15,29 +15,25 @@ import PriorityExportMenu from "./PriorityExportMenu"
 import PriorityMethodologyModal from "./PriorityMethodologyModal"
 import priorityIndex from "../data/snapshot/planning-priority-index.json"
 
-const PRIORITY_LEVEL_FILTERS = [
-  { label: "Urgent", exportLabel: "Urgent", value: "High" },
-  { label: "Medium", exportLabel: "Medium", value: "Medium" },
-  { label: "Lower", exportLabel: "Lower", value: "Low" },
-  { label: "All 47", exportLabel: "All counties", value: "All" },
-]
-
-const TIER_SUMMARY_CARDS = [
+const TIER_FILTER_CARDS = [
   {
     value: "High",
     label: "Urgent",
+    exportLabel: "Urgent",
     range: "70 to 100",
     dotColor: "#be123c",
-    activeRing: "border-rose-400 bg-rose-50/70 ring-1 ring-rose-300",
-    idleStyle: "border-stone-200 bg-white hover:border-rose-300 hover:bg-rose-50/40",
+    activeRing: "border-rose-500 bg-rose-50/80 ring-1 ring-rose-300",
+    idleStyle:
+      "border-stone-200 bg-white hover:border-rose-300 hover:bg-rose-50/40",
     countColor: "text-rose-800",
   },
   {
     value: "Medium",
     label: "Medium",
+    exportLabel: "Medium",
     range: "40 to 69.9",
     dotColor: "#f59e0b",
-    activeRing: "border-amber-400 bg-amber-50/70 ring-1 ring-amber-300",
+    activeRing: "border-amber-500 bg-amber-50/80 ring-1 ring-amber-300",
     idleStyle:
       "border-stone-200 bg-white hover:border-amber-300 hover:bg-amber-50/40",
     countColor: "text-amber-900",
@@ -45,12 +41,24 @@ const TIER_SUMMARY_CARDS = [
   {
     value: "Low",
     label: "Lower",
+    exportLabel: "Lower",
     range: "Below 40",
     dotColor: "#6ee7b7",
-    activeRing: "border-emerald-400 bg-emerald-50/70 ring-1 ring-emerald-300",
+    activeRing: "border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-300",
     idleStyle:
       "border-stone-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/40",
     countColor: "text-emerald-900",
+  },
+  {
+    value: "All",
+    label: "All 47",
+    exportLabel: "All counties",
+    range: "Every county",
+    dotColor: "#475569",
+    activeRing: "border-slate-500 bg-slate-100 ring-1 ring-slate-300",
+    idleStyle:
+      "border-stone-200 bg-white hover:border-slate-300 hover:bg-stone-50",
+    countColor: "text-slate-900",
   },
 ]
 
@@ -62,22 +70,6 @@ function getPriorityBadgeClass(level) {
     return "border-amber-300 bg-amber-50 text-amber-900"
   }
   return "border-emerald-200 bg-emerald-50 text-emerald-900"
-}
-
-function getFilterButtonClass(isSelected) {
-  return isSelected
-    ? "border-slate-500 bg-slate-900 text-white"
-    : "border-stone-200 bg-white text-slate-700 hover:border-stone-300 hover:bg-stone-50"
-}
-
-function getFilterCountClass(value, isSelected) {
-  if (isSelected) {
-    return "bg-white/20 text-white"
-  }
-  if (value === "High") return "bg-rose-50 text-rose-800"
-  if (value === "Medium") return "bg-amber-50 text-amber-800"
-  if (value === "Low") return "bg-emerald-50 text-emerald-800"
-  return "bg-stone-100 text-slate-700"
 }
 
 function PriorityIndexSection({ onSelectCountyFacilities }) {
@@ -134,7 +126,7 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
     return findRankedCounty(rankedCounties, activeCountyName)
   }, [rankedCounties, activeCountyName])
 
-  const activeFilter = PRIORITY_LEVEL_FILTERS.find(
+  const activeFilter = TIER_FILTER_CARDS.find(
     (filter) => filter.value === selectedPriorityLevel
   )
 
@@ -148,11 +140,16 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
     ? lookedUpCounty.active_reason_flags.map(toPlainReason)
     : ["No major shortage flags compared to other counties"]
 
+  const listHeading =
+    selectedPriorityLevel === "All"
+      ? `All ${rankedCounties.length} counties`
+      : `${activeFilter?.label || selectedPriorityLevel} counties (${filteredCounties.length} of ${rankedCounties.length})`
+
   return (
     <>
-      <section aria-labelledby="priority-index-heading" className="space-y-6">
-        {/* Opening hero: Kenya Need Map paired with ranking controls & 3-tier summary */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start">
+      <section aria-labelledby="priority-index-heading" className="space-y-5">
+        {/* Opening hero: Kenya Need Map paired with ranking controls & single tier filter cards */}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start">
           <HeroNeedMap
             rankedCounties={rankedCounties}
             onSelectCounty={(county) => setActiveCountyName(county.county)}
@@ -181,8 +178,8 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
             </div>
 
             {/* Sensitivity toggle addressing single-owner reliance */}
-            <div className="rounded-2xl border border-stone-200 bg-white p-4">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="rounded-2xl border border-stone-200 bg-white p-3.5 sm:p-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div
                   role="group"
                   aria-label="Choose ranking formula"
@@ -220,7 +217,7 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                 </span>
               </div>
 
-              <p className="mt-2.5 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-slate-600">
                 {isCoreMode ? (
                   <>
                     <strong className="font-semibold text-slate-900">
@@ -249,13 +246,13 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
               </p>
             </div>
 
-            {/* Same three need tiers as the map and list below */}
+            {/* Single tier filter control matching the 3 map tiers + All 47 */}
             <div
-              className="grid grid-cols-3 gap-2.5 sm:gap-3"
+              className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
               role="group"
-              aria-label="Need tier summary"
+              aria-label="Filter counties by need level"
             >
-              {TIER_SUMMARY_CARDS.map((tier) => {
+              {TIER_FILTER_CARDS.map((tier) => {
                 const isSelected = selectedPriorityLevel === tier.value
                 return (
                   <button
@@ -263,7 +260,7 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedPriorityLevel(tier.value)}
-                    className={`rounded-2xl border p-3.5 text-left transition ${
+                    className={`rounded-2xl border p-3 text-left transition ${
                       isSelected ? tier.activeRing : tier.idleStyle
                     }`}
                   >
@@ -278,7 +275,7 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                       </span>
                     </div>
                     <p
-                      className={`mt-2 text-2xl font-bold tabular-nums ${tier.countColor}`}
+                      className={`mt-1.5 text-2xl font-bold tabular-nums ${tier.countColor}`}
                     >
                       {summary[tier.value]}
                     </p>
@@ -291,8 +288,8 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
             </div>
 
             {/* Quick county check beside the map */}
-            <div className="rounded-2xl border border-stone-200 bg-white p-4">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="rounded-2xl border border-stone-200 bg-white p-3.5 sm:p-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <label
                   htmlFor="quick-county-check"
                   className="text-sm font-semibold text-slate-900"
@@ -371,65 +368,30 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                     </button>
                   </div>
                 </div>
-              ) : (
-                <p className="mt-2 text-xs leading-5 text-slate-600">
-                  Pick a county above, click directly on the map, or browse the
-                  ranked list below to open any county&apos;s full profile.
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
         </div>
 
-        {/* Single ranked county list */}
+        {/* Single ranked county list (filtered by the tier cards above) */}
         <div className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
-          <div className="flex flex-col gap-3 border-b border-stone-200 pb-3 lg:flex-row lg:items-center lg:justify-between">
-            <div
-              className="flex flex-wrap items-center gap-1.5 sm:gap-2"
-              role="group"
-              aria-label="Filter counties by need level"
-            >
-              {PRIORITY_LEVEL_FILTERS.map((filter) => {
-                const isSelected = selectedPriorityLevel === filter.value
-                return (
-                  <button
-                    key={filter.value}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedPriorityLevel(filter.value)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${getFilterButtonClass(
-                      isSelected
-                    )}`}
-                  >
-                    <span>{filter.label}</span>
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums ${getFilterCountClass(
-                        filter.value,
-                        isSelected
-                      )}`}
-                    >
-                      {summary[filter.value]}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-xs tabular-nums text-slate-600">
-                {`Showing ${filteredCounties.length} of ${rankedCounties.length} counties (${
-                  isCoreMode ? "Core access & services" : "Standard index"
-                })`}
+          <div className="flex flex-col gap-2.5 border-b border-stone-200 pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className={HEADING_STYLES.h3}>{listHeading}</h3>
+              <p className="mt-0.5 text-xs text-slate-600">
+                {isCoreMode
+                  ? "Ranked by Core access & services only · Click a tier card above to filter"
+                  : "Ranked by Standard index (with owner mix) · Click a tier card above to filter"}
               </p>
-
-              <PriorityExportMenu
-                selectedPriorityLevel={selectedPriorityLevel}
-                activeFilterExportLabel={activeFilter?.exportLabel}
-                filteredCounties={filteredCounties}
-                allCounties={rankedCounties}
-                rankingMode={rankingMode}
-              />
             </div>
+
+            <PriorityExportMenu
+              selectedPriorityLevel={selectedPriorityLevel}
+              activeFilterExportLabel={activeFilter?.exportLabel}
+              filteredCounties={filteredCounties}
+              allCounties={rankedCounties}
+              rankingMode={rankingMode}
+            />
           </div>
 
           <PriorityCountyList

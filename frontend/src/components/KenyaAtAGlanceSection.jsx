@@ -46,8 +46,8 @@ function OwnershipDonut({ ownership, totalCount }) {
     segments.find((s) => s.category === activeCategory) || segments[0]
 
   return (
-    <div className="mt-4 grid items-center gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <div className="relative mx-auto h-48 w-48">
+    <div className="mt-4 grid items-center gap-6 sm:grid-cols-[12rem_minmax(0,1fr)] md:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="relative mx-auto hidden h-44 w-44 sm:block md:h-48 md:w-48">
         <svg
           viewBox="0 0 200 200"
           role="img"
