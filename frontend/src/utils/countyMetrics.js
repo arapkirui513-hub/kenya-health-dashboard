@@ -8,9 +8,20 @@ export const CSV_HEADERS = [
   "ownership_risk",
   "population_pressure",
   "risk_drivers",
+  "ranking_mode",
 ]
 
 export const FULL_EXPORT_FILENAME = "kenya-priority-index-all-47.csv"
+
+export function getExportModeSlug(rankingMode) {
+  if (rankingMode === "core_need") {
+    return "core-access-services"
+  }
+  if (rankingMode === "standard") {
+    return "standard"
+  }
+  return ""
+}
 
 export function normalizeCounty(name = "") {
   return String(name)
@@ -130,31 +141,52 @@ export function escapeCsvValue(value) {
   return stringValue
 }
 
-export function buildPriorityCsvRows(countiesToExport, allCounties) {
+export function buildPriorityCsvRows(
+  countiesToExport,
+  allCounties,
+  rankingMode = "standard"
+) {
+  const modeValue =
+    rankingMode === "core_need" ? "core_access_services" : "standard"
+
   return countiesToExport.map((county) => {
+    const rawFlags = Array.isArray(county.active_reason_flags)
+      ? county.active_reason_flags
+      : county.reason_flags
     const flags =
-      Array.isArray(county.reason_flags) && county.reason_flags.length > 0
-        ? county.reason_flags.join("; ")
+      Array.isArray(rawFlags) && rawFlags.length > 0
+        ? rawFlags.join("; ")
         : "No major flags"
 
+    const rank =
+      county.active_rank ?? getNationalRank(allCounties, county.county)
+    const score = county.active_score ?? county.priority_score
+    const level = county.active_level ?? county.priority_level ?? ""
+
     return [
-      getNationalRank(allCounties, county.county),
+      rank,
       county.county || "",
-      formatScore(county.priority_score),
-      county.priority_level || "",
+      formatScore(score),
+      level,
       formatScore(county.component_scores?.access_risk),
       formatScore(county.component_scores?.service_risk),
       formatScore(county.component_scores?.ownership_risk),
       formatScore(county.component_scores?.population_pressure),
       flags,
+      modeValue,
     ]
   })
 }
 
-export function getFilteredExportFilename(priorityLevel) {
+export function getFilteredExportFilename(priorityLevel, rankingMode) {
+  const modeSlug = getExportModeSlug(rankingMode)
+  const prefix = modeSlug
+    ? `kenya-priority-index-${modeSlug}`
+    : "kenya-priority-index"
+
   if (priorityLevel === "All") {
-    return FULL_EXPORT_FILENAME
+    return modeSlug ? `${prefix}-all-47.csv` : FULL_EXPORT_FILENAME
   }
 
-  return `kenya-priority-index-${priorityLevel.toLowerCase()}.csv`
+  return `${prefix}-${priorityLevel.toLowerCase()}.csv`
 }

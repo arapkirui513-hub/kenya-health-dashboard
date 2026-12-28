@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import {
   CSV_HEADERS,
-  FULL_EXPORT_FILENAME,
   buildPriorityCsvRows,
   escapeCsvValue,
   getFilteredExportFilename,
 } from "../utils/countyMetrics"
+import { RANKING_MODES } from "../utils/priorityRanking"
 
 function downloadCsv(filename, rows) {
   const csvContent = rows
@@ -32,6 +32,7 @@ export default function PriorityExportMenu({
   activeFilterExportLabel,
   filteredCounties,
   allCounties,
+  rankingMode = RANKING_MODES.STANDARD,
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef(null)
@@ -39,7 +40,17 @@ export default function PriorityExportMenu({
   const firstItemRef = useRef(null)
   const secondItemRef = useRef(null)
 
-  const filteredFilename = getFilteredExportFilename(selectedPriorityLevel)
+  const modeDisplayLabel =
+    rankingMode === RANKING_MODES.CORE_NEED
+      ? "Core access & services"
+      : "Standard index"
+
+  const filteredFilename = getFilteredExportFilename(
+    selectedPriorityLevel,
+    rankingMode
+  )
+  const fullFilename = getFilteredExportFilename("All", rankingMode)
+
   const primaryExportLabel =
     selectedPriorityLevel === "All"
       ? `Export all counties (${allCounties.length})`
@@ -73,15 +84,15 @@ export default function PriorityExportMenu({
     if (filteredCounties.length === 0) return
     downloadCsv(filteredFilename, [
       CSV_HEADERS,
-      ...buildPriorityCsvRows(filteredCounties, allCounties),
+      ...buildPriorityCsvRows(filteredCounties, allCounties, rankingMode),
     ])
     setIsOpen(false)
   }
 
   const handleExportAll = () => {
-    downloadCsv(FULL_EXPORT_FILENAME, [
+    downloadCsv(fullFilename, [
       CSV_HEADERS,
-      ...buildPriorityCsvRows(allCounties, allCounties),
+      ...buildPriorityCsvRows(allCounties, allCounties, rankingMode),
     ])
     setIsOpen(false)
   }
@@ -159,7 +170,7 @@ export default function PriorityExportMenu({
           id="priority-export-menu"
           role="menu"
           aria-label="CSV export options"
-          className="absolute right-0 top-full z-20 mt-1.5 w-72 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-1.5 w-80 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-lg"
         >
           <button
             ref={firstItemRef}
@@ -173,8 +184,8 @@ export default function PriorityExportMenu({
             <span className="text-xs font-semibold text-slate-900">
               {primaryExportLabel}
             </span>
-            <span className="mt-0.5 text-xs text-slate-600">
-              {`Active filter · ${filteredFilename}`}
+            <span className="mt-0.5 break-all text-xs text-slate-600">
+              {`${modeDisplayLabel} · ${filteredFilename}`}
             </span>
           </button>
 
@@ -189,8 +200,8 @@ export default function PriorityExportMenu({
             <span className="text-xs font-semibold text-slate-900">
               {`Export all counties (${allCounties.length})`}
             </span>
-            <span className="mt-0.5 text-xs text-slate-600">
-              {`All 47 counties · ${FULL_EXPORT_FILENAME}`}
+            <span className="mt-0.5 break-all text-xs text-slate-600">
+              {`${modeDisplayLabel} · ${fullFilename}`}
             </span>
           </button>
         </div>
