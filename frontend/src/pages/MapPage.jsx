@@ -44,10 +44,9 @@ const MAP_METRICS = {
     description:
       "Counties shaded deeper red have higher combined scores for facility shortages, missing services, single-owner reliance, and population pressure.",
     buckets: [
-      { min: 0, max: 40, label: "Below 40 (Lower need)", color: "#d1fae5" },
-      { min: 40, max: 55, label: "40 to 54.9 (Medium)", color: "#fef3c7" },
-      { min: 55, max: 70, label: "55 to 69.9 (Elevated)", color: "#fdba74" },
-      { min: 70, max: Infinity, label: "70+ (Urgent need)", color: "#be123c" },
+      { min: 0, max: 40, label: "Lower (below 40)", color: "#6ee7b7" },
+      { min: 40, max: 70, label: "Medium (40 to 69.9)", color: "#f59e0b" },
+      { min: 70, max: Infinity, label: "Urgent (70+)", color: "#be123c" },
     ],
   },
   service: {

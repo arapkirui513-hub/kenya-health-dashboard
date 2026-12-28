@@ -1,8 +1,5 @@
-import {
-  formatScore,
-  getSubScoreTag,
-  getTierDisplayLabel,
-} from "../utils/countyMetrics"
+import { useState } from "react"
+import { formatScore, getTierDisplayLabel } from "../utils/countyMetrics"
 import { RANKING_MODES, toPlainReason } from "../utils/priorityRanking"
 
 function getPriorityBadgeClass(level) {
@@ -249,86 +246,71 @@ export default function PriorityCountyList({
         </p>
       </div>
 
-      <div className="mt-3.5 space-y-3 md:hidden">
-        {counties.map((county) => {
+      <MobileCountyList
+        counties={counties}
+        isCoreMode={isCoreMode}
+        onSelectCounty={onSelectCounty}
+      />
+    </>
+  )
+}
+
+const MOBILE_INITIAL_COUNT = 5
+
+function MobileCountyList({ counties, isCoreMode, onSelectCounty }) {
+  const [expandedKey, setExpandedKey] = useState(null)
+  const listKey = `${isCoreMode ? "core" : "std"}-${counties.length}-${counties[0]?.county || ""}`
+  const showAll = expandedKey === listKey
+  const visibleCounties = showAll
+    ? counties
+    : counties.slice(0, MOBILE_INITIAL_COUNT)
+  const hiddenCount = counties.length - visibleCounties.length
+
+  return (
+    <div className="mt-3 md:hidden">
+      <div className="divide-y divide-stone-200 border-y border-stone-200">
+        {visibleCounties.map((county) => {
           const rank = county.active_rank
           const isTopPriority = rank === 1
-          const flags = (county.active_reason_flags || []).slice(0, 3)
-          const subScores = [
-            {
-              label: "Shortage",
-              value: county.component_scores?.access_risk,
-            },
-            {
-              label: "Services",
-              value: county.component_scores?.service_risk,
-            },
-            {
-              label: isCoreMode ? "Owner (ctx)" : "Owner",
-              value: county.component_scores?.ownership_risk,
-              muted: isCoreMode,
-            },
-            {
-              label: "Pop.",
-              value: county.component_scores?.population_pressure,
-            },
-          ]
+          const flags = (county.active_reason_flags || []).slice(0, 2)
 
           return (
-            <div
+            <button
               key={county.county}
+              type="button"
               onClick={() => onSelectCounty(county)}
-              className={`cursor-pointer rounded-2xl border p-3.5 transition ${
+              className={`block w-full px-2 py-3 text-left transition ${
                 isTopPriority
-                  ? "border-rose-200 bg-rose-50/40 active:bg-rose-50/70"
-                  : "border-stone-200 bg-stone-50/60 active:bg-stone-100"
+                  ? "bg-rose-50/45 active:bg-rose-50/80"
+                  : "active:bg-stone-50"
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p
-                    className={`text-xs font-semibold uppercase tracking-wide ${
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span
+                    className={`text-xs font-bold tabular-nums ${
                       isTopPriority ? "text-rose-900" : "text-slate-600"
                     }`}
                   >
-                    <span>Rank #{rank}</span>
-                    {isCoreMode ? (
-                      <RankShiftBadge shift={county.rank_shift} />
-                    ) : null}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      onSelectCounty(county)
-                    }}
-                    className="inline-flex items-center gap-1 text-left text-base font-bold text-slate-950"
+                    #{rank}
+                  </span>
+                  {isCoreMode ? (
+                    <RankShiftBadge shift={county.rank_shift} />
+                  ) : null}
+                  <span className="text-base font-bold text-slate-950">
+                    {county.county}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${getPriorityBadgeClass(
+                      county.active_level
+                    )}`}
                   >
-                    <span>{county.county}</span>
-                    <svg
-                      className="h-4 w-4 text-slate-500"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
-                  <p className="text-xs text-slate-700">
-                    {isCoreMode ? "Core need score" : "Need score"}:{" "}
-                    {formatScore(county.active_score)} / 100
-                  </p>
+                    {getTierDisplayLabel(county.active_level)}
+                  </span>
                 </div>
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getPriorityBadgeClass(
-                    county.active_level
-                  )}`}
-                >
-                  {getTierDisplayLabel(county.active_level)}
+
+                <span className="shrink-0 text-base font-bold tabular-nums text-slate-950">
+                  {formatScore(county.active_score)}
                 </span>
               </div>
 
@@ -337,68 +319,46 @@ export default function PriorityCountyList({
                 level={county.active_level}
               />
 
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {flags.length > 0 ? (
-                  flags.map((flag) => (
-                    <span
-                      key={flag}
-                      className={`rounded-full border px-2.5 py-0.5 text-xs ${
-                        isTopPriority
-                          ? "border-rose-200 bg-white font-medium text-slate-900"
-                          : "border-stone-200 bg-white text-slate-700"
-                      }`}
-                    >
-                      {toPlainReason(flag)}
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-xs text-slate-600">
-                    No major shortage flags
-                  </span>
-                )}
-              </div>
+              <p className="mt-1.5 text-xs leading-5 text-slate-700">
+                {flags.length > 0
+                  ? flags.map(toPlainReason).join(" · ")
+                  : "No major shortage flags"}
+              </p>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                {subScores.map((item) => {
-                  const tag = getSubScoreTag(item.value)
-                  return (
-                    <div
-                      key={item.label}
-                      className={`rounded-xl bg-white px-2 py-2 ${
-                        item.muted ? "opacity-75" : ""
-                      }`}
-                    >
-                      <p className="text-xs font-semibold text-slate-600">
-                        {item.label}
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900">
-                        {formatScore(item.value)}
-                      </p>
-                      <p className={`mt-0.5 text-xs font-semibold ${tag.className}`}>
-                        {tag.text}
-                      </p>
-                    </div>
-                  )
-                })}
-              </div>
-
-              <div className="mt-3 flex justify-end">
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    onSelectCounty(county)
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800"
-                >
-                  <span>{`See ${county.county}'s facilities & services`}</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </div>
+              <p className="mt-1 text-xs tabular-nums text-slate-600">
+                {`Shortage ${formatScore(county.component_scores?.access_risk)} · Services ${formatScore(
+                  county.component_scores?.service_risk
+                )} · ${isCoreMode ? "Owner (ctx)" : "Owner"} ${formatScore(
+                  county.component_scores?.ownership_risk
+                )} · Pop ${formatScore(county.component_scores?.population_pressure)}`}
+              </p>
+            </button>
           )
         })}
       </div>
-    </>
+
+      {hiddenCount > 0 ? (
+        <button
+          type="button"
+          onClick={() => setExpandedKey(listKey)}
+          className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-stone-100"
+        >
+          {`Show remaining ${hiddenCount} ${hiddenCount === 1 ? "county" : "counties"}`}
+        </button>
+      ) : counties.length > MOBILE_INITIAL_COUNT ? (
+        <button
+          type="button"
+          onClick={() => setExpandedKey(null)}
+          className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-stone-50"
+        >
+          Show top 5 only
+        </button>
+      ) : null}
+
+      <p className="mt-2.5 text-xs text-slate-600">
+        Tap any county to open its health facilities, services, maternal health,
+        and cancer details.
+      </p>
+    </div>
   )
 }

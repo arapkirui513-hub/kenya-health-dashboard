@@ -15,10 +15,9 @@ const PADDING = 14
 function getNeedFillColor(score) {
   const num = Number(score)
   if (!Number.isFinite(num)) return "#e7e5e4"
-  if (num >= 70) return "#be123c" // Urgent (High need)
-  if (num >= 55) return "#ea580c" // Elevated medium
-  if (num >= 40) return "#f59e0b" // Medium
-  return "#6ee7b7" // Lower need
+  if (num >= 70) return "#be123c" // Urgent (70+)
+  if (num >= 40) return "#f59e0b" // Medium (40 to 69.9)
+  return "#6ee7b7" // Lower (below 40)
 }
 
 function buildCountyPaths(geoJson) {
@@ -98,9 +97,8 @@ const DENSITY_BY_KEY = new Map(
 
 const LEGEND_ITEMS = [
   { label: "Urgent (70+)", color: "#be123c" },
-  { label: "Elevated (55 to 69)", color: "#ea580c" },
-  { label: "Medium (40 to 54)", color: "#f59e0b" },
-  { label: "Lower (<40)", color: "#6ee7b7" },
+  { label: "Medium (40 to 69.9)", color: "#f59e0b" },
+  { label: "Lower (below 40)", color: "#6ee7b7" },
 ]
 
 export default function HeroNeedMap({ rankedCounties, onSelectCounty }) {
@@ -139,7 +137,7 @@ export default function HeroNeedMap({ rankedCounties, onSelectCounty }) {
         </Link>
       </div>
 
-      <div className="relative mx-auto mt-2 w-full max-w-[330px]">
+      <div className="relative mx-auto mt-2 w-full max-w-[240px] sm:max-w-[320px]">
         <svg
           viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
           role="img"
