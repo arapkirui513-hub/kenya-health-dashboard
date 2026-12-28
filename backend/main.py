@@ -247,6 +247,10 @@ def facilities(
     search: str | None = Query(default=None, max_length=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
+    sort_by: str | None = Query(
+        default=None, pattern="^(facility_name|county|beds)$"
+    ),
+    sort_dir: str = Query(default="asc", pattern="^(asc|desc)$"),
 ):
     return get_facilities(
         county=county,
@@ -256,4 +260,6 @@ def facilities(
         search=search,
         page=page,
         page_size=page_size,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
     )

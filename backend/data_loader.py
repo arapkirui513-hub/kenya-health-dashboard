@@ -1348,6 +1348,13 @@ def apply_facility_filters(
     return filtered_df
 
 
+FACILITY_SORT_COLUMNS = {
+    "facility_name": "Facility Name",
+    "county": "County",
+    "beds": "Beds",
+}
+
+
 def get_facilities(
     county=None,
     ownership=None,
@@ -1356,6 +1363,8 @@ def get_facilities(
     search=None,
     page=DEFAULT_PAGE,
     page_size=DEFAULT_PAGE_SIZE,
+    sort_by=None,
+    sort_dir="asc",
 ):
     page, page_size = _validate_pagination(page, page_size)
 
@@ -1367,6 +1376,24 @@ def get_facilities(
         status=status,
         search=search,
     )
+
+    sort_col = FACILITY_SORT_COLUMNS.get((sort_by or "").strip().lower())
+    if sort_col:
+        ascending = (sort_dir or "asc").strip().lower() != "desc"
+        if sort_col == "Beds":
+            sort_key = pd.to_numeric(filtered_df[sort_col], errors="coerce").fillna(-1)
+            filtered_df = filtered_df.assign(_sort_key=sort_key).sort_values(
+                by=["_sort_key", "Facility Name"],
+                ascending=[ascending, True],
+                kind="mergesort",
+            ).drop(columns=["_sort_key"])
+        else:
+            sort_key = filtered_df[sort_col].fillna("").astype(str).str.lower()
+            filtered_df = filtered_df.assign(_sort_key=sort_key).sort_values(
+                by=["_sort_key", "Facility Name"],
+                ascending=[ascending, True],
+                kind="mergesort",
+            ).drop(columns=["_sort_key"])
 
     total = int(len(filtered_df))
 
