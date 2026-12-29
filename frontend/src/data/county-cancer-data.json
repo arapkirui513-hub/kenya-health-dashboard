@@ -10,13 +10,15 @@
     "non_resident_cases": 20,
     "missing_residence_cases": 600,
     "late_stage_iii_iv_pct": 68.6,
+    "staged_cases_count": 2258,
+    "national_top_cancers_period": "Jul 2021–Jun 2022",
     "national_top_cancers_pct": {
       "breast": 15.1,
       "cervix": 13.3,
       "oesophagus": 11.8
     },
     "counties_with_public_cancer_centre": 13,
-    "caveat": "Registry counts cover notified breast cancer cases (Kenya's most common cancer, 15.1% of all cases) from participating facilities. Very low counts in some counties reflect limited local diagnosis and reporting, not absence of cancer."
+    "caveat": "Registry counts cover notified breast cancer cases (2020 to 2023) from participating facilities; breast cancer accounted for 15.1% of all cases in the NaCaRe-KE first report (Jul 2021–Jun 2022). Very low counts in some counties reflect limited local diagnosis and reporting, not absence of cancer."
   },
   "counties": [
     {

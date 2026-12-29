@@ -103,20 +103,21 @@ export default function CountyCancerSection({ embedded = false }) {
             {`${metadata.late_stage_iii_iv_pct}%`}
           </p>
           <p className="mt-0.5 text-xs text-rose-800">
-            Found at Stage III or IV
+            {`Found at Stage III or IV (of ${formatNumber(metadata.staged_cases_count)} staged cases)`}
           </p>
         </div>
       </div>
 
       <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm leading-6 text-amber-950">
         <span className="font-semibold">How to read these numbers: </span>
-        These are official breast cancer cases (Kenya&apos;s most common cancer,
-        15.1% of all cases) notified to the National Cancer Registry (NaCaRe-KE,
-        2020 to 2023). Very low numbers in counties like Wajir (1), Tana River
-        (2), or Turkana (3, or 0.3 per 100k) may reflect missed diagnosis and
-        limited local reporting rather than fewer cases. Nairobi shows 2,150
-        diagnosed cases vs. 550 residents because patients travel there from
-        across Kenya.
+        These are official breast cancer cases notified to the National Cancer
+        Registry (NaCaRe-KE, 2020 to 2023). Breast cancer was Kenya&apos;s most
+        common cancer at 15.1% of all cases in the NaCaRe-KE first report (
+        {metadata.national_top_cancers_period}). Very low numbers in counties
+        like Wajir (1), Tana River (2), or Turkana (3, or 0.3 per 100k) may
+        reflect missed diagnosis and limited local reporting rather than fewer
+        cases. Nairobi shows 2,150 diagnosed cases vs. 550 residents because
+        patients travel there from across Kenya.
       </div>
 
       <div className="rounded-xl border border-stone-200">
@@ -227,10 +228,13 @@ export default function CountyCancerSection({ embedded = false }) {
       </div>
 
       <p className="text-xs text-slate-500">
-        Sources: National Cancer Registry of Kenya (NaCaRe-KE, 2020 to 2023) and
-        National Cancer Institute of Kenya (Government Cancer Treatment Centres
-        directory, Nov 2026). Top 3 cancers nationally: Breast (15.1%), Cervical
-        (13.3%), Oesophagus (11.8%).
+        Sources: National Cancer Registry of Kenya (NaCaRe-KE, 2020 to 2023
+        breast cancer dataset) and National Cancer Institute of Kenya
+        (Government Cancer Treatment Centres directory, Nov 2026). Top 3 cancers
+        nationally (NaCaRe-KE first report, {metadata.national_top_cancers_period}
+        ): Breast ({metadata.national_top_cancers_pct.breast}%), Cervical (
+        {metadata.national_top_cancers_pct.cervix}%), Oesophagus (
+        {metadata.national_top_cancers_pct.oesophagus}%).
       </p>
     </div>
   )

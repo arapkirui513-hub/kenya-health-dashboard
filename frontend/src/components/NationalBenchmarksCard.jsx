@@ -23,6 +23,9 @@ const formatPer1k = (value) => {
   return num.toFixed(2)
 }
 
+const GLOBOCAN_KENYA_URL =
+  "https://gco.iarc.who.int/today/en/fact-sheets-populations/404/kenya"
+
 function NationalBenchmarksCard({ benchmarks }) {
   if (!benchmarks) {
     return null
@@ -59,8 +62,20 @@ function NationalBenchmarksCard({ benchmarks }) {
     },
     {
       label: "New Cancer Cases / Year",
-      value: `~${formatInteger(benchmarks.cancer_annual_new_cases_est)}`,
-      sublabel: "Estimated annual new cases",
+      value: formatInteger(benchmarks.cancer_annual_new_cases_est),
+      sublabel: (
+        <>
+          Estimated new cases, 2024 ·{" "}
+          <a
+            href={GLOBOCAN_KENYA_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-teal-800 underline underline-offset-2 hover:text-teal-950"
+          >
+            IARC GLOBOCAN 2024
+          </a>
+        </>
+      ),
     },
     {
       label: "Govt Health Spend / Person",
@@ -177,8 +192,15 @@ function NationalBenchmarksCard({ benchmarks }) {
       </div>
 
       <p className="mt-3.5 text-xs text-slate-500">
-        Sources: Kenya Master Facility List (KMFL), KNBS Economic Survey 2026,
-        National Cancer Registry
+        Sources: Kenya Master Facility List (KMFL), KNBS Economic Survey 2026,{" "}
+        <a
+          href={GLOBOCAN_KENYA_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-teal-800 underline underline-offset-2 hover:text-teal-950"
+        >
+          IARC GLOBOCAN 2024 (Kenya fact sheet)
+        </a>
       </p>
     </div>
   )
