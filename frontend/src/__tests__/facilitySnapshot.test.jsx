@@ -18,7 +18,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SNAPSHOT_PATH = path.resolve(
   __dirname,
-  "../../public/data/facilities.json"
+  "../data/snapshot/facilities.json"
 )
 const COMMITTED_PAYLOAD = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8"))
 const COMMITTED_ENTRIES = hydrateFacilitiesSnapshot(COMMITTED_PAYLOAD)

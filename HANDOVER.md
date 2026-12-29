@@ -14,7 +14,7 @@ The repository contains three cooperating layers:
 | **Backend API** | `backend/` | FastAPI, pandas, SlowAPI, Python 3.12 | Render | Read-only REST API (`/health`, `/facilities`, `/facilities/export`, aggregate endpoints) |
 | **Analytics & Lineage** | `analytics_dbt/` | dbt + DuckDB | Local / CI | SQL staging, intermediate, and mart models plus data-quality & parity tests |
 
-**Important architectural note:** Every UI view—including Dashboard, County Explorer, Map, Facility Finder search, and facility CSV export—reads from committed static JSON snapshots (`frontend/src/data/snapshot/*.json`, `frontend/public/data/facilities.json`, and `frontend/src/data/county-cancer-data.json`) so visitors never wait for Render's free-tier cold start (~50s). The FastAPI service remains deployed on Render as a standalone documented REST API (`/docs`).
+**Important architectural note:** Every UI view—including Dashboard, County Explorer, Map, Facility Finder search, and facility CSV export—reads from committed static JSON snapshots (`frontend/src/data/snapshot/*.json`, `frontend/src/data/snapshot/facilities.json`, and `frontend/src/data/county-cancer-data.json`) so visitors never wait for Render's free-tier cold start (~50s). The FastAPI service remains deployed on Render as a standalone documented REST API (`/docs`).
 
 ---
 
@@ -83,7 +83,7 @@ The frontend no longer requires runtime API environment variables because all pa
 python -m unittest discover -s backend/tests -t backend -v
 ```
 
-- `test_snapshot.py` fails if `backend/data/` or `backend/data_loader.py` changed without rerunning `python backend/build_snapshot.py` (covers both the 7 aggregate JSON files and `frontend/public/data/facilities.json`).
+- `test_snapshot.py` fails if `backend/data/` or `backend/data_loader.py` changed without rerunning `python backend/build_snapshot.py` (covers both the 7 aggregate JSON files and `frontend/src/data/snapshot/facilities.json`).
 - `test_map_boundaries.py` verifies every county in the dataset maps cleanly to `frontend/src/data/ken_admin1.json`.
 - `test_national_benchmarks.py` verifies seed and DuckDB national benchmark calculations.
 - `test_dbt_parity.py` verifies parity between DuckDB marts and `backend/data_loader.py` (automatically runs when `duckdb` is installed and `analytics_dbt/kenya_health.duckdb` exists).
@@ -113,7 +113,7 @@ python -m unittest discover -s backend/tests -t backend -v
 
 ### Updating KMFL, Population, KDHS, or KNBS National Context Data
 1. Replace or update the source files in `backend/data/` or `analytics_dbt/data/seeds/national_health_context_2026.csv`.
-2. Regenerate all static frontend snapshots (the 7 aggregate files in `frontend/src/data/snapshot/*.json` plus the 10,483-row directory in `frontend/public/data/facilities.json`):
+2. Regenerate all static frontend snapshots (the 7 aggregate files in `frontend/src/data/snapshot/*.json` plus the 10,483-row directory in `frontend/src/data/snapshot/facilities.json`):
    ```bash
    python backend/build_snapshot.py
    ```

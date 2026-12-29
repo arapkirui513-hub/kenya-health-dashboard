@@ -1,9 +1,12 @@
 // Client-side loader, filter/sort/pagination engine, and CSV exporter for the
-// committed static facilities snapshot (frontend/public/data/facilities.json).
-// Mirrors backend/data_loader.py (get_facilities & get_facilities_export) so
-// Facility Finder works without waiting for Render cold starts.
+// committed static facilities snapshot (frontend/src/data/snapshot/facilities.json),
+// imported as a Vite ?url asset so builds emit a content-hashed filename
+// (/assets/facilities-<hash>.json) that can never go stale across deploys.
+// Mirrors backend/data_loader.py (get_facilities & get_facilities_export).
 
-export const FACILITIES_DATA_URL = "/data/facilities.json"
+import facilitiesSnapshotUrl from "../data/snapshot/facilities.json?url"
+
+export const FACILITIES_DATA_URL = facilitiesSnapshotUrl
 
 export const MAX_SEARCH_LENGTH = 100
 export const DEFAULT_PAGE = 1

@@ -400,7 +400,7 @@ flowchart LR
     Data --> L[data_loader.py<br/>pandas cleaning, indices]
     L --> S[build_snapshot.py]
     S --> J[Static aggregate snapshots<br/>frontend/src/data/snapshot/*.json]
-    S --> FJSON[Static facility snapshot<br/>frontend/public/data/facilities.json]
+    S --> FJSON[Static facility snapshot<br/>frontend/src/data/snapshot/facilities.json]
     J --> UI[React + Vite dashboard<br/>Vercel]
     FJSON -->|lazy-loaded search & CSV export| UI
     L --> API[FastAPI + SlowAPI<br/>Render free tier · public /docs API]
@@ -477,7 +477,7 @@ npm run dev
 
 ### Regenerating Static Snapshots
 
-After editing any file in `backend/data/` or `backend/data_loader.py`, regenerate all 7 aggregate snapshots (`frontend/src/data/snapshot/*.json`) and the compact 10,483-row facility directory snapshot (`frontend/public/data/facilities.json`), then run both drift and parity tests:
+After editing any file in `backend/data/` or `backend/data_loader.py`, regenerate all 7 aggregate snapshots (`frontend/src/data/snapshot/*.json`) and the compact 10,483-row facility directory snapshot (`frontend/src/data/snapshot/facilities.json`), then run both drift and parity tests:
 
 ```bash
 python backend/build_snapshot.py

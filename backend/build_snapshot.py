@@ -1,11 +1,12 @@
 """Write static snapshots of the API responses for the frontend.
 
 The dashboard, map, county explorer, and Facility Finder all show views of the
-fixed files in backend/data/. Shipping aggregate snapshots in
-frontend/src/data/snapshot/ and the compact facility directory in
-frontend/public/data/facilities.json means every page renders and searches
-without waiting for the Render backend to wake up. The Render FastAPI service
-remains available as a standalone documented REST API.
+fixed files in backend/data/. Shipping aggregate snapshots and the compact
+facility directory in frontend/src/data/snapshot/ (where Vite serves
+facilities.json as a lazy-loaded, content-hashed static asset) means every page
+renders and searches without waiting for the Render backend to wake up, and a
+new deploy can never serve a stale facilities snapshot. The Render FastAPI
+service remains available as a standalone documented REST API.
 
 Run after any change to backend/data/ or to data_loader.py:
     python backend/build_snapshot.py
@@ -38,7 +39,7 @@ from data_loader import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_DIR = REPO_ROOT / "frontend" / "src" / "data" / "snapshot"
-FACILITIES_SNAPSHOT_PATH = REPO_ROOT / "frontend" / "public" / "data" / "facilities.json"
+FACILITIES_SNAPSHOT_PATH = SNAPSHOT_DIR / "facilities.json"
 FACILITY_COLUMNS = [OUTPUT_FACILITY_RENAME_MAP[col] for col in OUTPUT_FACILITY_COLUMNS]
 
 
