@@ -13,6 +13,8 @@ import {
 import {
   applyLayerAccessibility,
   buildCountyAriaLabel,
+  canBringLayerToFront,
+  closeOtherLayerTooltips,
 } from "../utils/mapAccessibility"
 import kenyaCounties from "../data/ken_admin1.json"
 // Static snapshots (backend/build_snapshot.py): render without waiting for the backend.
@@ -408,7 +410,9 @@ function MapPage() {
           fillOpacity: 0.95,
           dashArray: "",
         })
-        layer.bringToFront()
+        if (canBringLayerToFront(layer)) {
+          layer.bringToFront()
+        }
       } else if (geoJsonRef.current) {
         geoJsonRef.current.resetStyle(layer)
       }
@@ -445,7 +449,7 @@ function MapPage() {
     }
   }
 
-  function highlightLayer(layer) {
+  function highlightLayer(layer, { bringToFront = true } = {}) {
     layer.setStyle({
       weight: 3,
       color: "#0f172a",
@@ -453,7 +457,9 @@ function MapPage() {
       dashArray: "",
     })
 
-    layer.bringToFront()
+    if (bringToFront && canBringLayerToFront(layer)) {
+      layer.bringToFront()
+    }
   }
 
   function resetLayerHighlight(layer, key) {
@@ -520,7 +526,8 @@ function MapPage() {
         ariaLabel,
         isSelected: selectedCountyKeyRef.current === key,
         onFocus: () => {
-          highlightLayer(layer)
+          closeOtherLayerTooltips(layerByKeyRef.current.values(), layer)
+          highlightLayer(layer, { bringToFront: false })
           layer.openTooltip?.()
         },
         onBlur: () => {
