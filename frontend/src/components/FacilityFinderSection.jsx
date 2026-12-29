@@ -2,6 +2,11 @@ import { useEffect, useState } from "react"
 import axios from "axios"
 import { API_BASE } from "../config/api"
 import { HEADING_STYLES } from "../config/typography"
+import {
+  getPaginationScopeKey,
+  nextFacilityPageState,
+  resolveFacilityPage,
+} from "../utils/facilityFinderState"
 
 const SORT_OPTIONS = [
   { value: "", label: "Default order" },
@@ -126,6 +131,7 @@ export default function FacilityFinderSection({
   visible,
   onMakeVisible,
   selectedCounty,
+  selectionResetKey = 0,
   onCountyChange,
 }) {
   const [search, setSearch] = useState("")
@@ -133,7 +139,18 @@ export default function FacilityFinderSection({
   const [selectedFacilityType, setSelectedFacilityType] = useState("")
   const [sortBy, setSortBy] = useState("")
   const [sortDir, setSortDir] = useState("asc")
-  const [page, setPage] = useState(1)
+  const paginationScopeKey = getPaginationScopeKey(
+    selectedCounty,
+    selectionResetKey
+  )
+  const [pageState, setPageState] = useState(() => ({
+    scopeKey: paginationScopeKey,
+    page: 1,
+  }))
+  const page = resolveFacilityPage(pageState, paginationScopeKey)
+  const setPage = (next) => {
+    setPageState((prev) => nextFacilityPageState(prev, paginationScopeKey, next))
+  }
   const [pageSize] = useState(10)
   const [facilityRetry, setFacilityRetry] = useState(0)
 
