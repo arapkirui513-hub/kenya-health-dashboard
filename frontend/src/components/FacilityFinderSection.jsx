@@ -342,12 +342,16 @@ export default function FacilityFinderSection({
 
         <div className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
           <div className="col-span-2 md:col-span-1">
-            <label htmlFor="facility-search" className="sr-only">
-              Search facility name
+            <label
+              htmlFor="facility-search"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
+              Facility name
             </label>
             <input
               id="facility-search"
               type="text"
+              aria-label="Search facility name"
               value={search}
               onChange={(event) => {
                 onMakeVisible()
@@ -355,13 +359,16 @@ export default function FacilityFinderSection({
                 setPage(1)
               }}
               placeholder="Search facility name..."
-              className="min-h-11 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="min-h-11 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-600 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             />
           </div>
 
           <div>
-            <label htmlFor="county-filter" className="sr-only">
-              Filter by county
+            <label
+              htmlFor="county-filter"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
+              County
             </label>
             <select
               id="county-filter"
@@ -372,7 +379,7 @@ export default function FacilityFinderSection({
                 onCountyChange(event.target.value)
                 setPage(1)
               }}
-              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             >
               <option value="">All counties</option>
               {counties.map((county) => (
@@ -384,8 +391,11 @@ export default function FacilityFinderSection({
           </div>
 
           <div>
-            <label htmlFor="ownership-filter" className="sr-only">
-              Filter by ownership
+            <label
+              htmlFor="ownership-filter"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
+              Ownership
             </label>
             <select
               id="ownership-filter"
@@ -396,7 +406,7 @@ export default function FacilityFinderSection({
                 setSelectedOwnership(event.target.value)
                 setPage(1)
               }}
-              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             >
               <option value="">All ownership</option>
               {ownership.map((item) => (
@@ -408,8 +418,11 @@ export default function FacilityFinderSection({
           </div>
 
           <div className="col-span-2 md:col-span-1">
-            <label htmlFor="facility-category-filter" className="sr-only">
-              Filter by facility category
+            <label
+              htmlFor="facility-category-filter"
+              className="mb-1 block text-xs font-semibold text-slate-700"
+            >
+              Facility category
             </label>
             <select
               id="facility-category-filter"
@@ -420,7 +433,7 @@ export default function FacilityFinderSection({
                 setSelectedFacilityType(event.target.value)
                 setPage(1)
               }}
-              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             >
               <option value="">All facility categories</option>
               {facilityTypes.map((item) => (
@@ -452,8 +465,11 @@ export default function FacilityFinderSection({
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <label htmlFor="facility-sort-select" className="sr-only">
-              Sort facilities
+            <label
+              htmlFor="facility-sort-select"
+              className="text-xs font-semibold text-slate-700"
+            >
+              Sort by
             </label>
             <select
               id="facility-sort-select"

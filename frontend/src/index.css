@@ -17,6 +17,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  input::placeholder,
+  textarea::placeholder {
+    color: #475569;
+    opacity: 1;
+  }
+
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid #0f766e;
     outline-offset: 2px;

@@ -157,17 +157,23 @@ export default function CountyCancerSection({
               })}
             </div>
 
-            <label htmlFor="county-cancer-search" className="sr-only">
-              Search county or hospital
-            </label>
-            <input
-              id="county-cancer-search"
-              type="text"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Filter county or hospital..."
-              className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-            />
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="county-cancer-search"
+                className="text-xs font-semibold text-slate-700"
+              >
+                Search
+              </label>
+              <input
+                id="county-cancer-search"
+                type="text"
+                aria-label="Search county or hospital"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="County or hospital..."
+                className="min-w-[12.5rem] rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-600 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              />
+            </div>
           </div>
         </div>
 
