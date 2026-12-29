@@ -12,7 +12,6 @@
     "build:boundaries": "mapshaper -i data-source/ken_admin1.json -filter-fields adm1_name -simplify 6% keep-shapes -o src/data/ken_admin1.json format=geojson precision=0.00001 force"
   },
   "dependencies": {
-    "axios": "^1.17.0",
     "leaflet": "^1.9.4",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",

@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react"
-import axios from "axios"
-import { API_BASE } from "../config/api"
+import { useEffect, useMemo, useState } from "react"
 import { HEADING_STYLES } from "../config/typography"
 import {
   getPaginationScopeKey,
   nextFacilityPageState,
   resolveFacilityPage,
 } from "../utils/facilityFinderState"
+import {
+  downloadFacilitiesCsv,
+  fetchFacilitiesSnapshot,
+  queryFacilities,
+} from "../utils/facilityQuery"
 
 const SORT_OPTIONS = [
   { value: "", label: "Default order" },
@@ -154,31 +157,20 @@ export default function FacilityFinderSection({
   const [pageSize] = useState(10)
   const [facilityRetry, setFacilityRetry] = useState(0)
 
-  const facilityRequestKey = JSON.stringify([
-    search,
-    selectedCounty,
-    selectedOwnership,
-    selectedFacilityType,
-    sortBy,
-    sortDir,
-    page,
-    pageSize,
-    facilityRetry,
-  ])
-
-  const [facilityResponse, setFacilityResponse] = useState({
-    key: null,
-    results: [],
-    total: 0,
+  const [snapshotState, setSnapshotState] = useState({
+    attempt: null,
+    entries: null,
     failed: false,
   })
 
-  const hasLoadedOnce = facilityResponse.key !== null
   const isWaitingForResults =
-    !visible || facilityResponse.key !== facilityRequestKey
-  const facilityError = !isWaitingForResults && facilityResponse.failed
-  const facilities = facilityResponse.results
-  const facilityTotal = facilityResponse.total
+    !visible ||
+    (snapshotState.entries === null && snapshotState.attempt !== facilityRetry)
+  const facilityError =
+    visible &&
+    snapshotState.entries === null &&
+    snapshotState.attempt === facilityRetry &&
+    snapshotState.failed
 
   useEffect(() => {
     const node = sectionRef?.current
@@ -204,43 +196,26 @@ export default function FacilityFinderSection({
   }, [sectionRef, visible, onMakeVisible])
 
   useEffect(() => {
-    if (!visible) {
+    if (!visible || snapshotState.entries !== null) {
       return undefined
     }
 
     let ignore = false
 
-    const params = {
-      page,
-      page_size: pageSize,
-    }
-
-    if (search) params.search = search
-    if (selectedCounty) params.county = selectedCounty
-    if (selectedOwnership) params.ownership = selectedOwnership
-    if (selectedFacilityType) params.facility_type = selectedFacilityType
-    if (sortBy) {
-      params.sort_by = sortBy
-      params.sort_dir = sortDir
-    }
-
-    axios
-      .get(`${API_BASE}/facilities`, { params })
-      .then((response) => {
+    fetchFacilitiesSnapshot()
+      .then((entries) => {
         if (ignore) return
-        setFacilityResponse({
-          key: facilityRequestKey,
-          results: response.data.results,
-          total: response.data.total,
+        setSnapshotState({
+          attempt: facilityRetry,
+          entries,
           failed: false,
         })
       })
       .catch(() => {
         if (ignore) return
-        setFacilityResponse({
-          key: facilityRequestKey,
-          results: [],
-          total: 0,
+        setSnapshotState({
+          attempt: facilityRetry,
+          entries: null,
           failed: true,
         })
       })
@@ -248,9 +223,24 @@ export default function FacilityFinderSection({
     return () => {
       ignore = true
     }
+  }, [visible, facilityRetry, snapshotState.entries])
+
+  const queryResult = useMemo(() => {
+    if (!snapshotState.entries) {
+      return { total: 0, page: 1, page_size: pageSize, results: [] }
+    }
+    return queryFacilities(snapshotState.entries, {
+      search,
+      county: selectedCounty,
+      ownership: selectedOwnership,
+      facility_type: selectedFacilityType,
+      sort_by: sortBy,
+      sort_dir: sortDir,
+      page,
+      page_size: pageSize,
+    })
   }, [
-    facilityRequestKey,
-    visible,
+    snapshotState.entries,
     search,
     selectedCounty,
     selectedOwnership,
@@ -260,6 +250,9 @@ export default function FacilityFinderSection({
     page,
     pageSize,
   ])
+
+  const facilities = queryResult.results
+  const facilityTotal = queryResult.total
 
   const handleToggleSort = (columnKey) => {
     onMakeVisible()
@@ -290,27 +283,22 @@ export default function FacilityFinderSection({
   const endResult = Math.min(page * pageSize, facilityTotal)
 
   const controlsDisabled = isWaitingForResults || facilityError
-  const exportDisabled = controlsDisabled || facilityTotal === 0
+  const exportDisabled =
+    controlsDisabled || !snapshotState.entries || facilityTotal === 0
 
   const handleExportFacilities = () => {
     if (exportDisabled) return
-    const params = new URLSearchParams()
-
-    if (search) params.append("search", search)
-    if (selectedCounty) params.append("county", selectedCounty)
-    if (selectedOwnership) params.append("ownership", selectedOwnership)
-    if (selectedFacilityType) {
-      params.append("facility_type", selectedFacilityType)
-    }
-
-    const url = `${API_BASE}/facilities/export?${params.toString()}`
-    window.open(url, "_blank", "noopener,noreferrer")
+    downloadFacilitiesCsv(snapshotState.entries, {
+      search,
+      county: selectedCounty,
+      ownership: selectedOwnership,
+      facility_type: selectedFacilityType,
+    })
   }
 
   const facilityStatus = facilityError ? (
     <>
-      Facility search is still starting up. This can take up to a minute after a
-      quiet spell.{" "}
+      Could not load the static facility list snapshot.{" "}
       <button
         type="button"
         onClick={() => setFacilityRetry((count) => count + 1)}
@@ -320,7 +308,7 @@ export default function FacilityFinderSection({
       </button>
     </>
   ) : (
-    "Loading health facilities. The first search after a quiet spell can take up to a minute while the search service starts."
+    "Loading recorded health facilities from the static snapshot..."
   )
 
   return (
@@ -453,12 +441,10 @@ export default function FacilityFinderSection({
                   className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-600"
                   aria-hidden="true"
                 />
-                {hasLoadedOnce
-                  ? "Updating facility results..."
-                  : "Connecting to facility directory..."}
+                Loading static facility list...
               </span>
             ) : facilityError ? (
-              "Search service is waking up. Results will load as soon as it responds."
+              "Could not load the static facility list snapshot. Use Try again below."
             ) : (
               `Showing ${startResult.toLocaleString()}-${endResult.toLocaleString()} of ${facilityTotal.toLocaleString()} matching facilities.`
             )}
@@ -619,9 +605,9 @@ export default function FacilityFinderSection({
         <div className="mt-5 flex flex-col items-center justify-between gap-4 border-t border-stone-200 pt-4 sm:flex-row">
           <p className="text-sm text-slate-600">
             {isWaitingForResults
-              ? "Waiting for facility directory..."
+              ? "Loading facility directory..."
               : facilityError
-                ? "Pagination unavailable until search service responds"
+                ? "Pagination unavailable until facility list loads"
                 : facilityTotal === 0
                   ? "No pages to display"
                   : `Page ${page} of ${totalPages}`}

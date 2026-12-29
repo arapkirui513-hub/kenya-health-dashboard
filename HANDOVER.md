@@ -14,7 +14,7 @@ The repository contains three cooperating layers:
 | **Backend API** | `backend/` | FastAPI, pandas, SlowAPI, Python 3.12 | Render | Read-only REST API (`/health`, `/facilities`, `/facilities/export`, aggregate endpoints) |
 | **Analytics & Lineage** | `analytics_dbt/` | dbt + DuckDB | Local / CI | SQL staging, intermediate, and mart models plus data-quality & parity tests |
 
-**Important architectural note:** Aggregate pages (Dashboard, County Explorer, Map) read from committed static JSON snapshots in `frontend/src/data/snapshot/*.json` (plus `frontend/src/data/county-cancer-data.json`) so they paint immediately without waiting for Render's free-tier cold start (~50s). Live facility search (`/facilities`) and full facility CSV export (`/facilities/export`) call the FastAPI backend.
+**Important architectural note:** Every UI view—including Dashboard, County Explorer, Map, Facility Finder search, and facility CSV export—reads from committed static JSON snapshots (`frontend/src/data/snapshot/*.json`, `frontend/src/data/snapshot/facilities.json`, and `frontend/src/data/county-cancer-data.json`) so visitors never wait for Render's free-tier cold start (~50s). The FastAPI service remains deployed on Render as a standalone documented REST API (`/docs`).
 
 ---
 
@@ -57,12 +57,9 @@ uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 
 ```bash
 cd frontend
-cp .env.example .env.local
-# Edit .env.local if pointing Facility Finder at http://127.0.0.1:8000
-
 npm ci
 npm run dev
-# Opens at http://localhost:5173
+# Opens at http://localhost:5173 (reads static snapshots directly; no backend required)
 ```
 
 ---
@@ -71,11 +68,10 @@ npm run dev
 
 | Service | Variable | Default | Description |
 | :--- | :--- | :--- | :--- |
-| Frontend (`frontend/.env.local` / Vercel) | `VITE_API_BASE_URL` | `https://kenya-health-dashboard-api.onrender.com` | Base URL for `/health`, `/facilities`, and `/facilities/export` |
-| Backend (Render / local shell) | `ALLOWED_ORIGINS` | `https://kenya-health-dashboard.vercel.app,http://localhost:5173` | Comma-separated list of CORS-allowed frontend origins |
+| Backend (Render / local shell) | `ALLOWED_ORIGINS` | `https://kenya-health-dashboard.vercel.app,http://localhost:5173` | Comma-separated list of CORS-allowed origins for the standalone FastAPI service |
 | Backend / dbt (optional) | `DBT_DUCKDB_PATH` | `analytics_dbt/kenya_health.duckdb` | Path to built DuckDB file for `mart_national_benchmarks` parity checks |
 
-See `frontend/.env.example` for a copy-ready frontend template.
+The frontend no longer requires runtime API environment variables because all pages (including Facility Finder and CSV export) read committed static snapshots.
 
 ---
 
@@ -87,7 +83,7 @@ See `frontend/.env.example` for a copy-ready frontend template.
 python -m unittest discover -s backend/tests -t backend -v
 ```
 
-- `test_snapshot.py` fails if `backend/data/` or `backend/data_loader.py` changed without rerunning `python backend/build_snapshot.py`.
+- `test_snapshot.py` fails if `backend/data/` or `backend/data_loader.py` changed without rerunning `python backend/build_snapshot.py` (covers both the 7 aggregate JSON files and `frontend/src/data/snapshot/facilities.json`).
 - `test_map_boundaries.py` verifies every county in the dataset maps cleanly to `frontend/src/data/ken_admin1.json`.
 - `test_national_benchmarks.py` verifies seed and DuckDB national benchmark calculations.
 - `test_dbt_parity.py` verifies parity between DuckDB marts and `backend/data_loader.py` (automatically runs when `duckdb` is installed and `analytics_dbt/kenya_health.duckdb` exists).
@@ -117,12 +113,12 @@ python -m unittest discover -s backend/tests -t backend -v
 
 ### Updating KMFL, Population, KDHS, or KNBS National Context Data
 1. Replace or update the source files in `backend/data/` or `analytics_dbt/data/seeds/national_health_context_2026.csv`.
-2. Regenerate the 7 static frontend snapshots:
+2. Regenerate all static frontend snapshots (the 7 aggregate files in `frontend/src/data/snapshot/*.json` plus the 10,483-row directory in `frontend/src/data/snapshot/facilities.json`):
    ```bash
    python backend/build_snapshot.py
    ```
-3. Run the dbt pipeline (`prepare_raw.py`, `dbt seed`, `dbt run`, `dbt test`) and backend tests (`python -m unittest discover -s backend/tests -t backend -v`) to verify zero drift.
-4. Update `DATA_DICTIONARY.md` with new source dates, row counts, and caveats.
+3. Run the dbt pipeline (`prepare_raw.py`, `dbt seed`, `dbt run`, `dbt test`), backend drift tests (`python -m unittest discover -s backend/tests -t backend -v`), and frontend tests (`npm --prefix frontend test`) to verify zero drift.
+4. Update `DATA_DICTIONARY.md` with new source dates, row counts, and caveats (keep the `"date not recorded"` note in `AppHeader.jsx` unless the facility extract includes an official publication date).
 
 ### Updating 47-County NCI-Kenya Cancer Data
 - Stored in `frontend/src/data/county-cancer-data.json` (sourced from NCI-Kenya NaCaRe-KE 2020-2023 Breast Cancer Registry and NCI-Kenya Nov 2026 Government Cancer Treatment Centres directory).

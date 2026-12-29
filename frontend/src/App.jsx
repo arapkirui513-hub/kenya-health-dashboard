@@ -1,7 +1,5 @@
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense } from "react"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
-import { API_BASE } from "./config/api"
-import { wakeBackend } from "./config/wakeBackend"
 
 const Dashboard = lazy(() => import("./pages/Dashboard"))
 const MapPage = lazy(() => import("./pages/MapPage"))
@@ -21,10 +19,6 @@ function PageLoader() {
 }
 
 function App() {
-  // Pre-warm the Render backend on whichever route the visitor opens first so
-  // live Facility Finder searches are less likely to hit a cold start.
-  useEffect(() => wakeBackend(`${API_BASE}/health`), [])
-
   return (
     <BrowserRouter>
       <Suspense fallback={<PageLoader />}>
