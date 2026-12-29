@@ -2,7 +2,7 @@ version: 2
 
 seeds:
   - name: national_health_context_2026
-    description: "Verified Kenya national health context indicators from KNBS 2019 Census, KNBS Economic Survey 2026, and National Cancer Registry estimates."
+    description: "Verified Kenya national health context indicators from KNBS 2019 Census, KNBS Economic Survey 2026, and IARC GLOBOCAN 2024 estimates."
     columns:
       - name: indicator_id
         description: "Unique snake_case identifier for each national context indicator."

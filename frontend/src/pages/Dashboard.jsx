@@ -26,6 +26,7 @@ function Dashboard() {
 
   const location = useLocation()
   const [selectedCounty, setSelectedCounty] = useState("")
+  const [facilitySelectionVersion, setFacilitySelectionVersion] = useState(0)
   const [facilityFinderVisible, setFacilityFinderVisible] = useState(false)
   const facilityFinderRef = useRef(null)
 
@@ -51,6 +52,7 @@ function Dashboard() {
 
   const handleSelectCountyFacilities = useCallback((countyName) => {
     setSelectedCounty(countyName)
+    setFacilitySelectionVersion((version) => version + 1)
     setFacilityFinderVisible(true)
     requestAnimationFrame(() => {
       facilityFinderRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -92,6 +94,7 @@ function Dashboard() {
               visible={facilityFinderVisible}
               onMakeVisible={handleMakeFacilityFinderVisible}
               selectedCounty={selectedCounty}
+              selectionResetKey={facilitySelectionVersion}
               onCountyChange={setSelectedCounty}
             />
           </>

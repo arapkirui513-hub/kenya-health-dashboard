@@ -16,9 +16,13 @@ function formatRate(value) {
   return Number(value || 0).toFixed(1)
 }
 
-export default function CountyCancerSection({ embedded = false }) {
-  const [centreFilter, setCentreFilter] = useState("all")
-  const [searchQuery, setSearchQuery] = useState("")
+export default function CountyCancerSection({
+  embedded = false,
+  initialCentreFilter = "all",
+  initialSearchQuery = "",
+}) {
+  const [centreFilter, setCentreFilter] = useState(initialCentreFilter)
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery)
 
   const { metadata, counties } = countyCancerData
 
@@ -103,20 +107,21 @@ export default function CountyCancerSection({ embedded = false }) {
             {`${metadata.late_stage_iii_iv_pct}%`}
           </p>
           <p className="mt-0.5 text-xs text-rose-800">
-            Found at Stage III or IV
+            {`Found at Stage III or IV (of ${formatNumber(metadata.staged_cases_count)} staged cases)`}
           </p>
         </div>
       </div>
 
       <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm leading-6 text-amber-950">
         <span className="font-semibold">How to read these numbers: </span>
-        These are official breast cancer cases (Kenya&apos;s most common cancer,
-        15.1% of all cases) notified to the National Cancer Registry (NaCaRe-KE,
-        2020 to 2023). Very low numbers in counties like Wajir (1), Tana River
-        (2), or Turkana (3, or 0.3 per 100k) may reflect missed diagnosis and
-        limited local reporting rather than fewer cases. Nairobi shows 2,150
-        diagnosed cases vs. 550 residents because patients travel there from
-        across Kenya.
+        These are official breast cancer cases notified to the National Cancer
+        Registry (NaCaRe-KE, 2020 to 2023). Breast cancer was Kenya&apos;s most
+        common cancer at 15.1% of all cases in the NaCaRe-KE first report (
+        {metadata.national_top_cancers_period}). Very low numbers in counties
+        like Wajir (1), Tana River (2), or Turkana (3, or 0.3 per 100k) may
+        reflect missed diagnosis and limited local reporting rather than fewer
+        cases. Nairobi shows 2,150 diagnosed cases vs. 550 residents because
+        patients travel there from across Kenya.
       </div>
 
       <div className="rounded-xl border border-stone-200">
@@ -125,7 +130,7 @@ export default function CountyCancerSection({ embedded = false }) {
             <SubHeading className={subHeadingClass}>
               All 47 Counties: Reported Cases &amp; Government Cancer Centres
             </SubHeading>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-slate-600" aria-live="polite">
               {`Showing ${filteredCounties.length} of ${counties.length} counties, sorted by reported resident cases.`}
             </p>
           </div>
@@ -152,17 +157,23 @@ export default function CountyCancerSection({ embedded = false }) {
               })}
             </div>
 
-            <label htmlFor="county-cancer-search" className="sr-only">
-              Search county or hospital
-            </label>
-            <input
-              id="county-cancer-search"
-              type="text"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Filter county or hospital..."
-              className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-            />
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="county-cancer-search"
+                className="text-xs font-semibold text-slate-700"
+              >
+                Search
+              </label>
+              <input
+                id="county-cancer-search"
+                type="text"
+                aria-label="Search county or hospital"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="County or hospital..."
+                className="min-w-[12.5rem] rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-600 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              />
+            </div>
           </div>
         </div>
 
@@ -178,59 +189,91 @@ export default function CountyCancerSection({ embedded = false }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 bg-white">
-              {filteredCounties.map((row) => {
-                const lowReportingLikely =
-                  Number(row.breast_cancer_diagnosed_in_county_2020_2023 || 0) ===
-                    0 &&
-                  Number(row.breast_cancer_resident_cases_per_100k || 0) < 3
+              {filteredCounties.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-4 py-8 text-center text-sm text-slate-600"
+                  >
+                    <p className="font-medium text-slate-800">
+                      No counties or public cancer centres match your current
+                      filter.
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Try a different county or hospital name, or reset your
+                      filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("")
+                        setCentreFilter("all")
+                      }}
+                      className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-stone-50"
+                    >
+                      Clear search &amp; filters
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                filteredCounties.map((row) => {
+                  const lowReportingLikely =
+                    Number(
+                      row.breast_cancer_diagnosed_in_county_2020_2023 || 0
+                    ) === 0 &&
+                    Number(row.breast_cancer_resident_cases_per_100k || 0) < 3
 
-                return (
-                  <tr key={row.county} className="hover:bg-stone-50/70">
-                    <td className="px-3.5 py-2.5 font-semibold text-slate-900">
-                      {row.county}
-                    </td>
-                    <td className="px-3.5 py-2.5 font-semibold tabular-nums text-slate-900">
-                      {formatNumber(row.breast_cancer_resident_cases_2020_2023)}
-                    </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
-                      <span>
-                        {formatRate(row.breast_cancer_resident_cases_per_100k)}
-                      </span>
-                      {lowReportingLikely ? (
-                        <span className="ml-1.5 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
-                          likely under-reported
+                  return (
+                    <tr key={row.county} className="hover:bg-stone-50/70">
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">
+                        {row.county}
+                      </td>
+                      <td className="px-3.5 py-2.5 font-semibold tabular-nums text-slate-900">
+                        {formatNumber(row.breast_cancer_resident_cases_2020_2023)}
+                      </td>
+                      <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
+                        <span>
+                          {formatRate(row.breast_cancer_resident_cases_per_100k)}
                         </span>
-                      ) : null}
-                    </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
-                      {formatNumber(
-                        row.breast_cancer_diagnosed_in_county_2020_2023
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 text-xs">
-                      {row.has_public_cancer_centre ? (
-                        <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-900">
-                          {row.public_cancer_centres.join(", ")}
-                        </span>
-                      ) : (
-                        <span className="text-slate-600">
-                          None listed (referral needed)
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
+                        {lowReportingLikely ? (
+                          <span className="ml-1.5 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                            likely under-reported
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
+                        {formatNumber(
+                          row.breast_cancer_diagnosed_in_county_2020_2023
+                        )}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-xs">
+                        {row.has_public_cancer_centre ? (
+                          <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-900">
+                            {row.public_cancer_centres.join(", ")}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">
+                            None listed (referral needed)
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
       <p className="text-xs text-slate-500">
-        Sources: National Cancer Registry of Kenya (NaCaRe-KE, 2020 to 2023) and
-        National Cancer Institute of Kenya (Government Cancer Treatment Centres
-        directory, Nov 2026). Top 3 cancers nationally: Breast (15.1%), Cervical
-        (13.3%), Oesophagus (11.8%).
+        Sources: National Cancer Registry of Kenya (NaCaRe-KE, 2020 to 2023
+        breast cancer dataset) and National Cancer Institute of Kenya
+        (Government Cancer Treatment Centres directory, Nov 2026). Top 3 cancers
+        nationally (NaCaRe-KE first report, {metadata.national_top_cancers_period}
+        ): Breast ({metadata.national_top_cancers_pct.breast}%), Cervical (
+        {metadata.national_top_cancers_pct.cervix}%), Oesophagus (
+        {metadata.national_top_cancers_pct.oesophagus}%).
       </p>
     </div>
   )

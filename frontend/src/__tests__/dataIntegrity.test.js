@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { normalizeCounty } from "../utils/countyMetrics"
 import cancerData from "../data/county-cancer-data.json"
+import dashboardData from "../data/snapshot/dashboard-data.json"
 import priorityIndex from "../data/snapshot/planning-priority-index.json"
 import accessDensity from "../data/snapshot/access-density.json"
 import healthNeeds from "../data/snapshot/county-health-needs.json"
@@ -37,6 +38,13 @@ describe("Static county datasets integrity", () => {
     expect(centreCounties).toHaveLength(13)
     expect(cancerData.metadata.county_matched_resident_cases).toBe(4204)
     expect(cancerData.metadata.total_breast_cancer_notified_2020_2023).toBe(4824)
+    expect(cancerData.metadata.staged_cases_count).toBe(2258)
+    expect(cancerData.metadata.national_top_cancers_period).toBe(
+      "Jul 2021–Jun 2022"
+    )
+    expect(dashboardData.national_benchmarks.cancer_annual_new_cases_est).toBe(
+      35867
+    )
   })
 
   it("contains zero negative counts and zero em dashes in cancer dataset metadata", () => {

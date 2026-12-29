@@ -36,7 +36,7 @@ EXPECTED_FLOAT_FIELDS = {
 EXPECTED_INT_FIELDS = {
     "knbs_referral_facilities_l4_to_l6_2025": 1232,
     "hypertension_cases_2025": 1562124,
-    "cancer_annual_new_cases_est": 48000,
+    "cancer_annual_new_cases_est": 35867,
 }
 
 ALL_EXPECTED_KEYS = set(EXPECTED_FLOAT_FIELDS) | set(EXPECTED_INT_FIELDS)
