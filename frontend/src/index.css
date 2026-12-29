@@ -27,6 +27,11 @@
     outline: 2px solid #0f766e;
     outline-offset: 2px;
   }
+
+  .leaflet-container path.leaflet-interactive:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+  }
 }
 
 /* Native <dialog> modal styling: sits in the browser top layer so parent

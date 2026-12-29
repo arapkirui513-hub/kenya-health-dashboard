@@ -10,6 +10,10 @@ import {
   getTierDisplayLabel,
   normalizeCounty,
 } from "../utils/countyMetrics"
+import {
+  applyLayerAccessibility,
+  buildCountyAriaLabel,
+} from "../utils/mapAccessibility"
 import kenyaCounties from "../data/ken_admin1.json"
 // Static snapshots (backend/build_snapshot.py): render without waiting for the backend.
 import counties from "../data/snapshot/counties.json"
@@ -299,10 +303,16 @@ function MapPage() {
   )
 
   const geoJsonRef = useRef(null)
+  const layerByKeyRef = useRef(new Map())
+  const selectedCountyKeyRef = useRef(null)
   const [mapMetric, setMapMetric] = useState("density")
   const [selectedCountyKey, setSelectedCountyKey] = useState(null)
 
   const metricConfig = MAP_METRICS[mapMetric]
+
+  const countiesAlphabetical = useMemo(() => {
+    return [...counties].sort((a, b) => a.county.localeCompare(b.county))
+  }, [])
 
   const countyDataMap = useMemo(() => {
     return new Map(
@@ -381,6 +391,30 @@ function MapPage() {
     }
   }, [mapMetric])
 
+  useEffect(() => {
+    selectedCountyKeyRef.current = selectedCountyKey
+
+    for (const [key, layer] of layerByKeyRef.current.entries()) {
+      const isSelected = key === selectedCountyKey
+      const element = layer.getElement?.()
+      if (element) {
+        element.setAttribute("aria-pressed", String(isSelected))
+      }
+
+      if (isSelected) {
+        layer.setStyle({
+          weight: 2.5,
+          color: "#0f172a",
+          fillOpacity: 0.95,
+          dashArray: "",
+        })
+        layer.bringToFront()
+      } else if (geoJsonRef.current) {
+        geoJsonRef.current.resetStyle(layer)
+      }
+    }
+  }, [selectedCountyKey, mapMetric])
+
   function getCountyKey(feature) {
     return normalizeCounty(feature.properties.adm1_name)
   }
@@ -411,9 +445,7 @@ function MapPage() {
     }
   }
 
-  function highlightFeature(e) {
-    const layer = e.target
-
+  function highlightLayer(layer) {
     layer.setStyle({
       weight: 3,
       color: "#0f172a",
@@ -424,9 +456,18 @@ function MapPage() {
     layer.bringToFront()
   }
 
-  function resetHighlight(e) {
+  function resetLayerHighlight(layer, key) {
+    if (selectedCountyKeyRef.current === key) {
+      layer.setStyle({
+        weight: 2.5,
+        color: "#0f172a",
+        fillOpacity: 0.95,
+        dashArray: "",
+      })
+      return
+    }
     if (geoJsonRef.current) {
-      geoJsonRef.current.resetStyle(e.target)
+      geoJsonRef.current.resetStyle(layer)
     }
   }
 
@@ -439,24 +480,6 @@ function MapPage() {
     const serviceData = serviceDataMap.get(key)
     const cancerData = cancerDataMap.get(key)
 
-    layer.on({
-      mouseover: highlightFeature,
-      mouseout: resetHighlight,
-      click: () => {
-        if (countyData) {
-          setSelectedCountyKey(key)
-        }
-      },
-    })
-
-    if (!countyData) {
-      layer.bindTooltip(
-        `<strong>${escapeHtml(geoName)}</strong><br/>No matching data`,
-        { sticky: true }
-      )
-      return
-    }
-
     const per100kText = densityData
       ? `${Number(densityData.facilities_per_100k_population).toFixed(1)} per 100k people`
       : "N/A"
@@ -466,6 +489,81 @@ function MapPage() {
     const serviceText = serviceData
       ? `${Number(serviceData.coverage_score).toFixed(1)}%`
       : "N/A"
+    const rawCountText = countyData
+      ? `${Number(countyData.total).toLocaleString()} facilities`
+      : "N/A"
+
+    const activeMetricText =
+      mapMetric === "density"
+        ? per100kText
+        : mapMetric === "priority"
+          ? priorityText
+          : mapMetric === "service"
+            ? serviceText
+            : rawCountText
+
+    const ariaLabel = buildCountyAriaLabel({
+      countyName: countyData ? countyData.county : geoName,
+      metricLabel: metricConfig.label,
+      metricValueText: activeMetricText,
+      isSelected: false,
+    })
+
+    let cleanupA11y = () => {}
+
+    const attachKeyboardAccess = () => {
+      layerByKeyRef.current.set(key, layer)
+      const element = layer.getElement?.()
+      if (!element) return
+
+      cleanupA11y = applyLayerAccessibility(element, {
+        ariaLabel,
+        isSelected: selectedCountyKeyRef.current === key,
+        onFocus: () => {
+          highlightLayer(layer)
+          layer.openTooltip?.()
+        },
+        onBlur: () => {
+          resetLayerHighlight(layer, key)
+          layer.closeTooltip?.()
+        },
+        onActivate: () => {
+          if (countyData) {
+            setSelectedCountyKey(key)
+          }
+        },
+      })
+    }
+
+    layer.on({
+      add: attachKeyboardAccess,
+      remove: () => {
+        cleanupA11y()
+        if (layerByKeyRef.current.get(key) === layer) {
+          layerByKeyRef.current.delete(key)
+        }
+      },
+      mouseover: (e) => highlightLayer(e.target),
+      mouseout: (e) => resetLayerHighlight(e.target, key),
+      click: () => {
+        if (countyData) {
+          setSelectedCountyKey(key)
+        }
+      },
+    })
+
+    if (layer.getElement?.()) {
+      attachKeyboardAccess()
+    }
+
+    if (!countyData) {
+      layer.bindTooltip(
+        `<strong>${escapeHtml(geoName)}</strong><br/>No matching data`,
+        { sticky: true }
+      )
+      return
+    }
+
     const cancerLine = cancerData
       ? `<br/>Public cancer centre: ${escapeHtml(
           cancerData.has_public_cancer_centre
@@ -541,8 +639,9 @@ function MapPage() {
             </div>
 
             <p className="max-w-3xl text-sm leading-6 text-slate-600">
-              {metricConfig.description} Tap any county to inspect its facility
-              access, ownership mix, and cancer care details.
+              {metricConfig.description} Click, tap, or tab to any county and
+              press Enter to inspect its facility access, ownership mix, and
+              cancer care details.
             </p>
           </div>
 
@@ -578,6 +677,34 @@ function MapPage() {
             </div>
 
             <div className="space-y-4">
+              <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5">
+                <label
+                  htmlFor="map-county-select"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                >
+                  Jump to a county
+                </label>
+                <select
+                  id="map-county-select"
+                  aria-label="Jump to a county on the map"
+                  value={selectedCountyKey || ""}
+                  onChange={(event) =>
+                    setSelectedCountyKey(event.target.value || null)
+                  }
+                  className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                >
+                  <option value="">Choose any of the 47 counties...</option>
+                  {countiesAlphabetical.map((county) => {
+                    const key = normalizeCounty(county.county)
+                    return (
+                      <option key={key} value={key}>
+                        {county.county}
+                      </option>
+                    )
+                  })}
+                </select>
+              </div>
+
               {selectedCounty ? (
                 <CountyInfoCard
                   county={selectedCounty}
@@ -593,7 +720,8 @@ function MapPage() {
                     Select a county on the map
                   </p>
                   <p className="mt-1">
-                    Click or tap any of Kenya&apos;s 47 counties to see its
+                    Click, tap, or press Enter on any of Kenya&apos;s 47
+                    counties (or use the county selector above) to see its
                     facilities per 100,000 people, ownership mix, and cancer
                     registry summary.
                   </p>
