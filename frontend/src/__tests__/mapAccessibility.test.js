@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest"
 import {
   applyLayerAccessibility,
   buildCountyAriaLabel,
+  canBringLayerToFront,
+  closeOtherLayerTooltips,
   isActivationKey,
 } from "../utils/mapAccessibility"
 
@@ -41,6 +43,36 @@ describe("MapPage keyboard accessibility helpers (D-1)", () => {
     expect(isActivationKey("Spacebar")).toBe(true)
     expect(isActivationKey("Tab")).toBe(false)
     expect(isActivationKey("Escape")).toBe(false)
+  })
+
+  it("refuses to bringToFront a layer whose SVG element currently has keyboard focus", () => {
+    const focusedEl = createMockElement()
+    const unfocusedEl = createMockElement()
+    const focusedLayer = {
+      getElement: () => focusedEl,
+      bringToFront: vi.fn(),
+    }
+    const unfocusedLayer = {
+      getElement: () => unfocusedEl,
+      bringToFront: vi.fn(),
+    }
+    const mockDoc = { activeElement: focusedEl }
+
+    expect(canBringLayerToFront(focusedLayer, mockDoc)).toBe(false)
+    expect(canBringLayerToFront(unfocusedLayer, mockDoc)).toBe(true)
+    expect(canBringLayerToFront(null, mockDoc)).toBe(false)
+  })
+
+  it("closes tooltips on all other county layers when a new layer receives focus", () => {
+    const baringo = { closeTooltip: vi.fn() }
+    const bomet = { closeTooltip: vi.fn() }
+    const bungoma = { closeTooltip: vi.fn() }
+
+    closeOtherLayerTooltips([baringo, bomet, bungoma], bomet)
+
+    expect(baringo.closeTooltip).toHaveBeenCalledTimes(1)
+    expect(bomet.closeTooltip).not.toHaveBeenCalled()
+    expect(bungoma.closeTooltip).toHaveBeenCalledTimes(1)
   })
 
   it("builds descriptive county ARIA labels with metric and selection state", () => {
@@ -87,19 +119,34 @@ describe("MapPage keyboard accessibility helpers (D-1)", () => {
     el.dispatch("focus")
     expect(onFocus).toHaveBeenCalledTimes(1)
 
-    const enterEvent = { key: "Enter", preventDefault: vi.fn() }
+    const enterEvent = {
+      key: "Enter",
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    }
     el.dispatch("keydown", enterEvent)
     expect(enterEvent.preventDefault).toHaveBeenCalledTimes(1)
+    expect(enterEvent.stopPropagation).toHaveBeenCalledTimes(1)
     expect(onActivate).toHaveBeenCalledTimes(1)
 
-    const spaceEvent = { key: " ", preventDefault: vi.fn() }
+    const spaceEvent = {
+      key: " ",
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    }
     el.dispatch("keydown", spaceEvent)
     expect(spaceEvent.preventDefault).toHaveBeenCalledTimes(1)
+    expect(spaceEvent.stopPropagation).toHaveBeenCalledTimes(1)
     expect(onActivate).toHaveBeenCalledTimes(2)
 
-    const tabEvent = { key: "Tab", preventDefault: vi.fn() }
+    const tabEvent = {
+      key: "Tab",
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    }
     el.dispatch("keydown", tabEvent)
     expect(tabEvent.preventDefault).not.toHaveBeenCalled()
+    expect(tabEvent.stopPropagation).not.toHaveBeenCalled()
     expect(onActivate).toHaveBeenCalledTimes(2)
 
     el.dispatch("blur")

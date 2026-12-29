@@ -6,6 +6,34 @@ export function isActivationKey(key) {
   return key === "Enter" || key === " " || key === "Spacebar"
 }
 
+export function canBringLayerToFront(
+  layer,
+  doc = typeof document !== "undefined" ? document : null
+) {
+  if (!layer || typeof layer.bringToFront !== "function") {
+    return false
+  }
+  const element =
+    typeof layer.getElement === "function" ? layer.getElement() : null
+  if (doc && element && doc.activeElement === element) {
+    return false
+  }
+  return true
+}
+
+export function closeOtherLayerTooltips(layers, activeLayer = null) {
+  if (!layers) return
+  for (const layer of layers) {
+    if (
+      layer &&
+      layer !== activeLayer &&
+      typeof layer.closeTooltip === "function"
+    ) {
+      layer.closeTooltip()
+    }
+  }
+}
+
 export function buildCountyAriaLabel({
   countyName,
   metricLabel,
@@ -53,6 +81,9 @@ export function applyLayerAccessibility(
       return
     }
     event.preventDefault()
+    if (typeof event.stopPropagation === "function") {
+      event.stopPropagation()
+    }
     if (onActivate) onActivate()
   }
 
