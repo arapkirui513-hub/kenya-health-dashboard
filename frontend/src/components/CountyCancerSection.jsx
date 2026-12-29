@@ -16,9 +16,13 @@ function formatRate(value) {
   return Number(value || 0).toFixed(1)
 }
 
-export default function CountyCancerSection({ embedded = false }) {
-  const [centreFilter, setCentreFilter] = useState("all")
-  const [searchQuery, setSearchQuery] = useState("")
+export default function CountyCancerSection({
+  embedded = false,
+  initialCentreFilter = "all",
+  initialSearchQuery = "",
+}) {
+  const [centreFilter, setCentreFilter] = useState(initialCentreFilter)
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery)
 
   const { metadata, counties } = countyCancerData
 
@@ -126,7 +130,7 @@ export default function CountyCancerSection({ embedded = false }) {
             <SubHeading className={subHeadingClass}>
               All 47 Counties: Reported Cases &amp; Government Cancer Centres
             </SubHeading>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-slate-600" aria-live="polite">
               {`Showing ${filteredCounties.length} of ${counties.length} counties, sorted by reported resident cases.`}
             </p>
           </div>
@@ -179,49 +183,78 @@ export default function CountyCancerSection({ embedded = false }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 bg-white">
-              {filteredCounties.map((row) => {
-                const lowReportingLikely =
-                  Number(row.breast_cancer_diagnosed_in_county_2020_2023 || 0) ===
-                    0 &&
-                  Number(row.breast_cancer_resident_cases_per_100k || 0) < 3
+              {filteredCounties.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-4 py-8 text-center text-sm text-slate-600"
+                  >
+                    <p className="font-medium text-slate-800">
+                      No counties or public cancer centres match your current
+                      filter.
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Try a different county or hospital name, or reset your
+                      filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("")
+                        setCentreFilter("all")
+                      }}
+                      className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-stone-50"
+                    >
+                      Clear search &amp; filters
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                filteredCounties.map((row) => {
+                  const lowReportingLikely =
+                    Number(
+                      row.breast_cancer_diagnosed_in_county_2020_2023 || 0
+                    ) === 0 &&
+                    Number(row.breast_cancer_resident_cases_per_100k || 0) < 3
 
-                return (
-                  <tr key={row.county} className="hover:bg-stone-50/70">
-                    <td className="px-3.5 py-2.5 font-semibold text-slate-900">
-                      {row.county}
-                    </td>
-                    <td className="px-3.5 py-2.5 font-semibold tabular-nums text-slate-900">
-                      {formatNumber(row.breast_cancer_resident_cases_2020_2023)}
-                    </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
-                      <span>
-                        {formatRate(row.breast_cancer_resident_cases_per_100k)}
-                      </span>
-                      {lowReportingLikely ? (
-                        <span className="ml-1.5 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
-                          likely under-reported
+                  return (
+                    <tr key={row.county} className="hover:bg-stone-50/70">
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">
+                        {row.county}
+                      </td>
+                      <td className="px-3.5 py-2.5 font-semibold tabular-nums text-slate-900">
+                        {formatNumber(row.breast_cancer_resident_cases_2020_2023)}
+                      </td>
+                      <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
+                        <span>
+                          {formatRate(row.breast_cancer_resident_cases_per_100k)}
                         </span>
-                      ) : null}
-                    </td>
-                    <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
-                      {formatNumber(
-                        row.breast_cancer_diagnosed_in_county_2020_2023
-                      )}
-                    </td>
-                    <td className="px-3.5 py-2.5 text-xs">
-                      {row.has_public_cancer_centre ? (
-                        <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-900">
-                          {row.public_cancer_centres.join(", ")}
-                        </span>
-                      ) : (
-                        <span className="text-slate-600">
-                          None listed (referral needed)
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
+                        {lowReportingLikely ? (
+                          <span className="ml-1.5 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+                            likely under-reported
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-3.5 py-2.5 tabular-nums text-slate-700">
+                        {formatNumber(
+                          row.breast_cancer_diagnosed_in_county_2020_2023
+                        )}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-xs">
+                        {row.has_public_cancer_centre ? (
+                          <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-900">
+                            {row.public_cancer_centres.join(", ")}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">
+                            None listed (referral needed)
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
             </tbody>
           </table>
         </div>
