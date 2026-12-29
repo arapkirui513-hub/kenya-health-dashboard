@@ -5,7 +5,6 @@ React 19 + Vite 8 + Tailwind CSS 3 frontend for the Kenya Health Facilities Dash
 ## Quickstart
 
 ```bash
-cp .env.example .env.local
 npm ci
 npm run dev
 ```
@@ -23,7 +22,8 @@ The dev server starts at `http://localhost:5173`.
 
 ## Data Architecture
 
-- Aggregate pages (Dashboard, County Explorer, Map) read from committed static snapshots in `src/data/snapshot/*.json` and `src/data/county-cancer-data.json` so initial renders do not wait for the Render API to wake up.
-- Live Facility Finder search (`/facilities`) and full facility CSV exports (`/facilities/export`) call `VITE_API_BASE_URL` (defined in `.env.local` or Vercel environment settings; defaults to the public Render API).
+- Aggregate pages (Dashboard, County Explorer, Map) read from committed static snapshots in `src/data/snapshot/*.json` and `src/data/county-cancer-data.json`.
+- Facility Finder search, filtering, sorting, pagination, and CSV export lazy-load the committed compact snapshot `public/data/facilities.json` (~158 KiB gzipped) on demand with zero runtime dependency on the Render backend.
+- After editing `backend/data/` or `backend/data_loader.py`, regenerate all snapshots from the repository root with `python backend/build_snapshot.py` and run `python -m unittest discover -s backend/tests -t backend -v`.
 
-See `../HANDOVER.md` for full-stack setup, backend snapshot regeneration, and deployment instructions.
+See `../HANDOVER.md` for full-stack setup, snapshot regeneration, and deployment instructions.
