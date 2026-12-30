@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
+import AppFooter from "./components/AppFooter"
 
 const Dashboard = lazy(() => import("./pages/Dashboard"))
 const MapPage = lazy(() => import("./pages/MapPage"))
@@ -21,14 +22,19 @@ function PageLoader() {
 function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/map" element={<MapPage />} />
-          <Route path="/county-explorer" element={<CountyExplorer />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+      <div className="flex min-h-screen flex-col bg-[#f6f5f0]">
+        <div className="flex-1">
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/map" element={<MapPage />} />
+              <Route path="/county-explorer" element={<CountyExplorer />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </div>
+        <AppFooter />
+      </div>
     </BrowserRouter>
   )
 }
