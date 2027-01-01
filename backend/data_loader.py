@@ -1468,12 +1468,18 @@ def get_need_access_gap_index():
     """
     Calculate the V5 Need vs Access Gap Index.
 
+    Combines unchanged KDHS 2022 health need (40%) with facility-derived access
+    weakness (30%), service gap (20%), and planning priority (10%) calculated
+    strictly across facilities listed as Operational (9,531 rows; excludes 952
+    non-operational rows: 527 Not-Operational, 401 Pending Opening, 24 Unknown).
+
     Higher score means stronger concern where health need is higher and
-    access/service/planning signals suggest weaker readiness.
+    operational access/service/planning signals suggest weaker readiness.
     """
+    operational_df = _get_operational_facilities_df()
     health_need = pd.DataFrame(get_health_need_index())
-    access_density = pd.DataFrame(get_access_density())
-    service_scores = pd.DataFrame(get_service_gap_score())
+    access_density = pd.DataFrame(get_access_density(source_df=operational_df))
+    service_scores = pd.DataFrame(get_service_gap_score(source_df=operational_df))
     priority_scores = pd.DataFrame(get_planning_priority_index())
 
     for frame in [health_need, access_density, service_scores, priority_scores]:
@@ -1605,8 +1611,7 @@ def get_need_access_gap_index():
 
     return sorted(
         records,
-        key=lambda item: item["need_access_gap_score"],
-        reverse=True,
+        key=lambda item: (-item["need_access_gap_score"], normalize_county_name(item["county"])),
     )
 
 

@@ -84,7 +84,7 @@ models:
                   - "Low"
 
   - name: mart_need_access_gap
-    description: "V5 County Need vs Access Gap Index mart combining health need, access weakness, service gap, and planning priority."
+    description: "V5 County Need vs Access Gap Index mart combining KDHS 2022 health need (40%) with operational-only access weakness (30%), service gap (20%), and planning priority (10%) across facilities strictly listed as Operational (9,531 rows; excludes 952 non-operational rows)."
     columns:
       - name: county
         data_tests:

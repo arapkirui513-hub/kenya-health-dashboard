@@ -251,6 +251,10 @@ V4.0.2 added planning-grade reporting support:
 
 ![County detail view](screenshots/county-detail.png)
 
+### Need vs. Access Gap (KDHS 2022 + Operational Facilities)
+
+![Need vs. Access Gap](screenshots/need-access-gap.png)
+
 ### Health Need Index
 
 ![Health Need Index](docs/screenshots/v4-0-2-health-need-index.png)
@@ -443,7 +447,9 @@ backend/data/cleaned_health_facilities_kenya.xlsx (10,483 rows)
 backend/data/county_population.csv (47 counties, KNBS 2019) -> stg_county_population
 backend/data/kdhs_2022_county_indicators.csv (47 counties)  -> stg_kdhs_2022
 analytics_dbt/data/seeds/national_health_context_2026.csv   -> stg_national_health_context
-    -> int_county_facilities, int_county_access_density, int_county_health_need
+    -> int_county_facilities, int_county_access_density,
+       int_county_operational_facilities, int_county_operational_access_density,
+       int_county_health_need
     -> mart_county_summary, mart_service_gap, mart_health_need,
        mart_planning_priority, mart_need_access_gap, mart_national_benchmarks
 ```

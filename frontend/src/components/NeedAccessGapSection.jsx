@@ -34,10 +34,10 @@ function normalizeGapLevel(level, score) {
 }
 
 const PLAIN_GAP_REASONS = {
-  "Elevated service gap": "Many clinics lack key services",
+  "Elevated service gap": "Many facilities lack key services",
   "High health need": "High maternal & child health need",
   "High planning priority": "Ranks high on overall need",
-  "Low facility access per population": "Too few clinics for the population",
+  "Low facility access per population": "Too few facilities for the population",
 }
 
 function getReasonFlags(row) {
@@ -141,8 +141,9 @@ export default function NeedAccessGapSection({ embedded = false }) {
           <div>
             <h2 className={HEADING_STYLES.h2}>Need vs. Access Gap</h2>
             <p className="mt-2 max-w-3xl text-sm text-slate-600">
-              Counties are ranked by where population need appears high while
-              healthcare access remains limited.
+              Counties are ranked by where KDHS 2022 population health need
+              appears high while access across facilities listed as operational
+              remains limited.
             </p>
           </div>
         </div>
@@ -156,6 +157,23 @@ export default function NeedAccessGapSection({ embedded = false }) {
 
       {rows.length > 0 && (
         <>
+          <p className="mb-4 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs leading-5 text-slate-700">
+            <strong className="font-semibold text-slate-900">Scope:</strong>{" "}
+            Combines{" "}
+            <strong className="font-semibold text-slate-800">
+              KDHS 2022 health-need indicators (40%)
+            </strong>{" "}
+            with{" "}
+            <strong className="font-semibold text-slate-800">
+              9,531 facilities listed as operational
+            </strong>{" "}
+            (60%: access weakness 30%, service gap 20%, planning priority 10%;
+            excludes 952 non-operational rows: 527 Not-Operational, 401 Pending
+            Opening, 24 Unknown). Facility inputs come from an undated legacy
+            KMFL extract paired with 2019 KNBS population figures, not live
+            verification.
+          </p>
+
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
