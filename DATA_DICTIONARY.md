@@ -166,12 +166,14 @@ Mart: `mart_need_access_gap` | Endpoint: `GET /need-access-gap-index`
 
 Combines unchanged KDHS 2022 county health-need indicators (`40%`) with facility-derived access weakness (`30%`), service gap (`20%`), and planning priority (`10%`) computed strictly across facilities listed as `Operational` (`9,531` rows; excludes `952` non-operational rows: `527` Not-Operational, `401` Pending Opening, `24` Unknown).
 
+**Double-counting note:** Operational facility access and service coverage enter `need_access_gap_score` **both directly** (`access_weakness_risk` at `30%`, `service_gap_risk` at `20%`) **and indirectly through `planning_priority_risk` (`10%`)**, because `priority_score` itself weights operational access risk at `40%` (`+4%` effective indirect weight) and operational service risk at `30%` (`+3%` effective indirect weight).
+
 | Indicator | Formula / Rule | Unit | Limitations |
 | --- | --- | --- | --- |
 | `health_need_risk` | `health_need_score` clamped to `0..100` (2 dp) | Score (`0-100`) | Derived from KDHS 2022 indicators (unchanged). |
 | `access_weakness_risk` | `100 - ((facilities_per_100k_population - min_access) / (max_access - min_access) * 100)` across all 47 counties using operational facilities only (`int_county_operational_access_density`; bounds `8.53` Mandera to `55.59` Nyeri; clamped `0..100`, 2 dp; `0` if missing or zero range). | Score (`0-100`) | Min-max scaling is sensitive to national outliers; the lowest-density county always scores `100` and highest scores `0`. |
 | `service_gap_risk` | `100 - coverage_score` using operational facilities only (`int_county_operational_facilities`; clamped `0..100`, 2 dp; `0` if missing). | Score (`0-100`) | Depends on the 5 selected service flags only. |
-| `planning_priority_risk` | `priority_score` from `mart_planning_priority` (operational facilities only), clamped to `0..100` (2 dp). | Score (`0-100`) | Reuses V3 score, creating partial overlap with access and service components. |
+| `planning_priority_risk` | `priority_score` from `mart_planning_priority` (operational facilities only), clamped to `0..100` (2 dp). | Score (`0-100`) | Reuses V3 `priority_score`, so access and service coverage enter `need_access_gap_score` both directly (`30%` / `20%`) and indirectly through planning priority (`10%`, which weights access `40%` and service `30%`). |
 | `need_access_gap_score` | `health_need_risk * 0.40 + access_weakness_risk * 0.30 + service_gap_risk * 0.20 + planning_priority_risk * 0.10` (2 dp). | Score (`0-100`) | Heuristic screening signal; not a causal estimate of unmet clinical demand. |
 | `gap_level` | `>= 70`: `High Gap Concern`; `>= 40`: `Moderate Gap Concern`; `< 40`: `Lower Gap Concern` | Category | Fixed dashboard cutoffs (unchanged). |
 
