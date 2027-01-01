@@ -235,17 +235,21 @@ V4.0.2 added planning-grade reporting support:
 
 ## Screenshots
 
-### Dashboard Overview
+### Dashboard Overview & Planning Priority Index (Operational Default)
 
-![Dashboard overview](docs/screenshots/v4-0-2-dashboard-overview.png)
+![Dashboard overview](screenshots/dashboard-overview.png)
 
-### County Planning Priority Index
+### Standalone National Benchmarks & Ownership Breakdown
 
-![County Planning Priority Index](docs/screenshots/v4-0-2-planning-priority-index.png)
+![Standalone national benchmarks](screenshots/national-benchmarks.png)
 
-### Planning Priority Methodology Modal
+### Interactive County Map (Need Score)
 
-![Planning Priority methodology modal](docs/screenshots/v4-0-2-priority-methodology-modal.png)
+![Interactive county map](screenshots/county-map.png)
+
+### County Detail View (Trans Nzoia — Urgent #5)
+
+![County detail view](screenshots/county-detail.png)
 
 ### Health Need Index
 
