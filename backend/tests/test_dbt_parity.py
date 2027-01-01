@@ -195,7 +195,47 @@ class DbtParityTests(unittest.TestCase):
         mart = self._query_by_county("mart_need_access_gap")
         self.assertEqual(len(mart), 47)
 
-        for item in data_loader.get_need_access_gap_index():
+        python_items = data_loader.get_need_access_gap_index()
+        self.assertEqual(len(python_items), 47)
+
+        # Confirm tier counts (High: 1, Moderate: 42, Lower: 4) and expected boundary counties
+        tier_counts = {
+            "High Gap Concern": 0,
+            "Moderate Gap Concern": 0,
+            "Lower Gap Concern": 0,
+        }
+        for item in python_items:
+            tier_counts[item["gap_level"]] += 1
+        self.assertEqual(
+            tier_counts,
+            {
+                "High Gap Concern": 1,
+                "Moderate Gap Concern": 42,
+                "Lower Gap Concern": 4,
+            },
+        )
+        self.assertEqual(
+            [item["county"] for item in python_items if item["gap_level"] == "High Gap Concern"],
+            ["Mandera"],
+        )
+        self.assertEqual(
+            [item["county"] for item in python_items if item["gap_level"] == "Lower Gap Concern"],
+            ["Kirinyaga", "Embu", "Tharaka Nithi", "Nyeri"],
+        )
+
+        # Confirm exact rank order parity against DuckDB mart
+        mart_ordered_counties = [
+            row[0]
+            for row in self.conn.execute(
+                "select county from main.mart_need_access_gap order by need_access_gap_score desc, county asc"
+            ).fetchall()
+        ]
+        python_ordered_counties = [
+            normalize_county_name(item["county"]) for item in python_items
+        ]
+        self.assertEqual(mart_ordered_counties, python_ordered_counties)
+
+        for item in python_items:
             county = normalize_county_name(item["county"])
             row = mart[county]
             with self.subTest(county=county):
@@ -206,6 +246,8 @@ class DbtParityTests(unittest.TestCase):
                     delta=0.02,
                 )
                 for field, value in item["component_scores"].items():
+                    self.assertAlmostEqual(row[field], value, delta=0.02)
+                for field, value in item["input_metrics"].items():
                     self.assertAlmostEqual(row[field], value, delta=0.02)
 
 

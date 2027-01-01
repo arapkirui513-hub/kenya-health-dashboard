@@ -1,3 +1,5 @@
+-- V5 Need vs Access Gap Index aligned to facilities strictly listed as Operational
+-- (9,531 rows; excludes 952 non-operational rows) paired with unchanged KDHS 2022 health need.
 with joined as (
     select
         h.county,
@@ -9,9 +11,9 @@ with joined as (
         min(a.facilities_per_100k_population) over () as min_access,
         max(a.facilities_per_100k_population) over () as max_access
     from {{ ref('mart_health_need') }} as h
-    inner join {{ ref('int_county_access_density') }} as a
+    inner join {{ ref('int_county_operational_access_density') }} as a
         on h.county = a.county
-    inner join {{ ref('mart_service_gap') }} as s
+    inner join {{ ref('int_county_operational_facilities') }} as s
         on h.county = s.county
     inner join {{ ref('mart_planning_priority') }} as p
         on h.county = p.county

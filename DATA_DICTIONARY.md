@@ -47,12 +47,14 @@ analytics_dbt/data/seeds/national_health_context_2026.csv
 staging.*
     -> intermediate.int_county_facilities
     -> intermediate.int_county_access_density
+    -> intermediate.int_county_operational_facilities (Operational Status = 'Operational', 9,531 rows)
+    -> intermediate.int_county_operational_access_density
     -> intermediate.int_county_health_need
     -> marts.mart_county_summary
     -> marts.mart_service_gap
     -> marts.mart_health_need
-    -> marts.mart_planning_priority
-    -> marts.mart_need_access_gap
+    -> marts.mart_planning_priority (operational-only)
+    -> marts.mart_need_access_gap (KDHS 2022 + operational-only)
     -> marts.mart_national_benchmarks
 
 Parity check:
@@ -144,13 +146,15 @@ Mart: `mart_health_need` | Endpoints: `GET /kdhs-indicators`, `GET /health-need-
 
 Mart: `mart_planning_priority` | Endpoint: `GET /planning-priority-index`
 
+Defaults strictly to facilities listed as `Operational` (`9,531` rows; excludes `952` non-operational rows: `527` Not-Operational, `401` Pending Opening, `24` Unknown) in the undated legacy KMFL extract paired with KNBS 2019 population figures.
+
 | Indicator | Formula / Rule | Unit | Limitations |
 | --- | --- | --- | --- |
-| `access_risk` | `facility_density_risk * 0.50 + public_facility_risk * 0.30 + art_facility_risk * 0.20`. Linear risk thresholds: total facilities/100k (`<=15` -> `100`, `>=30` -> `0`); public facilities/100k (`<=8` -> `100`, `>=18` -> `0`); ART facilities/100k (`=0` -> `100`, `>=5` -> `0`). Forced to `100` if `total_facilities = 0`. | Score (`0-100`, 2 dp) | Thresholds are planning heuristics, not WHO or MOH statutory norms. |
-| `service_risk` | `100 - coverage_score` (neutral `50` if missing; forced `100` if `total_facilities = 0`). | Score (`0-100`, 2 dp) | Inherits binary service-flag limitations. |
-| `ownership_risk` | `MAX(public_dependence_risk, private_concentration_risk, faith_ngo_dependence_risk)`. Public share `<60%` -> `0`, `>=85%` -> `100`; Private share `<50%` -> `0`, `>=75%` -> `100`; Faith+NGO share `<20%` -> `0`, `>=40%` -> `70` (linear between bounds; neutral `50` if missing). | Score (`0-100`, 2 dp) | Flags structural concentration rather than provider quality. |
+| `access_risk` | `facility_density_risk * 0.50 + public_facility_risk * 0.30 + art_facility_risk * 0.20` using operational facilities only. Linear risk thresholds: operational facilities/100k (`<=15` -> `100`, `>=30` -> `0`); operational public facilities/100k (`<=8` -> `100`, `>=18` -> `0`); operational ART facilities/100k (`=0` -> `100`, `>=5` -> `0`). Forced to `100` if `operational_facilities = 0`. | Score (`0-100`, 2 dp) | Thresholds are planning heuristics, not WHO or MOH statutory norms. |
+| `service_risk` | `100 - coverage_score` computed across operational facilities (neutral `50` if missing; forced `100` if `operational_facilities = 0`). | Score (`0-100`, 2 dp) | Inherits binary service-flag limitations. |
+| `ownership_risk` | `MAX(public_dependence_risk, private_concentration_risk, faith_ngo_dependence_risk)` across operational facilities. Public share `<60%` -> `0`, `>=85%` -> `100`; Private share `<50%` -> `0`, `>=75%` -> `100`; Faith+NGO share `<20%` -> `0`, `>=40%` -> `70` (linear between bounds; neutral `50` if missing). | Score (`0-100`, 2 dp) | Flags structural concentration rather than provider quality. |
 | `population_pressure` | `population_size_percentile * 0.60 + population_density_percentile * 0.40`, where each percentile is `(RANK_MIN - 1) / (N - 1) * 100` across the 47 counties. | Score (`0-100`, 2 dp) | Relative rank among the 47 counties; changes if the reference set changes. |
-| `priority_score` | `access_risk * 0.40 + service_risk * 0.30 + ownership_risk * 0.20 + population_pressure * 0.10` (clamped `0..100`, 2 dp; floored at `85` if `total_facilities = 0`). | Score (`0-100`, 2 dp) | Heuristic composite for screening and comparison only. |
+| `priority_score` | `access_risk * 0.40 + service_risk * 0.30 + ownership_risk * 0.20 + population_pressure * 0.10` (clamped `0..100`, 2 dp; floored at `85` if `operational_facilities = 0`). | Score (`0-100`, 2 dp) | Heuristic composite for screening and comparison only. Does not include KDHS 2022 health-need data, medicine stock, staffing, affordability, or patient utilization. |
 | `priority_level` | `>= 70`: `High`; `>= 40`: `Medium`; `< 40`: `Low` | Category | Fixed dashboard cutoffs. |
 | `national_rank` | `ROW_NUMBER()` ordered by `priority_score DESC, county ASC` | Integer (`1-47`) | Relative ranking within the 47 counties. |
 
@@ -160,14 +164,18 @@ Mart: `mart_planning_priority` | Endpoint: `GET /planning-priority-index`
 
 Mart: `mart_need_access_gap` | Endpoint: `GET /need-access-gap-index`
 
+Combines unchanged KDHS 2022 county health-need indicators (`40%`) with facility-derived access weakness (`30%`), service gap (`20%`), and planning priority (`10%`) computed strictly across facilities listed as `Operational` (`9,531` rows; excludes `952` non-operational rows: `527` Not-Operational, `401` Pending Opening, `24` Unknown).
+
+**Double-counting note:** Operational facility access and service coverage enter `need_access_gap_score` **both directly** (`access_weakness_risk` at `30%`, `service_gap_risk` at `20%`) **and indirectly through `planning_priority_risk` (`10%`)**, because `priority_score` itself weights operational access risk at `40%` (`+4%` effective indirect weight) and operational service risk at `30%` (`+3%` effective indirect weight).
+
 | Indicator | Formula / Rule | Unit | Limitations |
 | --- | --- | --- | --- |
-| `health_need_risk` | `health_need_score` clamped to `0..100` (2 dp) | Score (`0-100`) | Derived from KDHS 2022 indicators. |
-| `access_weakness_risk` | `100 - ((facilities_per_100k_population - min_access) / (max_access - min_access) * 100)` across all 47 counties (clamped `0..100`, 2 dp; `0` if missing or zero range). | Score (`0-100`) | Min-max scaling is sensitive to national outliers; the lowest-density county always scores `100` and highest scores `0`. |
-| `service_gap_risk` | `100 - coverage_score` (clamped `0..100`, 2 dp; `0` if missing). | Score (`0-100`) | Depends on the 5 selected service flags only. |
-| `planning_priority_risk` | `priority_score` clamped to `0..100` (2 dp). | Score (`0-100`) | Reuses V3 score, creating partial overlap with access and service components. |
+| `health_need_risk` | `health_need_score` clamped to `0..100` (2 dp) | Score (`0-100`) | Derived from KDHS 2022 indicators (unchanged). |
+| `access_weakness_risk` | `100 - ((facilities_per_100k_population - min_access) / (max_access - min_access) * 100)` across all 47 counties using operational facilities only (`int_county_operational_access_density`; bounds `8.53` Mandera to `55.59` Nyeri; clamped `0..100`, 2 dp; `0` if missing or zero range). | Score (`0-100`) | Min-max scaling is sensitive to national outliers; the lowest-density county always scores `100` and highest scores `0`. |
+| `service_gap_risk` | `100 - coverage_score` using operational facilities only (`int_county_operational_facilities`; clamped `0..100`, 2 dp; `0` if missing). | Score (`0-100`) | Depends on the 5 selected service flags only. |
+| `planning_priority_risk` | `priority_score` from `mart_planning_priority` (operational facilities only), clamped to `0..100` (2 dp). | Score (`0-100`) | Reuses V3 `priority_score`, so access and service coverage enter `need_access_gap_score` both directly (`30%` / `20%`) and indirectly through planning priority (`10%`, which weights access `40%` and service `30%`). |
 | `need_access_gap_score` | `health_need_risk * 0.40 + access_weakness_risk * 0.30 + service_gap_risk * 0.20 + planning_priority_risk * 0.10` (2 dp). | Score (`0-100`) | Heuristic screening signal; not a causal estimate of unmet clinical demand. |
-| `gap_level` | `>= 70`: `High Gap Concern`; `>= 40`: `Moderate Gap Concern`; `< 40`: `Lower Gap Concern` | Category | Fixed dashboard cutoffs. |
+| `gap_level` | `>= 70`: `High Gap Concern`; `>= 40`: `Moderate Gap Concern`; `< 40`: `Lower Gap Concern` | Category | Fixed dashboard cutoffs (unchanged). |
 
 ---
 

@@ -35,7 +35,7 @@ const SUPPORTING_LENSES = [
     id: "need-access-gap",
     title: "Where Health Need Outstrips Facilities (Need vs. Access Gap)",
     subtitle:
-      "Compares how much health care residents need against how many health facilities exist nearby (biggest gap in Mandera).",
+      "Compares KDHS 2022 health need against 9,531 facilities listed as operational (excludes 952 non-operational rows; biggest gap in Mandera).",
     Component: NeedAccessGapSection,
     props: { embedded: true },
   },
