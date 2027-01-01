@@ -1,5 +1,11 @@
 import { useEffect, useRef } from "react"
 import { HEADING_STYLES } from "../config/typography"
+import { formatScore } from "../utils/countyMetrics"
+import { RANKING_MODES, getRankedCounties } from "../utils/priorityRanking"
+import priorityIndex from "../data/snapshot/planning-priority-index.json"
+
+const STANDARD_TOP = getRankedCounties(priorityIndex, RANKING_MODES.STANDARD)[0]
+const CORE_TOP = getRankedCounties(priorityIndex, RANKING_MODES.CORE_NEED)[0]
 
 export default function PriorityMethodologyModal({ onClose }) {
   const dialogRef = useRef(null)
@@ -24,6 +30,15 @@ export default function PriorityMethodologyModal({ onClose }) {
       }
     }
   }, [])
+
+  const stdTopName = STANDARD_TOP?.county || "Bomet"
+  const stdTopScore = formatScore(STANDARD_TOP?.active_score)
+  const stdTopPublicPct = Math.round(
+    Number(STANDARD_TOP?.input_metrics?.public_share ?? 86)
+  )
+  const stdTopOwnerPts = Number(STANDARD_TOP?.ownership_points ?? 20).toFixed(0)
+  const coreTopName = CORE_TOP?.county || "Trans Nzoia"
+  const coreTopScore = formatScore(CORE_TOP?.active_score)
 
   return (
     <dialog
@@ -53,10 +68,15 @@ export default function PriorityMethodologyModal({ onClose }) {
               How counties are ranked from 0 to 100
             </h3>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              Each of Kenya&apos;s 47 counties gets a score out of 100 combining
-              health facility availability, services offered, ownership
-              concentration, and population pressure. Higher scores signal
-              larger structural gaps.
+              Each of Kenya&apos;s 47 counties gets a score out of 100 across{" "}
+              <strong className="font-semibold text-slate-900">
+                9,531 facilities listed as operational
+              </strong>{" "}
+              in the undated legacy KMFL extract (excluding 952 non-operational
+              rows: 527 Not-Operational, 401 Pending Opening, and 24 Unknown),
+              paired with 2019 KNBS census population figures. Higher scores
+              signal larger structural gaps; the static extract is not live
+              field verification.
             </p>
           </div>
 
@@ -94,8 +114,9 @@ export default function PriorityMethodologyModal({ onClose }) {
               Facility shortage (40% weight · 50% in core mode)
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              Checks how many health facilities, government facilities, and HIV
-              (ART) sites serve every 100,000 people in the county.
+              Checks how many facilities listed as operational (all ownership
+              types, public, and HIV/ART sites) serve every 100,000 people using
+              2019 KNBS census population figures.
             </p>
           </div>
 
@@ -104,9 +125,9 @@ export default function PriorityMethodologyModal({ onClose }) {
               Missing services (30% weight · 37.5% in core mode)
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              Measures whether existing health facilities offer family planning,
-              inpatient care, home-based care, child care (C-IMCI), and HIV care
-              (ART).
+              Measures whether facilities listed as operational report family
+              planning, inpatient care, home-based care, child care (C-IMCI),
+              and HIV care (ART).
             </p>
           </div>
 
@@ -115,11 +136,12 @@ export default function PriorityMethodologyModal({ onClose }) {
               Single-owner reliance (20% weight · excluded in core mode)
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              Flags counties where almost all facilities belong to one group
-              (for example, Bomet is 86% government-run, adding 20 of its 80.1
-              standard points). Because relying on public facilities is not
-              always a direct health need, use the toggle on the table to
-              compare rankings without it.
+              Flags counties where almost all facilities listed as operational
+              belong to one group (for example, {stdTopName} is{" "}
+              {stdTopPublicPct}% government-run, adding {stdTopOwnerPts} of its{" "}
+              {stdTopScore} standard points). Because relying on public
+              facilities is not always a direct health need, use the toggle on
+              the table to compare rankings without it.
             </p>
           </div>
 
@@ -139,11 +161,12 @@ export default function PriorityMethodologyModal({ onClose }) {
             Why two ranking views are offered
           </p>
           <p className="mt-2 text-sm leading-6 text-teal-950">
-            In the <strong>Standard index</strong>, Bomet ranks #1 (80.1)
-            partly because 20 points come from its 86% reliance on government
-            facilities. Switching to <strong>Core access &amp; services</strong>{" "}
-            removes ownership reliance and re-weights the remaining three
-            factors, moving Mandera to #1 (85.3) due to extreme facility
+            In the <strong>Standard index</strong>, {stdTopName} ranks #1 (
+            {stdTopScore}) partly because {stdTopOwnerPts} points come from its{" "}
+            {stdTopPublicPct}% reliance on government facilities. Switching to{" "}
+            <strong>Core access &amp; services</strong> removes ownership
+            reliance and re-weights the remaining three factors, moving{" "}
+            {coreTopName} to #1 ({coreTopScore}) due to severe facility
             shortages and missing services.
           </p>
         </div>
@@ -154,16 +177,19 @@ export default function PriorityMethodologyModal({ onClose }) {
           </p>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-700">
             <li>
-              It does not measure medicine stockouts, doctor or nurse staffing,
+              &ldquo;Urgent&rdquo; does not include KDHS 2022 health-need data,
+              medicine stock, staffing, affordability, patient utilization,
               equipment uptime, or clinical quality of care.
             </li>
             <li>
-              Health facilities include dispensaries, clinics, health centres,
-              and hospitals, all weighted equally as 1 facility.
+              Counts come from an undated legacy KMFL extract (not live
+              verification) paired with 2019 KNBS population figures; 952
+              non-operational rows are excluded by default.
             </li>
             <li>
-              It does not replace local community knowledge, road travel time,
-              or county budget realities.
+              Facilities include dispensaries, clinics, health centres, and
+              hospitals (all ownership types), all weighted equally as 1
+              facility, and do not reflect travel time or county budgets.
             </li>
           </ul>
         </div>

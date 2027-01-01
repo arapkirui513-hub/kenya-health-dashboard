@@ -162,9 +162,13 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                   Counties Needing Attention First
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Each county is scored out of 100 across health facility
-                  shortages, missing services, and population demand. Higher
-                  scores mean more urgent need.
+                  Each county is scored out of 100 across{" "}
+                  <strong className="font-semibold text-slate-800">
+                    9,531 facilities listed as operational
+                  </strong>{" "}
+                  (excluding 952 non-operational rows: 527 Not-Operational, 401
+                  Pending Opening, 24 Unknown; static legacy snapshot, not live
+                  verification). Higher scores signal wider structural gaps.
                 </p>
               </div>
 
@@ -176,6 +180,14 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                 How scores work
               </button>
             </div>
+
+            <p className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs leading-5 text-slate-700">
+              <strong className="font-semibold text-slate-900">Scope:</strong>{" "}
+              Undated legacy KMFL extract (all ownership types, listed as
+              operational) paired with 2019 KNBS population figures;
+              &ldquo;Urgent&rdquo; does not include KDHS 2022 health-need data,
+              medicine stock, staffing, affordability, or patient utilization.
+            </p>
 
             {/* Sensitivity toggle addressing single-owner reliance */}
             <div className="rounded-2xl border border-stone-200 bg-white p-3.5 sm:p-4">
@@ -237,8 +249,13 @@ function PriorityIndexSection({ onSelectCountyFacilities }) {
                     <strong className="font-semibold text-slate-900">
                       Why Bomet is #1:
                     </strong>{" "}
-                    20 of Bomet&apos;s 80.1 points come from relying heavily on
-                    government facilities (86% public). Switch to{" "}
+                    {Number(bometInActive?.ownership_points ?? 20).toFixed(0)} of
+                    Bomet&apos;s {formatScore(bometInActive?.active_score)} points
+                    come from relying heavily on government facilities (
+                    {Math.round(
+                      Number(bometInActive?.input_metrics?.public_share ?? 86)
+                    )}
+                    % public among facilities listed as operational). Switch to{" "}
                     <em>Core access &amp; services only</em> to test the ranking
                     with owner mix shown as context only.
                   </>

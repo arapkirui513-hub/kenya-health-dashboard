@@ -117,16 +117,79 @@ class DbtParityTests(unittest.TestCase):
         mart = self._query_by_county("mart_planning_priority")
         self.assertEqual(len(mart), 47)
 
-        for item in data_loader.get_planning_priority_index():
+        python_items = data_loader.get_planning_priority_index()
+        self.assertEqual(len(python_items), 47)
+
+        # Confirm strict Operational-only filtering (9,531 rows; 952 excluded)
+        self.assertEqual(
+            sum(item["input_metrics"]["operational_facilities"] for item in python_items),
+            9531,
+        )
+        self.assertEqual(
+            sum(row["operational_facilities"] for row in mart.values()),
+            9531,
+        )
+
+        # Confirm Urgent (5) / Medium (38) / Lower (4) and exact Urgent five
+        tier_counts = {"High": 0, "Medium": 0, "Low": 0}
+        for item in python_items:
+            tier_counts[item["priority_level"]] += 1
+        self.assertEqual(tier_counts, {"High": 5, "Medium": 38, "Low": 4})
+        self.assertEqual(
+            [item["county"] for item in python_items if item["priority_level"] == "High"],
+            ["Bomet", "Mombasa", "Kiambu", "Mandera", "Trans Nzoia"],
+        )
+
+        for rank, item in enumerate(python_items, start=1):
             county = normalize_county_name(item["county"])
             row = mart[county]
             with self.subTest(county=county):
+                self.assertEqual(row["national_rank"], rank)
                 self.assertEqual(row["priority_level"], item["priority_level"])
+                self.assertEqual(
+                    row["operational_facilities"],
+                    item["input_metrics"]["operational_facilities"],
+                )
                 self.assertAlmostEqual(
                     row["priority_score"], item["priority_score"], delta=0.02
                 )
                 for field, value in item["component_scores"].items():
                     self.assertAlmostEqual(row[field], value, delta=0.02)
+                self.assertAlmostEqual(
+                    row["facilities_per_100k_population"],
+                    item["input_metrics"]["facilities_per_100k"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["public_facilities_per_100k_population"],
+                    item["input_metrics"]["public_facilities_per_100k"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["art_facilities_per_100k_population"],
+                    item["input_metrics"]["art_facilities_per_100k"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["coverage_score"],
+                    item["input_metrics"]["coverage_score"],
+                    delta=0.11,
+                )
+                self.assertAlmostEqual(
+                    row["public_share_pct"],
+                    item["input_metrics"]["public_share"],
+                    delta=0.02,
+                )
+                self.assertAlmostEqual(
+                    row["private_share_pct"],
+                    item["input_metrics"]["private_share"],
+                    delta=0.02,
+                )
+                self.assertAlmostEqual(
+                    row["faith_ngo_share_pct"],
+                    item["input_metrics"]["faith_ngo_share"],
+                    delta=0.02,
+                )
 
     def test_need_access_gap_index_parity(self):
         mart = self._query_by_county("mart_need_access_gap")

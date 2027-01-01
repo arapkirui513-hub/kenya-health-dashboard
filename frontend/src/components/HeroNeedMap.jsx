@@ -206,13 +206,21 @@ export default function HeroNeedMap({ rankedCounties, onSelectCounty }) {
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            {activeDensity
+            {activeCounty.input_metrics?.facilities_per_100k !== undefined
               ? `${Number(
-                  activeDensity.facilities_per_100k_population
-                ).toFixed(1)} facilities per 100k people (${Number(
-                  activeDensity.total_facilities
-                ).toLocaleString()} total)`
-              : "Click county to view facility and service breakdown."}
+                  activeCounty.input_metrics.facilities_per_100k
+                ).toFixed(1)} per 100k people (${Number(
+                  activeCounty.input_metrics.operational_facilities ??
+                    activeDensity?.total_facilities ??
+                    0
+                ).toLocaleString()} listed as operational)`
+              : activeDensity
+                ? `${Number(
+                    activeDensity.facilities_per_100k_population
+                  ).toFixed(1)} facilities per 100k people (${Number(
+                    activeDensity.total_facilities
+                  ).toLocaleString()} total)`
+                : "Click county to view facility and service breakdown."}
           </p>
         </div>
       ) : null}

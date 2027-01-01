@@ -1,51 +1,54 @@
 [
   {
     "component_scores": {
-      "access_risk": 75.13,
+      "access_risk": 83.68,
       "ownership_risk": 100,
       "population_pressure": 52.61,
-      "service_risk": 82.6
+      "service_risk": 80.9
     },
     "county": "Bomet",
     "input_metrics": {
       "art_facilities_per_100k": 0.57,
-      "coverage_score": 17.4,
-      "facilities_per_100k": 16.33,
-      "faith_ngo_share": 4.9,
+      "coverage_score": 19.1,
+      "facilities_per_100k": 14.73,
+      "faith_ngo_share": 4.65,
+      "operational_facilities": 129,
       "population_2019": 875689,
       "population_density": 349.286947487,
-      "private_share": 9.09,
-      "public_facilities_per_100k": 14.05,
-      "public_share": 86.01
+      "private_share": 9.3,
+      "public_facilities_per_100k": 12.68,
+      "public_share": 86.05
     },
     "priority_level": "High",
-    "priority_score": 80.09,
+    "priority_score": 83.0,
     "reason_flags": [
+      "Facilities per 100k below critical threshold",
       "High public-sector dependence",
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 54.45,
-      "ownership_risk": 95.0,
+      "access_risk": 56.38,
+      "ownership_risk": 96.49,
       "population_pressure": 87.39,
-      "service_risk": 82.7
+      "service_risk": 82.6
     },
     "county": "Mombasa",
     "input_metrics": {
       "art_facilities_per_100k": 1.82,
-      "coverage_score": 17.3,
-      "facilities_per_100k": 26.48,
-      "faith_ngo_share": 8.44,
+      "coverage_score": 17.4,
+      "facilities_per_100k": 25.9,
+      "faith_ngo_share": 8.31,
+      "operational_facilities": 313,
       "population_2019": 1208333,
       "population_density": 5495.008378488,
-      "private_share": 73.75,
-      "public_facilities_per_100k": 4.63,
-      "public_share": 17.5
+      "private_share": 74.12,
+      "public_facilities_per_100k": 4.47,
+      "public_share": 17.25
     },
     "priority_level": "High",
-    "priority_score": 74.33,
+    "priority_score": 75.37,
     "reason_flags": [
       "High service risk from low coverage score",
       "Public facilities per 100k below minimum planning threshold"
@@ -53,25 +56,26 @@
   },
   {
     "component_scores": {
-      "access_risk": 75.88,
-      "ownership_risk": 36.04,
+      "access_risk": 79.65,
+      "ownership_risk": 37.16,
       "population_pressure": 95.22,
-      "service_risk": 82.9
+      "service_risk": 82.5
     },
     "county": "Kiambu",
     "input_metrics": {
-      "art_facilities_per_100k": 1.12,
-      "coverage_score": 17.1,
-      "facilities_per_100k": 20.89,
-      "faith_ngo_share": 17.03,
+      "art_facilities_per_100k": 1.08,
+      "coverage_score": 17.5,
+      "facilities_per_100k": 19.81,
+      "faith_ngo_share": 17.33,
+      "operational_facilities": 479,
       "population_2019": 2417735,
       "population_density": 952.352842719,
-      "private_share": 59.01,
-      "public_facilities_per_100k": 4.72,
-      "public_share": 22.57
+      "private_share": 59.29,
+      "public_facilities_per_100k": 4.38,
+      "public_share": 22.13
     },
     "priority_level": "High",
-    "priority_score": 71.95,
+    "priority_score": 73.56,
     "reason_flags": [
       "High service risk from low coverage score",
       "Public facilities per 100k below minimum planning threshold"
@@ -80,24 +84,25 @@
   {
     "component_scores": {
       "access_risk": 98.16,
-      "ownership_risk": 17.47,
+      "ownership_risk": 14.05,
       "population_pressure": 33.92,
-      "service_risk": 85.3
+      "service_risk": 83.0
     },
     "county": "Mandera",
     "input_metrics": {
       "art_facilities_per_100k": 0.46,
-      "coverage_score": 14.7,
-      "facilities_per_100k": 10.03,
-      "faith_ngo_share": 1.15,
+      "coverage_score": 17.0,
+      "facilities_per_100k": 8.53,
+      "faith_ngo_share": 0,
+      "operational_facilities": 74,
       "population_2019": 867457,
       "population_density": 33.438129411,
-      "private_share": 34.48,
-      "public_facilities_per_100k": 6.46,
-      "public_share": 64.37
+      "private_share": 36.49,
+      "public_facilities_per_100k": 5.42,
+      "public_share": 63.51
     },
     "priority_level": "High",
-    "priority_score": 71.74,
+    "priority_score": 70.37,
     "reason_flags": [
       "Facilities per 100k below critical threshold",
       "High service risk from low coverage score",
@@ -106,76 +111,79 @@
   },
   {
     "component_scores": {
-      "access_risk": 86.73,
-      "ownership_risk": 41.36,
-      "population_pressure": 62.17,
-      "service_risk": 70.5
+      "access_risk": 97.0,
+      "ownership_risk": 12.08,
+      "population_pressure": 63.92,
+      "service_risk": 74.7
     },
-    "county": "Busia",
+    "county": "Trans Nzoia",
     "input_metrics": {
-      "art_facilities_per_100k": 2.35,
-      "coverage_score": 29.5,
-      "facilities_per_100k": 13.2,
-      "faith_ngo_share": 15.25,
-      "population_2019": 893681,
-      "population_density": 525.761629152,
-      "private_share": 14.41,
-      "public_facilities_per_100k": 9.29,
-      "public_share": 70.34
+      "art_facilities_per_100k": 0.71,
+      "coverage_score": 25.3,
+      "facilities_per_100k": 15.05,
+      "faith_ngo_share": 12.75,
+      "operational_facilities": 149,
+      "population_2019": 990341,
+      "population_density": 396.902545747,
+      "private_share": 53.02,
+      "public_facilities_per_100k": 5.15,
+      "public_share": 34.23
     },
     "priority_level": "High",
-    "priority_score": 70.33,
+    "priority_score": 70.02,
     "reason_flags": [
-      "Facilities per 100k below critical threshold",
-      "High service risk from low coverage score"
+      "High service risk from low coverage score",
+      "Public facilities per 100k below minimum planning threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 91.16,
-      "ownership_risk": 34.56,
+      "access_risk": 92.12,
+      "ownership_risk": 36.54,
       "population_pressure": 86.96,
-      "service_risk": 57.9
+      "service_risk": 57.0
     },
     "county": "Kisii",
     "input_metrics": {
       "art_facilities_per_100k": 1.34,
-      "coverage_score": 42.1,
-      "facilities_per_100k": 13.34,
-      "faith_ngo_share": 12.43,
+      "coverage_score": 43.0,
+      "facilities_per_100k": 12.79,
+      "faith_ngo_share": 12.96,
+      "operational_facilities": 162,
       "population_2019": 1266860,
       "population_density": 957.36610377,
-      "private_share": 18.34,
-      "public_facilities_per_100k": 9.16,
-      "public_share": 68.64
+      "private_share": 17.9,
+      "public_facilities_per_100k": 8.84,
+      "public_share": 69.14
     },
     "priority_level": "Medium",
-    "priority_score": 69.44,
+    "priority_score": 69.95,
     "reason_flags": [
       "Facilities per 100k below critical threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 95.32,
-      "ownership_risk": 7.79,
-      "population_pressure": 63.92,
-      "service_risk": 75.3
+      "access_risk": 70.64,
+      "ownership_risk": 39.3,
+      "population_pressure": 100,
+      "service_risk": 78.5
     },
-    "county": "Trans Nzoia",
+    "county": "Nairobi",
     "input_metrics": {
-      "art_facilities_per_100k": 0.71,
-      "coverage_score": 24.7,
-      "facilities_per_100k": 15.55,
-      "faith_ngo_share": 12.99,
-      "population_2019": 990341,
-      "population_density": 396.902545747,
-      "private_share": 51.95,
-      "public_facilities_per_100k": 5.45,
-      "public_share": 35.06
+      "art_facilities_per_100k": 2.48,
+      "coverage_score": 21.5,
+      "facilities_per_100k": 20.83,
+      "faith_ngo_share": 22.93,
+      "operational_facilities": 916,
+      "population_2019": 4397073,
+      "population_density": 6246.995450368,
+      "private_share": 59.83,
+      "public_facilities_per_100k": 3.21,
+      "public_share": 15.39
     },
     "priority_level": "Medium",
-    "priority_score": 68.67,
+    "priority_score": 69.67,
     "reason_flags": [
       "High service risk from low coverage score",
       "Public facilities per 100k below minimum planning threshold"
@@ -183,28 +191,28 @@
   },
   {
     "component_scores": {
-      "access_risk": 68.75,
-      "ownership_risk": 37.19,
-      "population_pressure": 100,
-      "service_risk": 78.6
+      "access_risk": 90.09,
+      "ownership_risk": 32.9,
+      "population_pressure": 62.17,
+      "service_risk": 68.0
     },
-    "county": "Nairobi",
+    "county": "Busia",
     "input_metrics": {
-      "art_facilities_per_100k": 2.48,
-      "coverage_score": 21.4,
-      "facilities_per_100k": 21.4,
-      "faith_ngo_share": 23.38,
-      "population_2019": 4397073,
-      "population_density": 6246.995450368,
-      "private_share": 59.3,
-      "public_facilities_per_100k": 3.32,
-      "public_share": 15.52
+      "art_facilities_per_100k": 2.35,
+      "coverage_score": 32.0,
+      "facilities_per_100k": 11.97,
+      "faith_ngo_share": 15.89,
+      "operational_facilities": 107,
+      "population_2019": 893681,
+      "population_density": 525.761629152,
+      "private_share": 15.89,
+      "public_facilities_per_100k": 8.17,
+      "public_share": 68.22
     },
     "priority_level": "Medium",
-    "priority_score": 68.52,
+    "priority_score": 69.23,
     "reason_flags": [
-      "High service risk from low coverage score",
-      "Public facilities per 100k below minimum planning threshold"
+      "Facilities per 100k below critical threshold"
     ]
   },
   {
@@ -212,494 +220,591 @@
       "access_risk": 94.96,
       "ownership_risk": 0,
       "population_pressure": 87.82,
-      "service_risk": 70.4
+      "service_risk": 68.5
     },
     "county": "Bungoma",
     "input_metrics": {
       "art_facilities_per_100k": 1.26,
-      "coverage_score": 29.6,
-      "facilities_per_100k": 11.01,
-      "faith_ngo_share": 13.04,
+      "coverage_score": 31.5,
+      "facilities_per_100k": 9.94,
+      "faith_ngo_share": 12.65,
+      "operational_facilities": 166,
       "population_2019": 1670570,
       "population_density": 552.448499622,
-      "private_share": 29.35,
-      "public_facilities_per_100k": 6.29,
-      "public_share": 57.07
+      "private_share": 28.31,
+      "public_facilities_per_100k": 5.81,
+      "public_share": 58.43
     },
     "priority_level": "Medium",
-    "priority_score": 67.89,
+    "priority_score": 67.32,
     "reason_flags": [
       "Facilities per 100k below critical threshold",
-      "High service risk from low coverage score",
       "Public facilities per 100k below minimum planning threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 89.95,
-      "ownership_risk": 0,
-      "population_pressure": 90.87,
-      "service_risk": 68.7
-    },
-    "county": "Kakamega",
-    "input_metrics": {
-      "art_facilities_per_100k": 2.25,
-      "coverage_score": 31.3,
-      "facilities_per_100k": 14.99,
-      "faith_ngo_share": 10.71,
-      "population_2019": 1867579,
-      "population_density": 619.095768904,
-      "private_share": 32.14,
-      "public_facilities_per_100k": 8.35,
-      "public_share": 55.71
-    },
-    "priority_level": "Medium",
-    "priority_score": 65.68,
-    "reason_flags": [
-      "Facilities per 100k below critical threshold"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 87.99,
-      "ownership_risk": 0,
-      "population_pressure": 71.3,
-      "service_risk": 71.2
-    },
-    "county": "Uasin Gishu",
-    "input_metrics": {
-      "art_facilities_per_100k": 0.77,
-      "coverage_score": 28.8,
-      "facilities_per_100k": 16.68,
-      "faith_ngo_share": 16.49,
-      "population_2019": 1163186,
-      "population_density": 342.253111303,
-      "private_share": 28.87,
-      "public_facilities_per_100k": 9.11,
-      "public_share": 54.64
-    },
-    "priority_level": "Medium",
-    "priority_score": 63.69,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 79.69,
-      "ownership_risk": 14.55,
-      "population_pressure": 57.83,
-      "service_risk": 73.0
-    },
-    "county": "Narok",
-    "input_metrics": {
-      "art_facilities_per_100k": 3.45,
-      "coverage_score": 27.0,
-      "facilities_per_100k": 15.37,
-      "faith_ngo_share": 24.16,
-      "population_2019": 1157873,
-      "population_density": 64.571357504,
-      "private_share": 11.24,
-      "public_facilities_per_100k": 9.76,
-      "public_share": 63.48
-    },
-    "priority_level": "Medium",
-    "priority_score": 62.47,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 89.85,
-      "ownership_risk": 5.16,
-      "population_pressure": 38.69,
-      "service_risk": 68.4
-    },
-    "county": "Kwale",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.96,
-      "coverage_score": 31.6,
-      "facilities_per_100k": 14.31,
-      "faith_ngo_share": 7.26,
-      "population_2019": 866820,
-      "population_density": 105.022557514,
-      "private_share": 27.42,
-      "public_facilities_per_100k": 8.77,
-      "public_share": 61.29
-    },
-    "priority_level": "Medium",
-    "priority_score": 61.36,
-    "reason_flags": [
-      "Facilities per 100k below critical threshold"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 81.8,
-      "ownership_risk": 0,
-      "population_pressure": 66.96,
-      "service_risk": 72.7
-    },
-    "county": "Kilifi",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.86,
-      "coverage_score": 27.3,
-      "facilities_per_100k": 18.23,
-      "faith_ngo_share": 9.06,
-      "population_2019": 1453787,
-      "population_density": 115.809472306,
-      "private_share": 49.43,
-      "public_facilities_per_100k": 7.08,
-      "public_share": 38.87
-    },
-    "priority_level": "Medium",
-    "priority_score": 61.23,
-    "reason_flags": [
-      "High service risk from low coverage score",
-      "Public facilities per 100k below minimum planning threshold"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 71.86,
-      "ownership_risk": 18.53,
+      "access_risk": 86.05,
+      "ownership_risk": 28.97,
       "population_pressure": 35.22,
-      "service_risk": 80.0
+      "service_risk": 77.7
     },
     "county": "Turkana",
     "input_metrics": {
       "art_facilities_per_100k": 2.16,
-      "coverage_score": 20.0,
-      "facilities_per_100k": 18.34,
-      "faith_ngo_share": 25.29,
+      "coverage_score": 22.3,
+      "facilities_per_100k": 15.64,
+      "faith_ngo_share": 28.28,
+      "operational_facilities": 145,
       "population_2019": 926976,
       "population_density": 13.585434764,
-      "private_share": 14.12,
-      "public_facilities_per_100k": 10.79,
-      "public_share": 58.82
+      "private_share": 12.41,
+      "public_facilities_per_100k": 9.06,
+      "public_share": 57.93
     },
     "priority_level": "Medium",
-    "priority_score": 59.97,
+    "priority_score": 67.05,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 64.25,
-      "ownership_risk": 30.06,
+      "access_risk": 95.2,
+      "ownership_risk": 0,
+      "population_pressure": 71.3,
+      "service_risk": 69.2
+    },
+    "county": "Uasin Gishu",
+    "input_metrics": {
+      "art_facilities_per_100k": 0.77,
+      "coverage_score": 30.8,
+      "facilities_per_100k": 15.13,
+      "faith_ngo_share": 17.61,
+      "operational_facilities": 176,
+      "population_2019": 1163186,
+      "population_density": 342.253111303,
+      "private_share": 26.7,
+      "public_facilities_per_100k": 8.43,
+      "public_share": 55.68
+    },
+    "priority_level": "Medium",
+    "priority_score": 65.97,
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "access_risk": 83.9,
+      "ownership_risk": 26.67,
       "population_pressure": 25.66,
-      "service_risk": 82.8
+      "service_risk": 79.5
     },
     "county": "Wajir",
     "input_metrics": {
       "art_facilities_per_100k": 0.51,
-      "coverage_score": 17.2,
-      "facilities_per_100k": 20.1,
-      "faith_ngo_share": 1.27,
+      "coverage_score": 20.5,
+      "facilities_per_100k": 16.51,
+      "faith_ngo_share": 1.55,
+      "operational_facilities": 129,
       "population_2019": 781263,
       "population_density": 13.76097435,
-      "private_share": 31.21,
-      "public_facilities_per_100k": 13.57,
-      "public_share": 67.52
+      "private_share": 31.78,
+      "public_facilities_per_100k": 11.01,
+      "public_share": 66.67
     },
     "priority_level": "Medium",
-    "priority_score": 59.12,
+    "priority_score": 65.31,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 75.96,
+      "access_risk": 91.0,
       "ownership_risk": 0,
-      "population_pressure": 80.0,
-      "service_risk": 66.5
+      "population_pressure": 90.87,
+      "service_risk": 65.9
     },
-    "county": "Nakuru",
+    "county": "Kakamega",
     "input_metrics": {
-      "art_facilities_per_100k": 1.71,
-      "coverage_score": 33.5,
-      "facilities_per_100k": 20.16,
-      "faith_ngo_share": 16.06,
-      "population_2019": 2162202,
-      "population_density": 288.105164241,
-      "private_share": 46.1,
-      "public_facilities_per_100k": 7.58,
-      "public_share": 37.61
+      "art_facilities_per_100k": 2.25,
+      "coverage_score": 34.1,
+      "facilities_per_100k": 13.55,
+      "faith_ngo_share": 11.46,
+      "operational_facilities": 253,
+      "population_2019": 1867579,
+      "population_density": 619.095768904,
+      "private_share": 31.62,
+      "public_facilities_per_100k": 7.5,
+      "public_share": 55.34
     },
     "priority_level": "Medium",
-    "priority_score": 58.33,
+    "priority_score": 65.26,
     "reason_flags": [
+      "Facilities per 100k below critical threshold",
       "Public facilities per 100k below minimum planning threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 72.53,
+      "access_risk": 86.11,
+      "ownership_risk": 20.91,
+      "population_pressure": 57.83,
+      "service_risk": 69.1
+    },
+    "county": "Narok",
+    "input_metrics": {
+      "art_facilities_per_100k": 3.45,
+      "coverage_score": 30.9,
+      "facilities_per_100k": 13.3,
+      "faith_ngo_share": 25.97,
+      "operational_facilities": 154,
+      "population_2019": 1157873,
+      "population_density": 64.571357504,
+      "private_share": 12.99,
+      "public_facilities_per_100k": 8.03,
+      "public_share": 60.39
+    },
+    "priority_level": "Medium",
+    "priority_score": 65.14,
+    "reason_flags": [
+      "Facilities per 100k below critical threshold"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 86.86,
+      "ownership_risk": 0,
+      "population_pressure": 66.96,
+      "service_risk": 70.5
+    },
+    "county": "Kilifi",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.86,
+      "coverage_score": 29.5,
+      "facilities_per_100k": 16.71,
+      "faith_ngo_share": 9.47,
+      "operational_facilities": 243,
+      "population_2019": 1453787,
+      "population_density": 115.809472306,
+      "private_share": 48.15,
+      "public_facilities_per_100k": 6.67,
+      "public_share": 39.92
+    },
+    "priority_level": "Medium",
+    "priority_score": 62.59,
+    "reason_flags": [
+      "High service risk from low coverage score",
+      "Public facilities per 100k below minimum planning threshold"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 85.76,
       "ownership_risk": 0,
       "population_pressure": 28.69,
-      "service_risk": 83.5
+      "service_risk": 81.4
     },
     "county": "Garissa",
     "input_metrics": {
       "art_facilities_per_100k": 0.83,
-      "coverage_score": 16.5,
-      "facilities_per_100k": 19.61,
-      "faith_ngo_share": 4.85,
+      "coverage_score": 18.6,
+      "facilities_per_100k": 17.35,
+      "faith_ngo_share": 5.48,
+      "operational_facilities": 146,
       "population_2019": 841353,
       "population_density": 18.799839856,
-      "private_share": 38.18,
-      "public_facilities_per_100k": 10.93,
-      "public_share": 55.76
+      "private_share": 41.78,
+      "public_facilities_per_100k": 9.03,
+      "public_share": 52.05
     },
     "priority_level": "Medium",
-    "priority_score": 56.93,
+    "priority_score": 61.59,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 85.04,
-      "ownership_risk": 0,
-      "population_pressure": 50.0,
-      "service_risk": 59.2
+      "access_risk": 55.64,
+      "ownership_risk": 31.28,
+      "population_pressure": 73.48,
+      "service_risk": 84.6
     },
-    "county": "Vihiga",
+    "county": "Meru",
     "input_metrics": {
-      "art_facilities_per_100k": 2.54,
-      "coverage_score": 40.8,
-      "facilities_per_100k": 16.44,
-      "faith_ngo_share": 15.46,
-      "population_2019": 590013,
-      "population_density": 1046.574167277,
-      "private_share": 37.11,
-      "public_facilities_per_100k": 7.8,
-      "public_share": 47.42
+      "art_facilities_per_100k": 0.84,
+      "coverage_score": 15.4,
+      "facilities_per_100k": 27.3,
+      "faith_ngo_share": 14.69,
+      "operational_facilities": 422,
+      "population_2019": 1545714,
+      "population_density": 220.377226592,
+      "private_share": 57.82,
+      "public_facilities_per_100k": 7.38,
+      "public_share": 27.01
     },
     "priority_level": "Medium",
-    "priority_score": 56.78,
+    "priority_score": 61.24,
+    "reason_flags": [
+      "High service risk from low coverage score",
+      "Public facilities per 100k below minimum planning threshold"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 91.92,
+      "ownership_risk": 1.38,
+      "population_pressure": 38.69,
+      "service_risk": 66.4
+    },
+    "county": "Kwale",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.96,
+      "coverage_score": 33.6,
+      "facilities_per_100k": 13.38,
+      "faith_ngo_share": 7.76,
+      "operational_facilities": 116,
+      "population_2019": 866820,
+      "population_density": 105.022557514,
+      "private_share": 28.45,
+      "public_facilities_per_100k": 8.08,
+      "public_share": 60.34
+    },
+    "priority_level": "Medium",
+    "priority_score": 60.83,
+    "reason_flags": [
+      "Facilities per 100k below critical threshold"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 74.86,
+      "ownership_risk": 26.67,
+      "population_pressure": 30.0,
+      "service_risk": 73.8
+    },
+    "county": "West Pokot",
+    "input_metrics": {
+      "art_facilities_per_100k": 0.32,
+      "coverage_score": 26.2,
+      "facilities_per_100k": 18.35,
+      "faith_ngo_share": 17.54,
+      "operational_facilities": 114,
+      "population_2019": 621241,
+      "population_density": 68.094039695,
+      "private_share": 14.04,
+      "public_facilities_per_100k": 12.23,
+      "public_share": 66.67
+    },
+    "priority_level": "Medium",
+    "priority_score": 60.42,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 81.5,
+      "ownership_risk": 0,
+      "population_pressure": 80.0,
+      "service_risk": 64.7
+    },
+    "county": "Nakuru",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.71,
+      "coverage_score": 35.3,
+      "facilities_per_100k": 18.5,
+      "faith_ngo_share": 16.5,
+      "operational_facilities": 400,
+      "population_2019": 2162202,
+      "population_density": 288.105164241,
+      "private_share": 47.5,
+      "public_facilities_per_100k": 6.61,
+      "public_share": 35.75
+    },
+    "priority_level": "Medium",
+    "priority_score": 60.01,
     "reason_flags": [
       "Public facilities per 100k below minimum planning threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 58.95,
-      "ownership_risk": 34.81,
-      "population_pressure": 30.0,
-      "service_risk": 76.8
+      "access_risk": 89.84,
+      "ownership_risk": 0,
+      "population_pressure": 50.0,
+      "service_risk": 55.5
     },
-    "county": "West Pokot",
+    "county": "Vihiga",
     "input_metrics": {
-      "art_facilities_per_100k": 0.32,
-      "coverage_score": 23.2,
-      "facilities_per_100k": 21.09,
-      "faith_ngo_share": 17.56,
-      "population_2019": 621241,
-      "population_density": 68.094039695,
-      "private_share": 12.21,
-      "public_facilities_per_100k": 14.49,
-      "public_share": 68.7
+      "art_facilities_per_100k": 2.54,
+      "coverage_score": 44.5,
+      "facilities_per_100k": 14.41,
+      "faith_ngo_share": 15.29,
+      "operational_facilities": 85,
+      "population_2019": 590013,
+      "population_density": 1046.574167277,
+      "private_share": 35.29,
+      "public_facilities_per_100k": 7.12,
+      "public_share": 49.41
     },
     "priority_level": "Medium",
-    "priority_score": 56.58,
+    "priority_score": 57.59,
     "reason_flags": [
-      "High service risk from low coverage score"
+      "Facilities per 100k below critical threshold",
+      "Public facilities per 100k below minimum planning threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 49.0,
-      "ownership_risk": 33.87,
+      "access_risk": 54.09,
+      "ownership_risk": 33.33,
       "population_pressure": 50.0,
-      "service_risk": 81.1
+      "service_risk": 80.8
     },
     "county": "Kajiado",
     "input_metrics": {
       "art_facilities_per_100k": 1.61,
-      "coverage_score": 18.9,
-      "facilities_per_100k": 28.0,
-      "faith_ngo_share": 11.18,
+      "coverage_score": 19.2,
+      "facilities_per_100k": 26.84,
+      "faith_ngo_share": 11.67,
+      "operational_facilities": 300,
       "population_2019": 1117840,
       "population_density": 51.110171177,
-      "private_share": 58.47,
-      "public_facilities_per_100k": 8.41,
-      "public_share": 30.03
+      "private_share": 58.33,
+      "public_facilities_per_100k": 7.96,
+      "public_share": 29.67
     },
     "priority_level": "Medium",
-    "priority_score": 55.7,
+    "priority_score": 57.54,
     "reason_flags": [
-      "High service risk from low coverage score"
+      "High service risk from low coverage score",
+      "Public facilities per 100k below minimum planning threshold"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 45.95,
-      "ownership_risk": 20.26,
-      "population_pressure": 73.48,
-      "service_risk": 85.7
-    },
-    "county": "Meru",
-    "input_metrics": {
-      "art_facilities_per_100k": 0.84,
-      "coverage_score": 14.3,
-      "facilities_per_100k": 29.37,
-      "faith_ngo_share": 14.1,
-      "population_2019": 1545714,
-      "population_density": 220.377226592,
-      "private_share": 55.07,
-      "public_facilities_per_100k": 8.93,
-      "public_share": 30.4
-    },
-    "priority_level": "Medium",
-    "priority_score": 55.49,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 60.6,
-      "ownership_risk": 36.4,
+      "access_risk": 64.24,
+      "ownership_risk": 40.7,
       "population_pressure": 64.35,
-      "service_risk": 57.9
+      "service_risk": 56.7
     },
     "county": "Siaya",
     "input_metrics": {
-      "art_facilities_per_100k": 4.13,
-      "coverage_score": 42.1,
-      "facilities_per_100k": 17.92,
+      "art_facilities_per_100k": 4.03,
+      "coverage_score": 43.3,
+      "facilities_per_100k": 17.22,
       "faith_ngo_share": 14.04,
+      "operational_facilities": 171,
       "population_2019": 993183,
       "population_density": 392.603424114,
-      "private_share": 16.29,
-      "public_facilities_per_100k": 12.38,
-      "public_share": 69.1
+      "private_share": 15.2,
+      "public_facilities_per_100k": 12.08,
+      "public_share": 70.18
     },
     "priority_level": "Medium",
-    "priority_score": 55.33,
+    "priority_score": 57.28,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 66.71,
-      "ownership_risk": 0,
-      "population_pressure": 78.26,
-      "service_risk": 64.2
-    },
-    "county": "Kisumu",
-    "input_metrics": {
-      "art_facilities_per_100k": 4.24,
-      "coverage_score": 35.8,
-      "facilities_per_100k": 17.91,
-      "faith_ngo_share": 16.91,
-      "population_2019": 1155574,
-      "population_density": 554.116994894,
-      "private_share": 25.12,
-      "public_facilities_per_100k": 10.21,
-      "public_share": 57.0
-    },
-    "priority_level": "Medium",
-    "priority_score": 53.77,
-    "reason_flags": []
-  },
-  {
-    "component_scores": {
-      "access_risk": 18.07,
-      "ownership_risk": 93.83,
+      "access_risk": 25.4,
+      "ownership_risk": 98.21,
       "population_pressure": 24.34,
-      "service_risk": 83.1
+      "service_risk": 81.8
     },
     "county": "Elgeyo Marakwet",
     "input_metrics": {
       "art_facilities_per_100k": 1.1,
-      "coverage_score": 16.9,
-      "facilities_per_100k": 29.26,
-      "faith_ngo_share": 9.02,
+      "coverage_score": 18.2,
+      "facilities_per_100k": 27.06,
+      "faith_ngo_share": 9.76,
+      "operational_facilities": 123,
       "population_2019": 454480,
       "population_density": 149.891529495,
-      "private_share": 4.51,
-      "public_facilities_per_100k": 24.42,
-      "public_share": 83.46
+      "private_share": 4.88,
+      "public_facilities_per_100k": 22.88,
+      "public_share": 84.55
     },
     "priority_level": "Medium",
-    "priority_score": 53.36,
+    "priority_score": 56.78,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 50.68,
-      "ownership_risk": 49.23,
-      "population_pressure": 4.78,
-      "service_risk": 69.5
+      "access_risk": 65.94,
+      "ownership_risk": 0,
+      "population_pressure": 72.61,
+      "service_risk": 74.4
     },
-    "county": "Tana River",
+    "county": "Machakos",
     "input_metrics": {
-      "art_facilities_per_100k": 2.53,
-      "coverage_score": 30.5,
-      "facilities_per_100k": 20.57,
-      "faith_ngo_share": 15.38,
-      "population_2019": 315943,
-      "population_density": 8.335430299,
-      "private_share": 12.31,
-      "public_facilities_per_100k": 14.88,
-      "public_share": 72.31
+      "art_facilities_per_100k": 1.69,
+      "coverage_score": 25.6,
+      "facilities_per_100k": 21.59,
+      "faith_ngo_share": 10.1,
+      "operational_facilities": 307,
+      "population_2019": 1421932,
+      "population_density": 235.525677332,
+      "private_share": 43.97,
+      "public_facilities_per_100k": 9.78,
+      "public_share": 45.28
     },
     "priority_level": "Medium",
-    "priority_score": 51.45,
+    "priority_score": 55.96,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 68.36,
+      "ownership_risk": 0,
+      "population_pressure": 78.26,
+      "service_risk": 63.8
+    },
+    "county": "Kisumu",
+    "input_metrics": {
+      "art_facilities_per_100k": 4.24,
+      "coverage_score": 36.2,
+      "facilities_per_100k": 17.57,
+      "faith_ngo_share": 16.26,
+      "operational_facilities": 203,
+      "population_2019": 1155574,
+      "population_density": 554.116994894,
+      "private_share": 25.62,
+      "public_facilities_per_100k": 10.04,
+      "public_share": 57.14
+    },
+    "priority_level": "Medium",
+    "priority_score": 54.31,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 35.64,
-      "ownership_risk": 24.19,
-      "population_pressure": 45.22,
-      "service_risk": 87.9
+      "access_risk": 59.75,
+      "ownership_risk": 46.67,
+      "population_pressure": 4.78,
+      "service_risk": 67.0
     },
-    "county": "Kirinyaga",
+    "county": "Tana River",
     "input_metrics": {
-      "art_facilities_per_100k": 1.97,
-      "coverage_score": 12.1,
-      "facilities_per_100k": 40.63,
-      "faith_ngo_share": 18.95,
-      "population_2019": 610411,
-      "population_density": 412.911152727,
-      "private_share": 56.05,
-      "public_facilities_per_100k": 10.16,
-      "public_share": 25.0
+      "art_facilities_per_100k": 2.53,
+      "coverage_score": 33.0,
+      "facilities_per_100k": 18.99,
+      "faith_ngo_share": 15.0,
+      "operational_facilities": 60,
+      "population_2019": 315943,
+      "population_density": 8.335430299,
+      "private_share": 13.33,
+      "public_facilities_per_100k": 13.61,
+      "public_share": 71.67
     },
     "priority_level": "Medium",
-    "priority_score": 49.99,
+    "priority_score": 53.81,
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "access_risk": 62.25,
+      "ownership_risk": 4.32,
+      "population_pressure": 58.26,
+      "service_risk": 70.9
+    },
+    "county": "Kericho",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.44,
+      "coverage_score": 29.1,
+      "facilities_per_100k": 20.52,
+      "faith_ngo_share": 8.11,
+      "operational_facilities": 185,
+      "population_2019": 901777,
+      "population_density": 370.17416178,
+      "private_share": 23.78,
+      "public_facilities_per_100k": 12.53,
+      "public_share": 61.08
+    },
+    "priority_level": "Medium",
+    "priority_score": 52.86,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 57.36,
+      "access_risk": 73.12,
+      "ownership_risk": 1.42,
+      "population_pressure": 52.18,
+      "service_risk": 58.8
+    },
+    "county": "Nandi",
+    "input_metrics": {
+      "art_facilities_per_100k": 0.68,
+      "coverage_score": 41.2,
+      "facilities_per_100k": 19.08,
+      "faith_ngo_share": 10.06,
+      "operational_facilities": 169,
+      "population_2019": 885711,
+      "population_density": 310.841043189,
+      "private_share": 26.63,
+      "public_facilities_per_100k": 11.52,
+      "public_share": 60.36
+    },
+    "priority_level": "Medium",
+    "priority_score": 52.39,
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "access_risk": 57.96,
+      "ownership_risk": 0,
+      "population_pressure": 68.26,
+      "service_risk": 73.1
+    },
+    "county": "Murang'a",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.42,
+      "coverage_score": 26.9,
+      "facilities_per_100k": 23.66,
+      "faith_ngo_share": 14.0,
+      "operational_facilities": 250,
+      "population_2019": 1056640,
+      "population_density": 418.841675872,
+      "private_share": 40.8,
+      "public_facilities_per_100k": 10.5,
+      "public_share": 44.4
+    },
+    "priority_level": "Medium",
+    "priority_score": 51.94,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 59.38,
       "ownership_risk": 0,
       "population_pressure": 36.52,
-      "service_risk": 75.6
+      "service_risk": 75.4
     },
     "county": "Nyandarua",
     "input_metrics": {
       "art_facilities_per_100k": 1.57,
-      "coverage_score": 24.4,
-      "facilities_per_100k": 23.66,
-      "faith_ngo_share": 10.6,
+      "coverage_score": 24.6,
+      "facilities_per_100k": 23.34,
+      "faith_ngo_share": 10.74,
+      "operational_facilities": 149,
       "population_2019": 638289,
       "population_density": 194.259251373,
-      "private_share": 45.03,
-      "public_facilities_per_100k": 10.5,
-      "public_share": 44.37
+      "private_share": 45.64,
+      "public_facilities_per_100k": 10.18,
+      "public_share": 43.62
     },
     "priority_level": "Medium",
-    "priority_score": 49.28,
+    "priority_score": 50.02,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
@@ -707,458 +812,399 @@
   {
     "component_scores": {
       "access_risk": 17.6,
-      "ownership_risk": 87.43,
+      "ownership_risk": 96.95,
       "population_pressure": 30.87,
-      "service_risk": 71.8
+      "service_risk": 67.3
     },
     "county": "Baringo",
     "input_metrics": {
       "art_facilities_per_100k": 0.6,
-      "coverage_score": 28.2,
-      "facilities_per_100k": 35.54,
-      "faith_ngo_share": 5.91,
+      "coverage_score": 32.7,
+      "facilities_per_100k": 30.45,
+      "faith_ngo_share": 6.9,
+      "operational_facilities": 203,
       "population_2019": 666763,
       "population_density": 60.699675832,
-      "private_share": 7.59,
-      "public_facilities_per_100k": 29.1,
-      "public_share": 81.86
+      "private_share": 7.88,
+      "public_facilities_per_100k": 25.65,
+      "public_share": 84.24
     },
     "priority_level": "Medium",
-    "priority_score": 49.15,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 45.62,
-      "ownership_risk": 0,
-      "population_pressure": 72.61,
-      "service_risk": 77.0
-    },
-    "county": "Machakos",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.69,
-      "coverage_score": 23.0,
-      "facilities_per_100k": 26.3,
-      "faith_ngo_share": 10.7,
-      "population_2019": 1421932,
-      "population_density": 235.525677332,
-      "private_share": 45.72,
-      "public_facilities_per_100k": 11.32,
-      "public_share": 43.05
-    },
-    "priority_level": "Medium",
-    "priority_score": 48.61,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 46.35,
-      "ownership_risk": 0,
-      "population_pressure": 68.26,
-      "service_risk": 75.4
-    },
-    "county": "Murang'a",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.42,
-      "coverage_score": 24.6,
-      "facilities_per_100k": 26.88,
-      "faith_ngo_share": 14.08,
-      "population_2019": 1056640,
-      "population_density": 418.841675872,
-      "private_share": 44.72,
-      "public_facilities_per_100k": 10.79,
-      "public_share": 40.14
-    },
-    "priority_level": "Medium",
-    "priority_score": 47.99,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 48.73,
-      "ownership_risk": 3.06,
-      "population_pressure": 58.26,
-      "service_risk": 73.3
-    },
-    "county": "Kericho",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.44,
-      "coverage_score": 26.7,
-      "facilities_per_100k": 23.18,
-      "faith_ngo_share": 7.66,
-      "population_2019": 901777,
-      "population_density": 370.17416178,
-      "private_share": 21.53,
-      "public_facilities_per_100k": 14.08,
-      "public_share": 60.77
-    },
-    "priority_level": "Medium",
-    "priority_score": 47.92,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 43.08,
-      "ownership_risk": 16.07,
-      "population_pressure": 67.83,
-      "service_risk": 67.4
-    },
-    "county": "Homa Bay",
-    "input_metrics": {
-      "art_facilities_per_100k": 5.3,
-      "coverage_score": 32.6,
-      "facilities_per_100k": 21.11,
-      "faith_ngo_share": 20.08,
-      "population_2019": 1131950,
-      "population_density": 359.061255181,
-      "private_share": 14.64,
-      "public_facilities_per_100k": 13.52,
-      "public_share": 64.02
-    },
-    "priority_level": "Medium",
-    "priority_score": 47.45,
+    "priority_score": 49.71,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 21.44,
-      "ownership_risk": 46.36,
-      "population_pressure": 41.74,
-      "service_risk": 84.3
-    },
-    "county": "Nyeri",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.98,
-      "coverage_score": 15.7,
-      "facilities_per_100k": 59.67,
-      "faith_ngo_share": 11.04,
-      "population_2019": 759164,
-      "population_density": 228.321260745,
-      "private_share": 61.59,
-      "public_facilities_per_100k": 14.88,
-      "public_share": 24.94
-    },
-    "priority_level": "Medium",
-    "priority_score": 47.31,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 53.66,
-      "ownership_risk": 0.31,
+      "access_risk": 61.67,
+      "ownership_risk": 5.0,
       "population_pressure": 70.44,
-      "service_risk": 58.6
+      "service_risk": 56.4
     },
     "county": "Migori",
     "input_metrics": {
-      "art_facilities_per_100k": 4.57,
-      "coverage_score": 41.4,
-      "facilities_per_100k": 20.06,
-      "faith_ngo_share": 20.09,
+      "art_facilities_per_100k": 4.48,
+      "coverage_score": 43.6,
+      "facilities_per_100k": 18.81,
+      "faith_ngo_share": 21.43,
+      "operational_facilities": 210,
       "population_2019": 1116436,
       "population_density": 427.182991961,
-      "private_share": 20.98,
-      "public_facilities_per_100k": 11.73,
-      "public_share": 58.48
+      "private_share": 21.9,
+      "public_facilities_per_100k": 10.57,
+      "public_share": 56.19
     },
     "priority_level": "Medium",
-    "priority_score": 46.15,
+    "priority_score": 49.63,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 52.45,
-      "ownership_risk": 0,
-      "population_pressure": 52.18,
-      "service_risk": 65.8
+      "access_risk": 49.84,
+      "ownership_risk": 14.22,
+      "population_pressure": 67.83,
+      "service_risk": 66.4
     },
-    "county": "Nandi",
+    "county": "Homa Bay",
     "input_metrics": {
-      "art_facilities_per_100k": 0.68,
-      "coverage_score": 34.2,
-      "facilities_per_100k": 23.15,
-      "faith_ngo_share": 9.76,
-      "population_2019": 885711,
-      "population_density": 310.841043189,
-      "private_share": 22.44,
-      "public_facilities_per_100k": 13.89,
-      "public_share": 60.0
+      "art_facilities_per_100k": 5.04,
+      "coverage_score": 33.6,
+      "facilities_per_100k": 19.88,
+      "faith_ngo_share": 20.89,
+      "operational_facilities": 225,
+      "population_2019": 1131950,
+      "population_density": 359.061255181,
+      "private_share": 14.22,
+      "public_facilities_per_100k": 12.63,
+      "public_share": 63.56
     },
     "priority_level": "Medium",
-    "priority_score": 45.94,
+    "priority_score": 49.48,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 63.42,
-      "ownership_risk": 14.55,
+      "access_risk": 25.54,
+      "ownership_risk": 49.29,
+      "population_pressure": 41.74,
+      "service_risk": 83.6
+    },
+    "county": "Nyeri",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.84,
+      "coverage_score": 16.4,
+      "facilities_per_100k": 55.59,
+      "faith_ngo_share": 10.43,
+      "operational_facilities": 422,
+      "population_2019": 759164,
+      "population_density": 228.321260745,
+      "private_share": 62.32,
+      "public_facilities_per_100k": 13.7,
+      "public_share": 24.64
+    },
+    "priority_level": "Medium",
+    "priority_score": 49.33,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 37.11,
+      "ownership_risk": 10.05,
+      "population_pressure": 45.22,
+      "service_risk": 86.4
+    },
+    "county": "Kirinyaga",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.97,
+      "coverage_score": 13.6,
+      "facilities_per_100k": 35.88,
+      "faith_ngo_share": 20.55,
+      "operational_facilities": 219,
+      "population_2019": 610411,
+      "population_density": 412.911152727,
+      "private_share": 52.51,
+      "public_facilities_per_100k": 9.67,
+      "public_share": 26.94
+    },
+    "priority_level": "Medium",
+    "priority_score": 47.3,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 67.0,
+      "ownership_risk": 16.6,
       "population_pressure": 3.04,
-      "service_risk": 57.8
+      "service_risk": 56.2
     },
     "county": "Isiolo",
     "input_metrics": {
       "art_facilities_per_100k": 0.75,
-      "coverage_score": 42.2,
-      "facilities_per_100k": 20.52,
-      "faith_ngo_share": 20.0,
+      "coverage_score": 43.8,
+      "facilities_per_100k": 19.78,
+      "faith_ngo_share": 18.87,
+      "operational_facilities": 53,
       "population_2019": 268002,
       "population_density": 10.572409828,
-      "private_share": 9.09,
-      "public_facilities_per_100k": 13.06,
-      "public_share": 63.64
+      "private_share": 9.43,
+      "public_facilities_per_100k": 12.69,
+      "public_share": 64.15
     },
     "priority_level": "Medium",
-    "priority_score": 45.92,
+    "priority_score": 47.28,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 14.36,
-      "ownership_risk": 57.39,
-      "population_pressure": 51.74,
-      "service_risk": 78.4
-    },
-    "county": "Kitui",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.41,
-      "coverage_score": 21.6,
-      "facilities_per_100k": 37.05,
-      "faith_ngo_share": 6.89,
-      "population_2019": 1136187,
-      "population_density": 37.338209546,
-      "private_share": 18.05,
-      "public_facilities_per_100k": 27.55,
-      "public_share": 74.35
-    },
-    "priority_level": "Medium",
-    "priority_score": 45.92,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 47.38,
-      "ownership_risk": 11.43,
-      "population_pressure": 48.7,
-      "service_risk": 60.1
-    },
-    "county": "Nyamira",
-    "input_metrics": {
-      "art_facilities_per_100k": 1.49,
-      "coverage_score": 39.9,
-      "facilities_per_100k": 23.12,
-      "faith_ngo_share": 11.43,
-      "population_2019": 605576,
-      "population_density": 674.869952833,
-      "private_share": 25.71,
-      "public_facilities_per_100k": 14.53,
-      "public_share": 62.86
-    },
-    "priority_level": "Medium",
-    "priority_score": 44.14,
-    "reason_flags": []
-  },
-  {
-    "component_scores": {
-      "access_risk": 11.28,
-      "ownership_risk": 28.04,
+      "access_risk": 48.1,
+      "ownership_risk": 0,
       "population_pressure": 49.56,
-      "service_risk": 80.9
+      "service_risk": 75.4
     },
     "county": "Makueni",
     "input_metrics": {
       "art_facilities_per_100k": 2.63,
-      "coverage_score": 19.1,
-      "facilities_per_100k": 29.46,
-      "faith_ngo_share": 11.68,
+      "coverage_score": 24.6,
+      "facilities_per_100k": 22.68,
+      "faith_ngo_share": 14.73,
+      "operational_facilities": 224,
       "population_2019": 987653,
       "population_density": 120.789200546,
-      "private_share": 20.96,
-      "public_facilities_per_100k": 19.74,
-      "public_share": 67.01
+      "private_share": 26.34,
+      "public_facilities_per_100k": 13.26,
+      "public_share": 58.48
     },
-    "priority_level": "Low",
-    "priority_score": 39.35,
+    "priority_level": "Medium",
+    "priority_score": 46.82,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 36.04,
-      "ownership_risk": 13.91,
+      "access_risk": 58.88,
+      "ownership_risk": 0,
+      "population_pressure": 48.7,
+      "service_risk": 56.8
+    },
+    "county": "Nyamira",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.49,
+      "coverage_score": 43.2,
+      "facilities_per_100k": 21.3,
+      "faith_ngo_share": 12.4,
+      "operational_facilities": 129,
+      "population_2019": 605576,
+      "population_density": 674.869952833,
+      "private_share": 27.91,
+      "public_facilities_per_100k": 12.72,
+      "public_share": 59.69
+    },
+    "priority_level": "Medium",
+    "priority_score": 45.46,
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "access_risk": 18.73,
+      "ownership_risk": 38.53,
+      "population_pressure": 51.74,
+      "service_risk": 72.9
+    },
+    "county": "Kitui",
+    "input_metrics": {
+      "art_facilities_per_100k": 1.41,
+      "coverage_score": 27.1,
+      "facilities_per_100k": 28.69,
+      "faith_ngo_share": 7.36,
+      "operational_facilities": 326,
+      "population_2019": 1136187,
+      "population_density": 37.338209546,
+      "private_share": 22.39,
+      "public_facilities_per_100k": 19.98,
+      "public_share": 69.63
+    },
+    "priority_level": "Medium",
+    "priority_score": 42.24,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 47.78,
+      "ownership_risk": 5.28,
       "population_pressure": 9.13,
-      "service_risk": 69.0
+      "service_risk": 67.0
     },
     "county": "Marsabit",
     "input_metrics": {
       "art_facilities_per_100k": 1.74,
-      "coverage_score": 31.0,
-      "facilities_per_100k": 25.01,
-      "faith_ngo_share": 13.91,
+      "coverage_score": 33.0,
+      "facilities_per_100k": 23.05,
+      "faith_ngo_share": 15.09,
+      "operational_facilities": 106,
       "population_2019": 459785,
       "population_density": 6.480932464,
-      "private_share": 22.61,
-      "public_facilities_per_100k": 15.88,
-      "public_share": 63.48
+      "private_share": 23.58,
+      "public_facilities_per_100k": 14.14,
+      "public_share": 61.32
     },
-    "priority_level": "Low",
-    "priority_score": 38.81,
+    "priority_level": "Medium",
+    "priority_score": 41.18,
     "reason_flags": []
   },
   {
     "component_scores": {
-      "access_risk": 36.26,
+      "access_risk": 47.37,
       "ownership_risk": 0,
-      "population_pressure": 20.87,
-      "service_risk": 73.5
-    },
-    "county": "Laikipia",
-    "input_metrics": {
-      "art_facilities_per_100k": 4.82,
-      "coverage_score": 26.5,
-      "facilities_per_100k": 23.91,
-      "faith_ngo_share": 16.13,
-      "population_2019": 518560,
-      "population_density": 54.541394022,
-      "private_share": 29.84,
-      "public_facilities_per_100k": 12.92,
-      "public_share": 54.03
-    },
-    "priority_level": "Low",
-    "priority_score": 38.64,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 28.8,
-      "ownership_risk": 33.91,
-      "population_pressure": 11.31,
-      "service_risk": 58.3
-    },
-    "county": "Taita Taveta",
-    "input_metrics": {
-      "art_facilities_per_100k": 0.29,
-      "coverage_score": 41.7,
-      "facilities_per_100k": 27.01,
-      "faith_ngo_share": 8.7,
-      "population_2019": 340671,
-      "population_density": 19.861875384,
-      "private_share": 22.83,
-      "public_facilities_per_100k": 18.49,
-      "public_share": 68.48
-    },
-    "priority_level": "Low",
-    "priority_score": 36.92,
-    "reason_flags": []
-  },
-  {
-    "component_scores": {
-      "access_risk": 16.27,
-      "ownership_risk": 20.15,
-      "population_pressure": 23.91,
-      "service_risk": 71.7
-    },
-    "county": "Tharaka Nithi",
-    "input_metrics": {
-      "art_facilities_per_100k": 2.8,
-      "coverage_score": 28.3,
-      "facilities_per_100k": 33.57,
-      "faith_ngo_share": 25.76,
-      "population_2019": 393177,
-      "population_density": 153.323792957,
-      "private_share": 25.76,
-      "public_facilities_per_100k": 15.51,
-      "public_share": 46.21
-    },
-    "priority_level": "Low",
-    "priority_score": 34.44,
-    "reason_flags": [
-      "High service risk from low coverage score"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_risk": 12.28,
-      "ownership_risk": 19.79,
       "population_pressure": 6.96,
-      "service_risk": 78.1
+      "service_risk": 70.6
     },
     "county": "Samburu",
     "input_metrics": {
       "art_facilities_per_100k": 1.93,
-      "coverage_score": 21.9,
-      "facilities_per_100k": 31.26,
-      "faith_ngo_share": 14.43,
+      "coverage_score": 29.4,
+      "facilities_per_100k": 23.2,
+      "faith_ngo_share": 19.44,
+      "operational_facilities": 72,
       "population_2019": 310327,
       "population_density": 14.714633878,
-      "private_share": 20.62,
-      "public_facilities_per_100k": 20.3,
-      "public_share": 64.95
+      "private_share": 20.83,
+      "public_facilities_per_100k": 13.86,
+      "public_share": 59.72
     },
-    "priority_level": "Low",
-    "priority_score": 33.0,
+    "priority_level": "Medium",
+    "priority_score": 40.82,
     "reason_flags": [
       "High service risk from low coverage score"
     ]
   },
   {
     "component_scores": {
-      "access_risk": 21.38,
+      "access_risk": 42.41,
+      "ownership_risk": 0,
+      "population_pressure": 20.87,
+      "service_risk": 72.2
+    },
+    "county": "Laikipia",
+    "input_metrics": {
+      "art_facilities_per_100k": 4.82,
+      "coverage_score": 27.8,
+      "facilities_per_100k": 22.76,
+      "faith_ngo_share": 16.95,
+      "operational_facilities": 118,
+      "population_2019": 518560,
+      "population_density": 54.541394022,
+      "private_share": 29.66,
+      "public_facilities_per_100k": 12.15,
+      "public_share": 53.39
+    },
+    "priority_level": "Medium",
+    "priority_score": 40.71,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 35.75,
+      "ownership_risk": 31.26,
+      "population_pressure": 11.31,
+      "service_risk": 58.6
+    },
+    "county": "Taita Taveta",
+    "input_metrics": {
+      "art_facilities_per_100k": 0.29,
+      "coverage_score": 41.4,
+      "facilities_per_100k": 25.54,
+      "faith_ngo_share": 8.05,
+      "operational_facilities": 87,
+      "population_2019": 340671,
+      "population_density": 19.861875384,
+      "private_share": 24.14,
+      "public_facilities_per_100k": 17.32,
+      "public_share": 67.82
+    },
+    "priority_level": "Low",
+    "priority_score": 39.26,
+    "reason_flags": []
+  },
+  {
+    "component_scores": {
+      "access_risk": 17.77,
+      "ownership_risk": 20.23,
+      "population_pressure": 23.91,
+      "service_risk": 70.8
+    },
+    "county": "Tharaka Nithi",
+    "input_metrics": {
+      "art_facilities_per_100k": 2.8,
+      "coverage_score": 29.2,
+      "facilities_per_100k": 32.56,
+      "faith_ngo_share": 25.78,
+      "operational_facilities": 128,
+      "population_2019": 393177,
+      "population_density": 153.323792957,
+      "private_share": 25.78,
+      "public_facilities_per_100k": 15.01,
+      "public_share": 46.09
+    },
+    "priority_level": "Low",
+    "priority_score": 34.78,
+    "reason_flags": [
+      "High service risk from low coverage score"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_risk": 27.2,
       "ownership_risk": 0,
       "population_pressure": 33.48,
-      "service_risk": 66.3
+      "service_risk": 64.9
     },
     "county": "Embu",
     "input_metrics": {
       "art_facilities_per_100k": 2.46,
-      "coverage_score": 33.7,
-      "facilities_per_100k": 29.08,
-      "faith_ngo_share": 15.25,
+      "coverage_score": 35.1,
+      "facilities_per_100k": 27.93,
+      "faith_ngo_share": 15.88,
+      "operational_facilities": 170,
       "population_2019": 608599,
       "population_density": 215.763614158,
-      "private_share": 30.51,
-      "public_facilities_per_100k": 15.28,
-      "public_share": 52.54
+      "private_share": 30.0,
+      "public_facilities_per_100k": 14.62,
+      "public_share": 52.35
     },
     "priority_level": "Low",
-    "priority_score": 31.79,
+    "priority_score": 33.7,
     "reason_flags": []
   },
   {
     "component_scores": {
       "access_risk": 8.88,
-      "ownership_risk": 0,
+      "ownership_risk": 5.45,
       "population_pressure": 6.96,
-      "service_risk": 69.8
+      "service_risk": 68.2
     },
     "county": "Lamu",
     "input_metrics": {
       "art_facilities_per_100k": 2.78,
-      "coverage_score": 30.2,
-      "facilities_per_100k": 32.66,
-      "faith_ngo_share": 6.38,
+      "coverage_score": 31.8,
+      "facilities_per_100k": 30.57,
+      "faith_ngo_share": 6.82,
+      "operational_facilities": 44,
       "population_2019": 143920,
       "population_density": 22.906164815,
-      "private_share": 31.91,
-      "public_facilities_per_100k": 19.46,
-      "public_share": 59.57
+      "private_share": 29.55,
+      "public_facilities_per_100k": 18.76,
+      "public_share": 61.36
     },
     "priority_level": "Low",
-    "priority_score": 25.19,
+    "priority_score": 25.8,
     "reason_flags": []
   }
 ]

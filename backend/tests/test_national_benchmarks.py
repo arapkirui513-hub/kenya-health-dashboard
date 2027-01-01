@@ -25,8 +25,6 @@ HAS_DUCKDB = importlib.util.find_spec("duckdb") is not None
 
 EXPECTED_FLOAT_FIELDS = {
     "beds_per_1k_pop_2026": 1.96,
-    "beds_per_1k_pop_2019": 2.23,
-    "kmfl_beds_per_1k_pop": 1.04,
     "cots_per_1k_pop_2026": 0.22,
     "beds_and_cots_per_1k_pop_2026": 2.19,
     "combined_public_health_spending_ksh_bn_2025_26": 284.3,
@@ -34,6 +32,10 @@ EXPECTED_FLOAT_FIELDS = {
 }
 
 EXPECTED_INT_FIELDS = {
+    "population_projection_2026": 54227015,
+    "knbs_total_hospital_beds_2025": 106300,
+    "knbs_total_hospital_cots_2025": 12200,
+    "kmfl_reported_beds": 56597,
     "knbs_referral_facilities_l4_to_l6_2025": 1232,
     "hypertension_cases_2025": 1562124,
     "cancer_annual_new_cases_est": 35867,
@@ -62,6 +64,8 @@ class NationalBenchmarksTests(unittest.TestCase):
     def _assert_valid_benchmarks(self, benchmarks):
         self.assertIsInstance(benchmarks, dict)
         self.assertEqual(set(benchmarks.keys()), ALL_EXPECTED_KEYS)
+        self.assertNotIn("beds_per_1k_pop_2019", benchmarks)
+        self.assertNotIn("kmfl_beds_per_1k_pop", benchmarks)
 
         for key, expected in EXPECTED_FLOAT_FIELDS.items():
             with self.subTest(field=key):

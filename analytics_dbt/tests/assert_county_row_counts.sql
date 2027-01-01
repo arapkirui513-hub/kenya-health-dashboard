@@ -3,6 +3,10 @@ with counts as (
     union all
     select 'stg_kdhs_2022', count(*) from {{ ref('stg_kdhs_2022') }}
     union all
+    select 'int_county_operational_facilities', count(*) from {{ ref('int_county_operational_facilities') }}
+    union all
+    select 'int_county_operational_access_density', count(*) from {{ ref('int_county_operational_access_density') }}
+    union all
     select 'mart_county_summary', count(*) from {{ ref('mart_county_summary') }}
     union all
     select 'mart_service_gap', count(*) from {{ ref('mart_service_gap') }}

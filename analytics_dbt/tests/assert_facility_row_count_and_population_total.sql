@@ -16,6 +16,32 @@ with checks as (
     union all
 
     select
+        'stg_facilities_operational_count',
+        count(*)::bigint,
+        9531::bigint
+    from {{ ref('stg_facilities') }}
+    where operational_status = 'Operational'
+
+    union all
+
+    select
+        'stg_facilities_non_operational_excluded_count',
+        count(*)::bigint,
+        952::bigint
+    from {{ ref('stg_facilities') }}
+    where operational_status is distinct from 'Operational'
+
+    union all
+
+    select
+        'mart_planning_priority_operational_facility_sum',
+        sum(operational_facilities)::bigint,
+        9531::bigint
+    from {{ ref('mart_planning_priority') }}
+
+    union all
+
+    select
         'mart_county_summary_population_sum',
         sum(population_2019)::bigint,
         47564296::bigint
