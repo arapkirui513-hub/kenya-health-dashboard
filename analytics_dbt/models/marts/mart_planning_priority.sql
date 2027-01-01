@@ -1,3 +1,5 @@
+-- Default County Planning Priority Index restricted to facilities listed as Operational
+-- (Operational Status = 'Operational', 9,531 rows; excludes 952 non-operational rows).
 with base as (
     select
         a.county,
@@ -14,8 +16,8 @@ with base as (
         f.public_share_pct,
         f.private_share_pct,
         f.faith_ngo_share_pct
-    from {{ ref('int_county_access_density') }} as a
-    inner join {{ ref('int_county_facilities') }} as f
+    from {{ ref('int_county_operational_access_density') }} as a
+    left join {{ ref('int_county_operational_facilities') }} as f
         on a.county = f.county
 ),
 
@@ -182,6 +184,7 @@ select
     service_risk,
     ownership_risk,
     population_pressure,
+    total_facilities as operational_facilities,
     facilities_per_100k_population,
     public_facilities_per_100k_population,
     art_facilities_per_100k_population,

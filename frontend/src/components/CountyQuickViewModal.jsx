@@ -381,6 +381,15 @@ export default function CountyQuickViewModal({
             <strong className="font-semibold text-slate-900">
               Score context:{" "}
             </strong>
+            Scored across{" "}
+            <strong className="font-semibold text-slate-900">
+              {formatNumber(
+                county.input_metrics?.operational_facilities ??
+                  details.totalFacilities
+              )}{" "}
+              facilities listed as operational
+            </strong>{" "}
+            (out of {formatNumber(details.totalFacilities)} recorded rows).
             Single-owner reliance contributes{" "}
             <strong className="font-semibold text-slate-900">
               {formatOneDecimal(details.ownershipPoints)} pts

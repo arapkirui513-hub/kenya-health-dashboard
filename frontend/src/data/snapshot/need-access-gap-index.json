@@ -3,7 +3,7 @@
     "component_scores": {
       "access_weakness_risk": 100.0,
       "health_need_risk": 49.42,
-      "planning_priority_risk": 71.74,
+      "planning_priority_risk": 70.37,
       "service_gap_risk": 85.3
     },
     "county": "Mandera",
@@ -12,9 +12,9 @@
       "coverage_score": 14.7,
       "facilities_per_100k_population": 10.03,
       "health_need_score": 49.42,
-      "priority_score": 71.74
+      "priority_score": 70.37
     },
-    "need_access_gap_score": 74.0,
+    "need_access_gap_score": 73.87,
     "reason_flags": [
       "High health need",
       "Low facility access per population",
@@ -26,7 +26,7 @@
     "component_scores": {
       "access_weakness_risk": 80.7,
       "health_need_risk": 46.88,
-      "planning_priority_risk": 56.93,
+      "planning_priority_risk": 61.59,
       "service_gap_risk": 83.5
     },
     "county": "Garissa",
@@ -35,9 +35,9 @@
       "coverage_score": 16.5,
       "facilities_per_100k_population": 19.61,
       "health_need_score": 46.88,
-      "priority_score": 56.93
+      "priority_score": 61.59
     },
-    "need_access_gap_score": 65.36,
+    "need_access_gap_score": 65.82,
     "reason_flags": [
       "High health need",
       "Low facility access per population",
@@ -49,7 +49,7 @@
     "component_scores": {
       "access_weakness_risk": 79.71,
       "health_need_risk": 42.88,
-      "planning_priority_risk": 59.12,
+      "planning_priority_risk": 65.31,
       "service_gap_risk": 82.8
     },
     "county": "Wajir",
@@ -58,9 +58,9 @@
       "coverage_score": 17.2,
       "facilities_per_100k_population": 20.1,
       "health_need_score": 42.88,
-      "priority_score": 59.12
+      "priority_score": 65.31
     },
-    "need_access_gap_score": 63.54,
+    "need_access_gap_score": 64.16,
     "reason_flags": [
       "High health need",
       "Low facility access per population",
@@ -72,7 +72,7 @@
     "component_scores": {
       "access_weakness_risk": 77.72,
       "health_need_risk": 47.25,
-      "planning_priority_risk": 56.58,
+      "planning_priority_risk": 60.42,
       "service_gap_risk": 76.8
     },
     "county": "West Pokot",
@@ -81,9 +81,9 @@
       "coverage_score": 23.2,
       "facilities_per_100k_population": 21.09,
       "health_need_score": 47.25,
-      "priority_score": 56.58
+      "priority_score": 60.42
     },
-    "need_access_gap_score": 63.23,
+    "need_access_gap_score": 63.62,
     "reason_flags": [
       "High health need",
       "Low facility access per population",
@@ -95,7 +95,7 @@
     "component_scores": {
       "access_weakness_risk": 83.26,
       "health_need_risk": 39.4,
-      "planning_priority_risk": 59.97,
+      "planning_priority_risk": 67.05,
       "service_gap_risk": 80.0
     },
     "county": "Turkana",
@@ -104,9 +104,9 @@
       "coverage_score": 20.0,
       "facilities_per_100k_population": 18.34,
       "health_need_score": 39.4,
-      "priority_score": 59.97
+      "priority_score": 67.05
     },
-    "need_access_gap_score": 62.73,
+    "need_access_gap_score": 63.44,
     "reason_flags": [
       "High health need",
       "Low facility access per population",
@@ -118,7 +118,7 @@
     "component_scores": {
       "access_weakness_risk": 87.31,
       "health_need_risk": 24.7,
-      "planning_priority_risk": 80.09,
+      "planning_priority_risk": 83.0,
       "service_gap_risk": 82.6
     },
     "county": "Bomet",
@@ -127,9 +127,9 @@
       "coverage_score": 17.4,
       "facilities_per_100k_population": 16.33,
       "health_need_score": 24.7,
-      "priority_score": 80.09
+      "priority_score": 83.0
     },
-    "need_access_gap_score": 60.6,
+    "need_access_gap_score": 60.89,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -140,7 +140,7 @@
     "component_scores": {
       "access_weakness_risk": 89.24,
       "health_need_risk": 30.97,
-      "planning_priority_risk": 62.47,
+      "planning_priority_risk": 65.14,
       "service_gap_risk": 73.0
     },
     "county": "Narok",
@@ -149,53 +149,9 @@
       "coverage_score": 27.0,
       "facilities_per_100k_population": 15.37,
       "health_need_score": 30.97,
-      "priority_score": 62.47
+      "priority_score": 65.14
     },
-    "need_access_gap_score": 60.01,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap",
-      "High planning priority"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 98.03,
-      "health_need_risk": 19.1,
-      "planning_priority_risk": 67.89,
-      "service_gap_risk": 70.4
-    },
-    "county": "Bungoma",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 29.6,
-      "facilities_per_100k_population": 11.01,
-      "health_need_score": 19.1,
-      "priority_score": 67.89
-    },
-    "need_access_gap_score": 57.92,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap",
-      "High planning priority"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 93.61,
-      "health_need_risk": 21.41,
-      "planning_priority_risk": 70.33,
-      "service_gap_risk": 70.5
-    },
-    "county": "Busia",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 29.5,
-      "facilities_per_100k_population": 13.2,
-      "health_need_score": 21.41,
-      "priority_score": 70.33
-    },
-    "need_access_gap_score": 57.78,
+    "need_access_gap_score": 60.27,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -206,7 +162,7 @@
     "component_scores": {
       "access_weakness_risk": 78.77,
       "health_need_risk": 37.67,
-      "planning_priority_risk": 51.45,
+      "planning_priority_risk": 53.81,
       "service_gap_risk": 69.5
     },
     "county": "Tana River",
@@ -215,9 +171,9 @@
       "coverage_score": 30.5,
       "facilities_per_100k_population": 20.57,
       "health_need_score": 37.67,
-      "priority_score": 51.45
+      "priority_score": 53.81
     },
-    "need_access_gap_score": 57.74,
+    "need_access_gap_score": 57.98,
     "reason_flags": [
       "High health need",
       "Low facility access per population",
@@ -227,9 +183,53 @@
   },
   {
     "component_scores": {
+      "access_weakness_risk": 98.03,
+      "health_need_risk": 19.1,
+      "planning_priority_risk": 67.32,
+      "service_gap_risk": 70.4
+    },
+    "county": "Bungoma",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 29.6,
+      "facilities_per_100k_population": 11.01,
+      "health_need_score": 19.1,
+      "priority_score": 67.32
+    },
+    "need_access_gap_score": 57.86,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 93.61,
+      "health_need_risk": 21.41,
+      "planning_priority_risk": 69.23,
+      "service_gap_risk": 70.5
+    },
+    "county": "Busia",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 29.5,
+      "facilities_per_100k_population": 13.2,
+      "health_need_score": 21.41,
+      "priority_score": 69.23
+    },
+    "need_access_gap_score": 57.67,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
       "access_weakness_risk": 91.38,
       "health_need_risk": 25.64,
-      "planning_priority_risk": 61.36,
+      "planning_priority_risk": 60.83,
       "service_gap_risk": 68.4
     },
     "county": "Kwale",
@@ -238,9 +238,9 @@
       "coverage_score": 31.6,
       "facilities_per_100k_population": 14.31,
       "health_need_score": 25.64,
-      "priority_score": 61.36
+      "priority_score": 60.83
     },
-    "need_access_gap_score": 57.49,
+    "need_access_gap_score": 57.43,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -251,7 +251,7 @@
     "component_scores": {
       "access_weakness_risk": 88.88,
       "health_need_risk": 19.83,
-      "planning_priority_risk": 68.67,
+      "planning_priority_risk": 70.02,
       "service_gap_risk": 75.3
     },
     "county": "Trans Nzoia",
@@ -260,9 +260,9 @@
       "coverage_score": 24.7,
       "facilities_per_100k_population": 15.55,
       "health_need_score": 19.83,
-      "priority_score": 68.67
+      "priority_score": 70.02
     },
-    "need_access_gap_score": 56.52,
+    "need_access_gap_score": 56.66,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -273,7 +273,7 @@
     "component_scores": {
       "access_weakness_risk": 69.82,
       "health_need_risk": 39.6,
-      "planning_priority_risk": 38.81,
+      "planning_priority_risk": 41.18,
       "service_gap_risk": 69.0
     },
     "county": "Marsabit",
@@ -282,32 +282,11 @@
       "coverage_score": 31.0,
       "facilities_per_100k_population": 25.01,
       "health_need_score": 39.6,
-      "priority_score": 38.81
+      "priority_score": 41.18
     },
-    "need_access_gap_score": 54.47,
+    "need_access_gap_score": 54.7,
     "reason_flags": [
       "High health need",
-      "Low facility access per population",
-      "Elevated service gap"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 93.33,
-      "health_need_risk": 19.09,
-      "planning_priority_risk": 69.44,
-      "service_gap_risk": 57.9
-    },
-    "county": "Kisii",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 42.1,
-      "facilities_per_100k_population": 13.34,
-      "health_need_score": 19.09,
-      "priority_score": 69.44
-    },
-    "need_access_gap_score": 54.16,
-    "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
       "High planning priority"
@@ -317,7 +296,7 @@
     "component_scores": {
       "access_weakness_risk": 57.23,
       "health_need_risk": 44.53,
-      "planning_priority_risk": 33.0,
+      "planning_priority_risk": 40.82,
       "service_gap_risk": 78.1
     },
     "county": "Samburu",
@@ -326,19 +305,42 @@
       "coverage_score": 21.9,
       "facilities_per_100k_population": 31.26,
       "health_need_score": 44.53,
-      "priority_score": 33.0
+      "priority_score": 40.82
     },
-    "need_access_gap_score": 53.9,
+    "need_access_gap_score": 54.68,
     "reason_flags": [
       "High health need",
-      "Elevated service gap"
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 93.33,
+      "health_need_risk": 19.09,
+      "planning_priority_risk": 69.95,
+      "service_gap_risk": 57.9
+    },
+    "county": "Kisii",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 42.1,
+      "facilities_per_100k_population": 13.34,
+      "health_need_score": 19.09,
+      "priority_score": 69.95
+    },
+    "need_access_gap_score": 54.21,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
     ]
   },
   {
     "component_scores": {
       "access_weakness_risk": 83.48,
       "health_need_risk": 19.42,
-      "planning_priority_risk": 61.23,
+      "planning_priority_risk": 62.59,
       "service_gap_risk": 72.7
     },
     "county": "Kilifi",
@@ -347,9 +349,9 @@
       "coverage_score": 27.3,
       "facilities_per_100k_population": 18.23,
       "health_need_score": 19.42,
-      "priority_score": 61.23
+      "priority_score": 62.59
     },
-    "need_access_gap_score": 53.47,
+    "need_access_gap_score": 53.61,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -360,7 +362,7 @@
     "component_scores": {
       "access_weakness_risk": 90.01,
       "health_need_risk": 15.33,
-      "planning_priority_risk": 65.68,
+      "planning_priority_risk": 65.26,
       "service_gap_risk": 68.7
     },
     "county": "Kakamega",
@@ -369,9 +371,9 @@
       "coverage_score": 31.3,
       "facilities_per_100k_population": 14.99,
       "health_need_score": 15.33,
-      "priority_score": 65.68
+      "priority_score": 65.26
     },
-    "need_access_gap_score": 53.44,
+    "need_access_gap_score": 53.4,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -382,7 +384,7 @@
     "component_scores": {
       "access_weakness_risk": 78.12,
       "health_need_risk": 14.8,
-      "planning_priority_risk": 71.95,
+      "planning_priority_risk": 73.56,
       "service_gap_risk": 82.9
     },
     "county": "Kiambu",
@@ -391,9 +393,9 @@
       "coverage_score": 17.1,
       "facilities_per_100k_population": 20.89,
       "health_need_score": 14.8,
-      "priority_score": 71.95
+      "priority_score": 73.56
     },
-    "need_access_gap_score": 53.13,
+    "need_access_gap_score": 53.29,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -404,7 +406,7 @@
     "component_scores": {
       "access_weakness_risk": 86.6,
       "health_need_risk": 15.1,
-      "planning_priority_risk": 63.69,
+      "planning_priority_risk": 65.97,
       "service_gap_risk": 71.2
     },
     "county": "Uasin Gishu",
@@ -413,9 +415,9 @@
       "coverage_score": 28.8,
       "facilities_per_100k_population": 16.68,
       "health_need_score": 15.1,
-      "priority_score": 63.69
+      "priority_score": 65.97
     },
-    "need_access_gap_score": 52.63,
+    "need_access_gap_score": 52.86,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -426,7 +428,7 @@
     "component_scores": {
       "access_weakness_risk": 78.87,
       "health_need_risk": 30.44,
-      "planning_priority_risk": 45.92,
+      "planning_priority_risk": 47.28,
       "service_gap_risk": 57.8
     },
     "county": "Isiolo",
@@ -435,9 +437,9 @@
       "coverage_score": 42.2,
       "facilities_per_100k_population": 20.52,
       "health_need_score": 30.44,
-      "priority_score": 45.92
+      "priority_score": 47.28
     },
-    "need_access_gap_score": 51.99,
+    "need_access_gap_score": 52.13,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -448,7 +450,7 @@
     "component_scores": {
       "access_weakness_risk": 77.1,
       "health_need_risk": 15.68,
-      "planning_priority_risk": 68.52,
+      "planning_priority_risk": 69.67,
       "service_gap_risk": 78.6
     },
     "county": "Nairobi City",
@@ -457,9 +459,9 @@
       "coverage_score": 21.4,
       "facilities_per_100k_population": 21.4,
       "health_need_score": 15.68,
-      "priority_score": 68.52
+      "priority_score": 69.67
     },
-    "need_access_gap_score": 51.97,
+    "need_access_gap_score": 52.09,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -470,7 +472,7 @@
     "component_scores": {
       "access_weakness_risk": 84.11,
       "health_need_risk": 22.79,
-      "planning_priority_risk": 55.33,
+      "planning_priority_risk": 57.28,
       "service_gap_risk": 57.9
     },
     "county": "Siaya",
@@ -479,9 +481,9 @@
       "coverage_score": 42.1,
       "facilities_per_100k_population": 17.92,
       "health_need_score": 22.79,
-      "priority_score": 55.33
+      "priority_score": 57.28
     },
-    "need_access_gap_score": 51.46,
+    "need_access_gap_score": 51.66,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -492,7 +494,7 @@
     "component_scores": {
       "access_weakness_risk": 66.86,
       "health_need_risk": 17.79,
-      "planning_priority_risk": 74.33,
+      "planning_priority_risk": 75.37,
       "service_gap_risk": 82.7
     },
     "county": "Mombasa",
@@ -501,75 +503,9 @@
       "coverage_score": 17.3,
       "facilities_per_100k_population": 26.48,
       "health_need_score": 17.79,
-      "priority_score": 74.33
+      "priority_score": 75.37
     },
-    "need_access_gap_score": 51.15,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap",
-      "High planning priority"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 84.13,
-      "health_need_risk": 18.79,
-      "planning_priority_risk": 53.77,
-      "service_gap_risk": 64.2
-    },
-    "county": "Kisumu",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 35.8,
-      "facilities_per_100k_population": 17.91,
-      "health_need_score": 18.79,
-      "priority_score": 53.77
-    },
-    "need_access_gap_score": 50.97,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap",
-      "High planning priority"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 77.68,
-      "health_need_risk": 22.67,
-      "planning_priority_risk": 47.45,
-      "service_gap_risk": 67.4
-    },
-    "county": "Homa Bay",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 32.6,
-      "facilities_per_100k_population": 21.11,
-      "health_need_score": 22.67,
-      "priority_score": 47.45
-    },
-    "need_access_gap_score": 50.6,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap",
-      "High planning priority"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 63.8,
-      "health_need_risk": 23.92,
-      "planning_priority_risk": 55.7,
-      "service_gap_risk": 81.1
-    },
-    "county": "Kajiado",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 18.9,
-      "facilities_per_100k_population": 28.0,
-      "health_need_score": 23.92,
-      "priority_score": 55.7
-    },
-    "need_access_gap_score": 50.5,
+    "need_access_gap_score": 51.25,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -580,7 +516,7 @@
     "component_scores": {
       "access_weakness_risk": 61.04,
       "health_need_risk": 23.74,
-      "planning_priority_risk": 55.49,
+      "planning_priority_risk": 61.24,
       "service_gap_risk": 85.7
     },
     "county": "Meru",
@@ -589,9 +525,9 @@
       "coverage_score": 14.3,
       "facilities_per_100k_population": 29.37,
       "health_need_score": 23.74,
-      "priority_score": 55.49
+      "priority_score": 61.24
     },
-    "need_access_gap_score": 50.5,
+    "need_access_gap_score": 51.07,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -600,20 +536,64 @@
   },
   {
     "component_scores": {
-      "access_weakness_risk": 61.26,
-      "health_need_risk": 22.87,
-      "planning_priority_risk": 53.36,
-      "service_gap_risk": 83.1
+      "access_weakness_risk": 84.13,
+      "health_need_risk": 18.79,
+      "planning_priority_risk": 54.31,
+      "service_gap_risk": 64.2
     },
-    "county": "Elgeyo Marakwet",
+    "county": "Kisumu",
     "gap_level": "Moderate Gap Concern",
     "input_metrics": {
-      "coverage_score": 16.9,
-      "facilities_per_100k_population": 29.26,
-      "health_need_score": 22.87,
-      "priority_score": 53.36
+      "coverage_score": 35.8,
+      "facilities_per_100k_population": 17.91,
+      "health_need_score": 18.79,
+      "priority_score": 54.31
     },
-    "need_access_gap_score": 49.48,
+    "need_access_gap_score": 51.03,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 77.68,
+      "health_need_risk": 22.67,
+      "planning_priority_risk": 49.48,
+      "service_gap_risk": 67.4
+    },
+    "county": "Homa Bay",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 32.6,
+      "facilities_per_100k_population": 21.11,
+      "health_need_score": 22.67,
+      "priority_score": 49.48
+    },
+    "need_access_gap_score": 50.8,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 63.8,
+      "health_need_risk": 23.92,
+      "planning_priority_risk": 57.54,
+      "service_gap_risk": 81.1
+    },
+    "county": "Kajiado",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 18.9,
+      "facilities_per_100k_population": 28.0,
+      "health_need_score": 23.92,
+      "priority_score": 57.54
+    },
+    "need_access_gap_score": 50.68,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -624,7 +604,7 @@
     "component_scores": {
       "access_weakness_risk": 73.51,
       "health_need_risk": 19.91,
-      "planning_priority_risk": 47.92,
+      "planning_priority_risk": 52.86,
       "service_gap_risk": 73.3
     },
     "county": "Kericho",
@@ -633,9 +613,31 @@
       "coverage_score": 26.7,
       "facilities_per_100k_population": 23.18,
       "health_need_score": 19.91,
-      "priority_score": 47.92
+      "priority_score": 52.86
     },
-    "need_access_gap_score": 49.47,
+    "need_access_gap_score": 49.96,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 61.26,
+      "health_need_risk": 22.87,
+      "planning_priority_risk": 56.78,
+      "service_gap_risk": 83.1
+    },
+    "county": "Elgeyo Marakwet",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 16.9,
+      "facilities_per_100k_population": 29.26,
+      "health_need_score": 22.87,
+      "priority_score": 56.78
+    },
+    "need_access_gap_score": 49.82,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -646,7 +648,7 @@
     "component_scores": {
       "access_weakness_risk": 79.79,
       "health_need_risk": 22.02,
-      "planning_priority_risk": 46.15,
+      "planning_priority_risk": 49.63,
       "service_gap_risk": 58.6
     },
     "county": "Migori",
@@ -655,9 +657,9 @@
       "coverage_score": 41.4,
       "facilities_per_100k_population": 20.06,
       "health_need_score": 22.02,
-      "priority_score": 46.15
+      "priority_score": 49.63
     },
-    "need_access_gap_score": 49.08,
+    "need_access_gap_score": 49.43,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -668,7 +670,7 @@
     "component_scores": {
       "access_weakness_risk": 87.09,
       "health_need_risk": 13.08,
-      "planning_priority_risk": 56.78,
+      "planning_priority_risk": 57.59,
       "service_gap_risk": 59.2
     },
     "county": "Vihiga",
@@ -677,9 +679,9 @@
       "coverage_score": 40.8,
       "facilities_per_100k_population": 16.44,
       "health_need_score": 13.08,
-      "priority_score": 56.78
+      "priority_score": 57.59
     },
-    "need_access_gap_score": 48.88,
+    "need_access_gap_score": 48.96,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -690,7 +692,7 @@
     "component_scores": {
       "access_weakness_risk": 79.59,
       "health_need_risk": 14.31,
-      "planning_priority_risk": 58.33,
+      "planning_priority_risk": 60.01,
       "service_gap_risk": 66.5
     },
     "county": "Nakuru",
@@ -699,9 +701,9 @@
       "coverage_score": 33.5,
       "facilities_per_100k_population": 20.16,
       "health_need_score": 14.31,
-      "priority_score": 58.33
+      "priority_score": 60.01
     },
-    "need_access_gap_score": 48.73,
+    "need_access_gap_score": 48.9,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -712,7 +714,7 @@
     "component_scores": {
       "access_weakness_risk": 73.57,
       "health_need_risk": 19.67,
-      "planning_priority_risk": 45.94,
+      "planning_priority_risk": 52.39,
       "service_gap_risk": 65.8
     },
     "county": "Nandi",
@@ -721,9 +723,9 @@
       "coverage_score": 34.2,
       "facilities_per_100k_population": 23.15,
       "health_need_score": 19.67,
-      "priority_score": 45.94
+      "priority_score": 52.39
     },
-    "need_access_gap_score": 47.69,
+    "need_access_gap_score": 48.34,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -734,7 +736,7 @@
     "component_scores": {
       "access_weakness_risk": 72.54,
       "health_need_risk": 12.78,
-      "planning_priority_risk": 49.28,
+      "planning_priority_risk": 50.02,
       "service_gap_risk": 75.6
     },
     "county": "Nyandarua",
@@ -743,9 +745,9 @@
       "coverage_score": 24.4,
       "facilities_per_100k_population": 23.66,
       "health_need_score": 12.78,
-      "priority_score": 49.28
+      "priority_score": 50.02
     },
-    "need_access_gap_score": 46.92,
+    "need_access_gap_score": 47.0,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -756,7 +758,7 @@
     "component_scores": {
       "access_weakness_risk": 72.04,
       "health_need_risk": 16.29,
-      "planning_priority_risk": 38.64,
+      "planning_priority_risk": 40.71,
       "service_gap_risk": 73.5
     },
     "county": "Laikipia",
@@ -765,30 +767,9 @@
       "coverage_score": 26.5,
       "facilities_per_100k_population": 23.91,
       "health_need_score": 16.29,
-      "priority_score": 38.64
+      "priority_score": 40.71
     },
-    "need_access_gap_score": 46.69,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap"
-    ]
-  },
-  {
-    "component_scores": {
-      "access_weakness_risk": 73.63,
-      "health_need_risk": 18.53,
-      "planning_priority_risk": 44.14,
-      "service_gap_risk": 60.1
-    },
-    "county": "Nyamira",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 39.9,
-      "facilities_per_100k_population": 23.12,
-      "health_need_score": 18.53,
-      "priority_score": 44.14
-    },
-    "need_access_gap_score": 45.94,
+    "need_access_gap_score": 46.9,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -799,7 +780,7 @@
     "component_scores": {
       "access_weakness_risk": 67.22,
       "health_need_risk": 13.22,
-      "planning_priority_risk": 48.61,
+      "planning_priority_risk": 55.96,
       "service_gap_risk": 77.0
     },
     "county": "Machakos",
@@ -808,9 +789,31 @@
       "coverage_score": 23.0,
       "facilities_per_100k_population": 26.3,
       "health_need_score": 13.22,
-      "priority_score": 48.61
+      "priority_score": 55.96
     },
-    "need_access_gap_score": 45.72,
+    "need_access_gap_score": 46.45,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 73.63,
+      "health_need_risk": 18.53,
+      "planning_priority_risk": 45.46,
+      "service_gap_risk": 60.1
+    },
+    "county": "Nyamira",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 39.9,
+      "facilities_per_100k_population": 23.12,
+      "health_need_score": 18.53,
+      "priority_score": 45.46
+    },
+    "need_access_gap_score": 46.07,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -821,7 +824,7 @@
     "component_scores": {
       "access_weakness_risk": 66.06,
       "health_need_risk": 14.42,
-      "planning_priority_risk": 47.99,
+      "planning_priority_risk": 51.94,
       "service_gap_risk": 75.4
     },
     "county": "Murang'a",
@@ -830,9 +833,31 @@
       "coverage_score": 24.6,
       "facilities_per_100k_population": 26.88,
       "health_need_score": 14.42,
-      "priority_score": 47.99
+      "priority_score": 51.94
     },
-    "need_access_gap_score": 45.47,
+    "need_access_gap_score": 45.86,
+    "reason_flags": [
+      "Low facility access per population",
+      "Elevated service gap",
+      "High planning priority"
+    ]
+  },
+  {
+    "component_scores": {
+      "access_weakness_risk": 60.86,
+      "health_need_risk": 16.38,
+      "planning_priority_risk": 46.82,
+      "service_gap_risk": 80.9
+    },
+    "county": "Makueni",
+    "gap_level": "Moderate Gap Concern",
+    "input_metrics": {
+      "coverage_score": 19.1,
+      "facilities_per_100k_population": 29.46,
+      "health_need_score": 16.38,
+      "priority_score": 46.82
+    },
+    "need_access_gap_score": 45.67,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap",
@@ -843,7 +868,7 @@
     "component_scores": {
       "access_weakness_risk": 48.61,
       "health_need_risk": 28.3,
-      "planning_priority_risk": 49.15,
+      "planning_priority_risk": 49.71,
       "service_gap_risk": 71.8
     },
     "county": "Baringo",
@@ -852,9 +877,9 @@
       "coverage_score": 28.2,
       "facilities_per_100k_population": 35.54,
       "health_need_score": 28.3,
-      "priority_score": 49.15
+      "priority_score": 49.71
     },
-    "need_access_gap_score": 45.18,
+    "need_access_gap_score": 45.23,
     "reason_flags": [
       "Elevated service gap",
       "High planning priority"
@@ -862,30 +887,9 @@
   },
   {
     "component_scores": {
-      "access_weakness_risk": 60.86,
-      "health_need_risk": 16.38,
-      "planning_priority_risk": 39.35,
-      "service_gap_risk": 80.9
-    },
-    "county": "Makueni",
-    "gap_level": "Moderate Gap Concern",
-    "input_metrics": {
-      "coverage_score": 19.1,
-      "facilities_per_100k_population": 29.46,
-      "health_need_score": 16.38,
-      "priority_score": 39.35
-    },
-    "need_access_gap_score": 44.93,
-    "reason_flags": [
-      "Low facility access per population",
-      "Elevated service gap"
-    ]
-  },
-  {
-    "component_scores": {
       "access_weakness_risk": 45.57,
       "health_need_risk": 22.56,
-      "planning_priority_risk": 45.92,
+      "planning_priority_risk": 42.24,
       "service_gap_risk": 78.4
     },
     "county": "Kitui",
@@ -894,9 +898,9 @@
       "coverage_score": 21.6,
       "facilities_per_100k_population": 37.05,
       "health_need_score": 22.56,
-      "priority_score": 45.92
+      "priority_score": 42.24
     },
-    "need_access_gap_score": 42.97,
+    "need_access_gap_score": 42.6,
     "reason_flags": [
       "Elevated service gap",
       "High planning priority"
@@ -906,7 +910,7 @@
     "component_scores": {
       "access_weakness_risk": 65.79,
       "health_need_risk": 17.61,
-      "planning_priority_risk": 36.92,
+      "planning_priority_risk": 39.26,
       "service_gap_risk": 58.3
     },
     "county": "Taita Taveta",
@@ -915,9 +919,9 @@
       "coverage_score": 41.7,
       "facilities_per_100k_population": 27.01,
       "health_need_score": 17.61,
-      "priority_score": 36.92
+      "priority_score": 39.26
     },
-    "need_access_gap_score": 42.13,
+    "need_access_gap_score": 42.37,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap"
@@ -927,7 +931,7 @@
     "component_scores": {
       "access_weakness_risk": 54.41,
       "health_need_risk": 22.54,
-      "planning_priority_risk": 25.19,
+      "planning_priority_risk": 25.8,
       "service_gap_risk": 69.8
     },
     "county": "Lamu",
@@ -936,9 +940,9 @@
       "coverage_score": 30.2,
       "facilities_per_100k_population": 32.66,
       "health_need_score": 22.54,
-      "priority_score": 25.19
+      "priority_score": 25.8
     },
-    "need_access_gap_score": 41.82,
+    "need_access_gap_score": 41.88,
     "reason_flags": [
       "Elevated service gap"
     ]
@@ -947,7 +951,7 @@
     "component_scores": {
       "access_weakness_risk": 61.62,
       "health_need_risk": 14.31,
-      "planning_priority_risk": 31.79,
+      "planning_priority_risk": 33.7,
       "service_gap_risk": 66.3
     },
     "county": "Embu",
@@ -956,9 +960,9 @@
       "coverage_score": 33.7,
       "facilities_per_100k_population": 29.08,
       "health_need_score": 14.31,
-      "priority_score": 31.79
+      "priority_score": 33.7
     },
-    "need_access_gap_score": 40.65,
+    "need_access_gap_score": 40.84,
     "reason_flags": [
       "Low facility access per population",
       "Elevated service gap"
@@ -968,18 +972,18 @@
     "component_scores": {
       "access_weakness_risk": 52.58,
       "health_need_risk": 16.02,
-      "planning_priority_risk": 34.44,
+      "planning_priority_risk": 34.78,
       "service_gap_risk": 71.7
     },
     "county": "Tharaka Nithi",
-    "gap_level": "Lower Gap Concern",
+    "gap_level": "Moderate Gap Concern",
     "input_metrics": {
       "coverage_score": 28.3,
       "facilities_per_100k_population": 33.57,
       "health_need_score": 16.02,
-      "priority_score": 34.44
+      "priority_score": 34.78
     },
-    "need_access_gap_score": 39.97,
+    "need_access_gap_score": 40.0,
     "reason_flags": [
       "Elevated service gap"
     ]
@@ -988,7 +992,7 @@
     "component_scores": {
       "access_weakness_risk": 38.36,
       "health_need_risk": 13.48,
-      "planning_priority_risk": 49.99,
+      "planning_priority_risk": 47.3,
       "service_gap_risk": 87.9
     },
     "county": "Kirinyaga",
@@ -997,9 +1001,9 @@
       "coverage_score": 12.1,
       "facilities_per_100k_population": 40.63,
       "health_need_score": 13.48,
-      "priority_score": 49.99
+      "priority_score": 47.3
     },
-    "need_access_gap_score": 39.48,
+    "need_access_gap_score": 39.21,
     "reason_flags": [
       "Elevated service gap",
       "High planning priority"
@@ -1009,7 +1013,7 @@
     "component_scores": {
       "access_weakness_risk": 0.0,
       "health_need_risk": 11.45,
-      "planning_priority_risk": 47.31,
+      "planning_priority_risk": 49.33,
       "service_gap_risk": 84.3
     },
     "county": "Nyeri",
@@ -1018,9 +1022,9 @@
       "coverage_score": 15.7,
       "facilities_per_100k_population": 59.67,
       "health_need_score": 11.45,
-      "priority_score": 47.31
+      "priority_score": 49.33
     },
-    "need_access_gap_score": 26.17,
+    "need_access_gap_score": 26.37,
     "reason_flags": [
       "Elevated service gap",
       "High planning priority"

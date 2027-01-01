@@ -398,18 +398,27 @@ def load_kdhs_indicator_data():
     return kdhs_df.reset_index(drop=True)
 
 
-def _build_access_density_df():
+def _get_operational_facilities_df(source_df=None):
+    """Return rows strictly listed as Operational (Operational Status == 'Operational')."""
+    base_df = df if source_df is None else source_df
+    status_series = base_df["Operational Status"].fillna("").astype(str).str.strip()
+    return base_df[status_series == "Operational"].copy()
+
+
+def _build_access_density_df(source_df=None):
+    base_df = df if source_df is None else source_df
+
     facility_totals = (
-        df.groupby("_county_canonical")
+        base_df.groupby("_county_canonical")
         .agg(total_facilities=("Facility Code", "count"))
         .reset_index()
         .rename(columns={"_county_canonical": "county"})
     )
 
-    public_mask = _safe_text_series(df, "Ownership Category") == "public"
+    public_mask = _safe_text_series(base_df, "Ownership Category") == "public"
 
     public_facilities = (
-        df[public_mask]
+        base_df[public_mask]
         .groupby("_county_canonical")
         .agg(public_facilities=("Facility Code", "count"))
         .reset_index()
@@ -417,7 +426,7 @@ def _build_access_density_df():
     )
 
     art_facilities = (
-        df.assign(art_available=_service_available_mask(df["ART"]).astype(int))
+        base_df.assign(art_available=_service_available_mask(base_df["ART"]).astype(int))
         .groupby("_county_canonical")
         .agg(art_facilities=("art_available", "sum"))
         .reset_index()
@@ -435,9 +444,9 @@ def _build_access_density_df():
     ].rename(columns={"county_canonical": "county"})
 
     access_density = (
-        facility_totals.merge(public_facilities, on="county", how="left")
+        population_for_join.merge(facility_totals, on="county", how="left")
+        .merge(public_facilities, on="county", how="left")
         .merge(art_facilities, on="county", how="left")
-        .merge(population_for_join, on="county", how="left")
     )
 
     unmatched = access_density[access_density["population_2019"].isna()]
@@ -449,6 +458,10 @@ def _build_access_density_df():
                 "counties_missing_population_data": unmatched["county"].tolist()
             },
         )
+
+    access_density["total_facilities"] = (
+        access_density["total_facilities"].fillna(0).astype(int)
+    )
 
     access_density["public_facilities"] = (
         access_density["public_facilities"].fillna(0).astype(int)
@@ -629,15 +642,17 @@ def get_facility_type_breakdown():
     return _prepare_records(facility_type_counts)
 
 
-def get_county_breakdown():
+def get_county_breakdown(source_df=None):
+    base_df = df if source_df is None else source_df
+
     county_group = (
-        df.groupby(["County", "Province"])
+        base_df.groupby(["County", "Province"])
         .agg(total=("Facility Code", "count"))
         .reset_index()
     )
 
     ownership_pivot = (
-        df.pivot_table(
+        base_df.pivot_table(
             index="County",
             columns="Ownership Category",
             values="Facility Code",
@@ -698,9 +713,11 @@ def get_county_breakdown():
     return _prepare_records(county_data)
 
 
-def get_service_breakdown():
+def get_service_breakdown(source_df=None):
+    base_df = df if source_df is None else source_df
+
     county_totals = (
-        df.groupby("County")
+        base_df.groupby("County")
         .agg(total=("Facility Code", "count"))
         .reset_index()
     )
@@ -709,9 +726,9 @@ def get_service_breakdown():
 
     for original_column, clean_name in SERVICE_COLUMNS.items():
         service_counts = (
-            df.assign(
+            base_df.assign(
                 service_available=_service_available_mask(
-                    df[original_column]
+                    base_df[original_column]
                 ).astype(int)
             )
             .groupby("County")
@@ -733,8 +750,8 @@ def get_service_breakdown():
     return _prepare_records(service_data)
 
 
-def get_service_gap_score():
-    service_data = pd.DataFrame(get_service_breakdown())
+def get_service_gap_score(source_df=None):
+    service_data = pd.DataFrame(get_service_breakdown(source_df=source_df))
 
     service_columns = list(SERVICE_COLUMNS.values())
 
@@ -925,8 +942,8 @@ def get_health_need_index():
     )
 
 
-def get_access_density():
-    access_density = _build_access_density_df()
+def get_access_density(source_df=None):
+    access_density = _build_access_density_df(source_df=source_df)
 
     output_columns = [
         "county",
@@ -1146,9 +1163,16 @@ def _calculate_percentile_scores(source_df, value_column, output_column):
 
 
 def get_planning_priority_index():
-    access_density = pd.DataFrame(get_access_density())
-    service_scores = pd.DataFrame(get_service_gap_score())
-    county_data = pd.DataFrame(get_county_breakdown())
+    """Calculate the default Planning Priority Index across facilities listed as Operational.
+
+    Filters strictly to Operational Status == 'Operational' (9,531 rows), excluding
+    all 952 non-operational rows (527 Not-Operational, 401 Pending Opening, 24 Unknown)
+    from priority_score, tier counts, and access/service/ownership components.
+    """
+    operational_df = _get_operational_facilities_df()
+    access_density = pd.DataFrame(get_access_density(source_df=operational_df))
+    service_scores = pd.DataFrame(get_service_gap_score(source_df=operational_df))
+    county_data = pd.DataFrame(get_county_breakdown(source_df=operational_df))
 
     access_density["_county_key"] = access_density["county"].apply(normalize_county_name)
     service_scores["_county_key"] = service_scores["county"].apply(normalize_county_name)
@@ -1252,7 +1276,7 @@ def get_planning_priority_index():
             + population_pressure * 0.10
         )
 
-        total_facilities = row.get("total_facilities")
+        total_facilities = int(row.get("total_facilities") or 0)
 
         if total_facilities == 0:
             access_risk = 100
@@ -1275,6 +1299,7 @@ def get_planning_priority_index():
                     "population_pressure": population_pressure,
                 },
                 "input_metrics": {
+                    "operational_facilities": total_facilities,
                     "facilities_per_100k": row.get(
                         "facilities_per_100k_population"
                     ),
@@ -1297,7 +1322,10 @@ def get_planning_priority_index():
             }
         )
 
-    return sorted(output, key=lambda item: item["priority_score"], reverse=True)
+    return sorted(
+        output,
+        key=lambda item: (-item["priority_score"], item["county"]),
+    )
 
 
 def apply_facility_filters(
@@ -1584,9 +1612,11 @@ def get_need_access_gap_index():
 
 NATIONAL_BENCHMARKS_SQL = """
 select
+    population_projection_2026,
+    knbs_total_hospital_beds_2025,
+    knbs_total_hospital_cots_2025,
+    kmfl_reported_beds,
     beds_per_1k_pop_2026,
-    beds_per_1k_pop_2019_baseline as beds_per_1k_pop_2019,
-    kmfl_beds_per_1k_pop_2026 as kmfl_beds_per_1k_pop,
     cots_per_1k_pop_2026,
     beds_and_cots_per_1k_pop_2026,
     knbs_referral_facilities_l4_to_l6_2025,
@@ -1602,9 +1632,11 @@ limit 1
 def _format_national_benchmarks_row(row_map):
     """Cast mart_national_benchmarks fields to clean JSON-safe Python numbers."""
     return {
+        "population_projection_2026": int(row_map["population_projection_2026"]),
+        "knbs_total_hospital_beds_2025": int(row_map["knbs_total_hospital_beds_2025"]),
+        "knbs_total_hospital_cots_2025": int(row_map["knbs_total_hospital_cots_2025"]),
+        "kmfl_reported_beds": int(row_map["kmfl_reported_beds"]),
         "beds_per_1k_pop_2026": float(row_map["beds_per_1k_pop_2026"]),
-        "beds_per_1k_pop_2019": float(row_map["beds_per_1k_pop_2019"]),
-        "kmfl_beds_per_1k_pop": float(row_map["kmfl_beds_per_1k_pop"]),
         "cots_per_1k_pop_2026": float(row_map["cots_per_1k_pop_2026"]),
         "beds_and_cots_per_1k_pop_2026": float(row_map["beds_and_cots_per_1k_pop_2026"]),
         "knbs_referral_facilities_l4_to_l6_2025": int(
@@ -1696,12 +1728,11 @@ def get_national_benchmarks_from_seed(seed_path=None):
         return None
 
     facilities_df = load_facility_data()
-    kmfl_reported_beds = float(
+    kmfl_reported_beds = int(
         pd.to_numeric(facilities_df["Beds"], errors="coerce").fillna(0).sum()
     )
 
     pop_2026 = metrics["pop_projection_2026"]
-    pop_2019 = metrics["pop_census_2019_baseline"]
     knbs_beds = metrics["hospital_beds_total"]
     knbs_cots = metrics["hospital_cots_total"]
     combined_spend_bn = round(
@@ -1709,9 +1740,11 @@ def get_national_benchmarks_from_seed(seed_path=None):
     )
 
     return _format_national_benchmarks_row({
+        "population_projection_2026": int(pop_2026),
+        "knbs_total_hospital_beds_2025": int(knbs_beds),
+        "knbs_total_hospital_cots_2025": int(knbs_cots),
+        "kmfl_reported_beds": kmfl_reported_beds,
         "beds_per_1k_pop_2026": round(knbs_beds * 1000.0 / pop_2026, 2),
-        "beds_per_1k_pop_2019": round(knbs_beds * 1000.0 / pop_2019, 2),
-        "kmfl_beds_per_1k_pop": round(kmfl_reported_beds * 1000.0 / pop_2026, 2),
         "cots_per_1k_pop_2026": round(knbs_cots * 1000.0 / pop_2026, 2),
         "beds_and_cots_per_1k_pop_2026": round(
             (knbs_beds + knbs_cots) * 1000.0 / pop_2026, 2

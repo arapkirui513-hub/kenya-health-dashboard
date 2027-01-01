@@ -75,8 +75,6 @@ select
         / c.population_projection_2026,
         2
     ) as beds_and_cots_per_1k_pop_2026,
-    round(c.knbs_total_hospital_beds_2025 * 1000.0 / c.population_census_2019_baseline, 2) as beds_per_1k_pop_2019_baseline,
-    round(f.kmfl_reported_beds * 1000.0 / c.population_projection_2026, 2) as kmfl_beds_per_1k_pop_2026,
 
     -- Facility density comparisons across 2019 census and 2026 projected population
     round(f.kmfl_total_facilities * 100000.0 / f.census_2019_county_population_sum, 2) as kmfl_facilities_per_100k_pop_2019,

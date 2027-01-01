@@ -14,22 +14,47 @@ import {
 } from "../utils/priorityRanking"
 
 describe("priorityRanking sensitivity helpers", () => {
-  it("preserves Bomet as #1 in standard mode and quantifies its 20-pt ownership contribution", () => {
+  it("preserves Bomet as #1 in standard mode, confirms operational tier counts (5/38/4), and quantifies its 20-pt ownership contribution", () => {
     const standard = getRankedCounties(priorityIndex, RANKING_MODES.STANDARD)
     expect(standard[0].county).toBe("Bomet")
     expect(standard[0].active_rank).toBe(1)
+    expect(standard[0].active_score).toBeCloseTo(83.0, 2)
     expect(getOwnershipPointsContribution(standard[0])).toBe(20)
+
+    const urgent = standard.filter((c) => c.active_level === "High")
+    const medium = standard.filter((c) => c.active_level === "Medium")
+    const lower = standard.filter((c) => c.active_level === "Low")
+    expect(urgent).toHaveLength(5)
+    expect(medium).toHaveLength(38)
+    expect(lower).toHaveLength(4)
+    expect(urgent.map((c) => c.county)).toEqual([
+      "Bomet",
+      "Mombasa",
+      "Kiambu",
+      "Mandera",
+      "Trans Nzoia",
+    ])
+
+    const operationalTotal = standard.reduce(
+      (sum, c) => sum + Number(c.input_metrics?.operational_facilities || 0),
+      0
+    )
+    expect(operationalTotal).toBe(9531)
   })
 
-  it("moves Mandera to #1 when single-owner reliance is excluded in core_need mode", () => {
+  it("moves Trans Nzoia to #1 when single-owner reliance is excluded in core_need mode", () => {
     const core = getRankedCounties(priorityIndex, RANKING_MODES.CORE_NEED)
-    expect(core[0].county).toBe("Mandera")
+    expect(core[0].county).toBe("Trans Nzoia")
     expect(core[0].active_rank).toBe(1)
-    expect(core[0].rank_shift).toBe(3)
-    expect(computeCoreNeedScore(core[0])).toBeCloseTo(85.31, 1)
+    expect(core[0].rank_shift).toBe(4)
+    expect(computeCoreNeedScore(core[0])).toBeCloseTo(84.5, 1)
+
+    const mandera = core.find((c) => c.county === "Mandera")
+    expect(mandera.active_rank).toBe(2)
+    expect(computeCoreNeedScore(mandera)).toBeCloseTo(84.44, 1)
 
     const bomet = core.find((c) => c.county === "Bomet")
-    expect(bomet.active_rank).toBe(12)
+    expect(bomet.active_rank).toBe(7)
     expect(bomet.active_reason_flags).not.toContain(
       "High public-sector dependence"
     )
@@ -97,22 +122,22 @@ describe("priorityRanking sensitivity helpers", () => {
     expect(standardRows[0]).toHaveLength(CSV_HEADERS.length)
     expect(coreRows[0]).toHaveLength(CSV_HEADERS.length)
 
-    // Standard mode: Bomet #1 (80.1)
+    // Standard mode: Bomet #1 (83.0)
     expect(standardRows[0][0]).toBe(1)
     expect(standardRows[0][1]).toBe("Bomet")
-    expect(standardRows[0][2]).toBe("80.1")
+    expect(standardRows[0][2]).toBe("83.0")
     expect(standardRows[0][9]).toBe("standard")
 
-    // Core access & services mode: Mandera #1 (85.3), Bomet #12 (75.1) without public-dependence flag
+    // Core access & services mode: Trans Nzoia #1 (84.5), Bomet #7 (78.8) without public-dependence flag
     expect(coreRows[0][0]).toBe(1)
-    expect(coreRows[0][1]).toBe("Mandera")
-    expect(coreRows[0][2]).toBe("85.3")
+    expect(coreRows[0][1]).toBe("Trans Nzoia")
+    expect(coreRows[0][2]).toBe("84.5")
     expect(coreRows[0][3]).toBe("High")
     expect(coreRows[0][9]).toBe("core_access_services")
 
     const bometCoreRow = coreRows.find((row) => row[1] === "Bomet")
-    expect(bometCoreRow[0]).toBe(12)
-    expect(bometCoreRow[2]).toBe("75.1")
+    expect(bometCoreRow[0]).toBe(7)
+    expect(bometCoreRow[2]).toBe("78.8")
     expect(bometCoreRow[8]).not.toContain("High public-sector dependence")
   })
 })

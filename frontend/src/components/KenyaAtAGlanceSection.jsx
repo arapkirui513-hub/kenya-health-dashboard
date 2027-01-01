@@ -156,8 +156,8 @@ export default function KenyaAtAGlanceSection({
           </h2>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
             Total recorded health facilities (dispensaries, clinics, health
-            centres, and hospitals) across Kenya, who owns them, and how
-            registry bed counts compare with 2026 national surveys.
+            centres, and hospitals) across Kenya, who owns them, and standalone
+            national health benchmarks by source and reference year.
           </p>
         </div>
 
