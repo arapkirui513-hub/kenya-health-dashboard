@@ -7,6 +7,6 @@ facilities_level_4,facility_tiers,Level 4 facilities,1188,count,2025,KNBS Econom
 facilities_level_5,facility_tiers,Level 5 facilities,37,count,2025,KNBS Economic Survey 2026,County referral hospitals
 facilities_level_6,facility_tiers,Level 6 facilities,7,count,2025,KNBS Economic Survey 2026,National referral hospitals
 hypertension_cases,disease_burden,Hypertension cases,1562124,count,2025,KNBS Economic Survey 2026,up from 1405298 in 2021
-cancer_annual_new_cases,disease_burden,Cancer annual new cases estimate,35867,count,2024,IARC GLOBOCAN 2024,Kenya fact sheet (gco.iarc.who.int/today/en/fact-sheets-populations/404/kenya)
+cancer_annual_new_cases,disease_burden,Cancer annual new cases (IARC estimate),35867,count,2024,IARC GLOBOCAN 2024,"IARC estimate (not National Cancer Registry); Kenya fact sheet (https://gco.iarc.who.int/today/en/fact-sheets-populations/404/kenya)"
 health_spending_national,financing,National health spending projection,150.9,KSh billions,2025/26,KNBS Economic Survey 2026,+22.8% YoY
 health_spending_county,financing,County health spending projection,133.4,KSh billions,2025/26,KNBS Economic Survey 2026,+23.3% YoY

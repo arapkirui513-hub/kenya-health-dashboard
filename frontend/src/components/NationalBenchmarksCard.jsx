@@ -55,7 +55,7 @@ function NationalBenchmarksCard({ benchmarks }) {
       value: formatInteger(benchmarks.cancer_annual_new_cases_est),
       sublabel: (
         <>
-          2024 national estimate ·{" "}
+          2024 IARC estimate (not registry count) ·{" "}
           <a
             href={GLOBOCAN_KENYA_URL}
             target="_blank"
@@ -143,13 +143,17 @@ function NationalBenchmarksCard({ benchmarks }) {
           </p>
           <p className="mt-1 text-xs leading-5 text-slate-700">
             Sum of non-blank <code className="text-xs">Beds</code> values across
-            all 10,483 rows in this static KMFL extract. Shown for inventory
-            transparency only; not comparable to KNBS 2025 totals because
-            reference years and facility scopes differ.
+            all 10,483 rows in this static KMFL extract, including all
+            operational statuses (Operational, Not-Operational, Pending Opening,
+            and Unknown) and non-hospital facility types (dispensaries, clinics,
+            and health centres). Shown for inventory transparency only; not
+            comparable to KNBS 2025 hospital totals because reference years and
+            facility scopes differ.
           </p>
           <p className="mt-1.5 text-xs text-slate-500">
             Source: legacy KMFL extract (date not recorded) · Scope: all 10,483
-            listed facilities (outpatient &amp; inpatient rows).
+            listed rows across all operational statuses and all facility types
+            (hospitals and non-hospital facilities).
           </p>
         </div>
       </div>

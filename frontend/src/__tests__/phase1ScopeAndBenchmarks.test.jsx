@@ -45,5 +45,8 @@ describe("Phase 1 UI cleanup: operational Priority Index & standalone benchmarks
     expect(html).toContain("56,597")
     expect(html).toContain("KNBS Economic Survey 2026")
     expect(html).toContain("date not recorded")
+    expect(html).toContain("2024 IARC estimate (not registry count)")
+    expect(html).toContain("all operational statuses")
+    expect(html).toContain("non-hospital facility types")
   })
 })
