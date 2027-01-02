@@ -132,15 +132,32 @@ export function findRankedCounty(rankedList, countyName) {
 }
 
 /**
- * Evaluates two county metric values with explicit directionality so the UI
- * never styles a worse health outcome (e.g. higher teen pregnancy) in green.
+ * Heuristic UI display rules (not measures of statistical significance) used
+ * to mark very small pairwise differences as "Similar" rather than declaring
+ * one county stronger.
+ */
+export const COMPARISON_THRESHOLDS = {
+  PERCENT_OR_SCORE: 2.0,
+  DENSITY_PER_100K: 1.0,
+  ART_DENSITY_PER_100K: 0.3,
+}
+
+/**
+ * Evaluates two county metric values with explicit directionality and a
+ * "Similar" band so the UI never calls a tiny difference "Better" or "Stronger"
+ * and never styles a worse health outcome (e.g. higher teen pregnancy) in green.
  *
  * direction:
  * - "higher_better": higher number is better (e.g. vaccination %, facilities/100k)
  * - "higher_worse": higher number is worse (e.g. teen pregnancy %, priority score)
  * - "neutral": descriptive context or registry counts with reporting caveats
  */
-export function evaluateMetricComparison(a, b, direction = "neutral") {
+export function evaluateMetricComparison(
+  a,
+  b,
+  direction = "neutral",
+  similarThreshold = COMPARISON_THRESHOLDS.PERCENT_OR_SCORE
+) {
   const aNum = Number(a)
   const bNum = Number(b)
 
@@ -151,14 +168,28 @@ export function evaluateMetricComparison(a, b, direction = "neutral") {
     b === null ||
     b === undefined ||
     !Number.isFinite(aNum) ||
-    !Number.isFinite(bNum) ||
-    Math.abs(aNum - bNum) < 0.05
+    !Number.isFinite(bNum)
   ) {
     return {
       statusA: "neutral",
       statusB: "neutral",
       tagA: null,
       tagB: null,
+      isSimilar: false,
+      diff: null,
+    }
+  }
+
+  const diff = Math.abs(aNum - bNum)
+
+  if (diff < similarThreshold) {
+    return {
+      statusA: "neutral",
+      statusB: "neutral",
+      tagA: "Similar",
+      tagB: "Similar",
+      isSimilar: true,
+      diff,
     }
   }
 
@@ -170,6 +201,8 @@ export function evaluateMetricComparison(a, b, direction = "neutral") {
       statusB: aIsHigher ? "worse" : "better",
       tagA: aIsHigher ? "Better" : "Lower",
       tagB: aIsHigher ? "Lower" : "Better",
+      isSimilar: false,
+      diff,
     }
   }
 
@@ -179,5 +212,7 @@ export function evaluateMetricComparison(a, b, direction = "neutral") {
     statusB: aIsHigher ? "better" : "worse",
     tagA: aIsHigher ? "Worse" : "Lower",
     tagB: aIsHigher ? "Lower" : "Worse",
+    isSimilar: false,
+    diff,
   }
 }

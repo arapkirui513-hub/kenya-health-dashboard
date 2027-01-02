@@ -15,23 +15,23 @@ import {
   toPlainReason,
 } from "../utils/priorityRanking"
 import dashboardData from "../data/snapshot/dashboard-data.json"
-import accessDensity from "../data/snapshot/access-density.json"
+import operationalAccessDensity from "../data/snapshot/operational-access-density.json"
 import healthNeedIndex from "../data/snapshot/county-health-needs.json"
 import countyCancerData from "../data/county-cancer-data.json"
 
-// Compute real Kenya baselines directly from the static snapshot datasets.
-const NATIONAL_TOTAL_POP = accessDensity.reduce(
+// Compute real Kenya operational baselines directly from the static snapshot datasets.
+const NATIONAL_TOTAL_POP = operationalAccessDensity.reduce(
   (sum, row) => sum + Number(row.population_2019 || 0),
   0
 )
-const NATIONAL_TOTAL_FACILITIES = accessDensity.reduce(
-  (sum, row) => sum + Number(row.total_facilities || 0),
+const NATIONAL_OPERATIONAL_FACILITIES = operationalAccessDensity.reduce(
+  (sum, row) => sum + Number(row.operational_facilities || 0),
   0
 )
 const NATIONAL_PEOPLE_PER_FACILITY =
-  NATIONAL_TOTAL_FACILITIES > 0
-    ? Math.round(NATIONAL_TOTAL_POP / NATIONAL_TOTAL_FACILITIES)
-    : 4500
+  NATIONAL_OPERATIONAL_FACILITIES > 0
+    ? Math.round(NATIONAL_TOTAL_POP / NATIONAL_OPERATIONAL_FACILITIES)
+    : 5000
 
 const averageKdhsMetric = (key) => {
   const values = healthNeedIndex
@@ -50,7 +50,7 @@ const KENYA_KDHS_AVG = {
 
 function findByCounty(list, countyName) {
   const key = normalizeCounty(countyName)
-  return list.find((item) => normalizeCounty(item.county) === key) || null
+  return (list || []).find((item) => normalizeCounty(item.county) === key) || null
 }
 
 function formatNumber(value) {
@@ -107,30 +107,49 @@ export default function CountyQuickViewModal({
   const details = useMemo(() => {
     if (!county) return null
 
-    const countyRecord = findByCounty(dashboardData.counties, county.county)
-    const servicesRecord = findByCounty(dashboardData.services, county.county)
-    const serviceGapRecord = findByCounty(
-      dashboardData.service_gap_scores,
+    const operationalCountyRecord = findByCounty(
+      dashboardData.operational_counties,
       county.county
     )
-    const accessRecord = findByCounty(accessDensity, county.county)
+    const recordedCountyRecord = findByCounty(
+      dashboardData.counties,
+      county.county
+    )
+    const servicesRecord = findByCounty(
+      dashboardData.operational_services,
+      county.county
+    )
+    const serviceGapRecord = findByCounty(
+      dashboardData.operational_service_gap_scores,
+      county.county
+    )
+    const accessRecord = findByCounty(operationalAccessDensity, county.county)
     const healthNeedRecord = findByCounty(healthNeedIndex, county.county)
     const cancerRecord = findByCounty(countyCancerData.counties, county.county)
 
-    const totalFacilities = Number(
-      countyRecord?.total ?? accessRecord?.total_facilities ?? 0
+    const operationalFacilities = Number(
+      operationalCountyRecord?.operational_facilities ??
+        accessRecord?.operational_facilities ??
+        county.input_metrics?.operational_facilities ??
+        0
     )
-    const publicCount = Number(countyRecord?.public || 0)
-    const privateCount = Number(countyRecord?.private || 0)
+    const recordedFacilities = Number(
+      recordedCountyRecord?.total ?? operationalFacilities
+    )
+    const publicCount = Number(operationalCountyRecord?.public || 0)
+    const privateCount = Number(operationalCountyRecord?.private || 0)
     const faithNgoCount =
-      Number(countyRecord?.faith_based || 0) + Number(countyRecord?.ngo || 0)
+      Number(operationalCountyRecord?.faith_based || 0) +
+      Number(operationalCountyRecord?.ngo || 0)
     const otherCount = Math.max(
       0,
-      totalFacilities - publicCount - privateCount - faithNgoCount
+      operationalFacilities - publicCount - privateCount - faithNgoCount
     )
 
     const pct = (part) =>
-      totalFacilities > 0 ? Math.round((part / totalFacilities) * 100) : 0
+      operationalFacilities > 0
+        ? Math.round((part / operationalFacilities) * 100)
+        : 0
 
     const ownershipSegments = [
       {
@@ -200,15 +219,27 @@ export default function CountyQuickViewModal({
       accessRecord?.population_2019 ?? county.input_metrics?.population_2019 ?? 0
     )
     const peoplePerFacility =
-      totalFacilities > 0 ? Math.round(population / totalFacilities) : 0
+      operationalFacilities > 0
+        ? Math.round(population / operationalFacilities)
+        : 0
 
     const reasons = Array.isArray(county.reason_flags)
       ? county.reason_flags.map(toPlainReason)
       : []
 
     return {
-      filterCountyName: countyRecord?.county || county.county,
-      totalFacilities,
+      filterCountyName:
+        recordedCountyRecord?.county ||
+        operationalCountyRecord?.county ||
+        county.county,
+      operationalFacilities,
+      recordedFacilities,
+      facilitiesPer100k: Number(
+        accessRecord?.facilities_per_100k_population ??
+          county.input_metrics?.facilities_per_100k ??
+          0
+      ),
+      serviceCoverageScore: Number(serviceGapRecord?.coverage_score ?? 0),
       population,
       peoplePerFacility,
       publicPct: pct(publicCount),
@@ -331,19 +362,21 @@ export default function CountyQuickViewModal({
               <p className="mt-1.5 text-sm leading-6 text-slate-700">
                 {`${county.county} has `}
                 <strong className="font-semibold text-slate-950">
-                  {`${formatNumber(details.totalFacilities)} health facilities`}
+                  {`${formatNumber(details.operationalFacilities)} facilities listed as operational`}
                 </strong>
-                {` for `}
+                {` (out of ${formatNumber(
+                  details.recordedFacilities
+                )} recorded rows) for `}
                 <strong className="font-semibold text-slate-950">
                   {`${formatNumber(details.population)} people`}
                 </strong>
                 {`, or about `}
                 <strong className="font-semibold text-slate-950">
-                  {`1 facility per ${formatRoundedHundred(
+                  {`1 operational facility per ${formatRoundedHundred(
                     details.peoplePerFacility
                   )} people`}
                 </strong>
-                {` (Kenya average is 1 per ${formatRoundedHundred(
+                {` (Kenya operational avg is 1 per ${formatRoundedHundred(
                   NATIONAL_PEOPLE_PER_FACILITY
                 )}).`}
               </p>
@@ -383,13 +416,11 @@ export default function CountyQuickViewModal({
             </strong>
             Scored across{" "}
             <strong className="font-semibold text-slate-900">
-              {formatNumber(
-                county.input_metrics?.operational_facilities ??
-                  details.totalFacilities
-              )}{" "}
+              {formatNumber(details.operationalFacilities)}{" "}
               facilities listed as operational
             </strong>{" "}
-            (out of {formatNumber(details.totalFacilities)} recorded rows).
+            ({formatOneDecimal(details.facilitiesPer100k)} per 100k; out of{" "}
+            {formatNumber(details.recordedFacilities)} recorded rows).
             Single-owner reliance contributes{" "}
             <strong className="font-semibold text-slate-900">
               {formatOneDecimal(details.ownershipPoints)} pts
@@ -406,19 +437,21 @@ export default function CountyQuickViewModal({
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Health facilities
+                Operational facilities
               </p>
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
-                {formatNumber(details.totalFacilities)}
+                {formatNumber(details.operationalFacilities)}
               </p>
               <p className="mt-0.5 text-xs text-slate-600">
-                {`${details.publicPct}% run by government`}
+                {`${details.publicPct}% run by government · ${formatOneDecimal(
+                  details.facilitiesPer100k
+                )} per 100k`}
               </p>
             </div>
 
             <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                People per facility
+                People per operational facility
               </p>
               <p className="mt-1 text-lg font-bold tabular-nums text-slate-950 sm:text-xl">
                 {`~${formatRoundedHundred(details.peoplePerFacility)}`}
@@ -460,7 +493,9 @@ export default function CountyQuickViewModal({
           </div>
 
           <div className="mt-4 rounded-2xl border border-stone-200 p-4">
-            <p className={HEADING_STYLES.h4}>Who runs the health facilities</p>
+            <p className={HEADING_STYLES.h4}>
+              Who runs the operational facilities
+            </p>
             <div className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
               {details.ownershipSegments.map((seg) =>
                 seg.count > 0 ? (
@@ -495,9 +530,16 @@ export default function CountyQuickViewModal({
           </div>
 
           <div className="mt-4 rounded-2xl border border-stone-200 p-4">
-            <p className={HEADING_STYLES.h4}>
-              {`Services available inside ${county.county}'s facilities`}
-            </p>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className={HEADING_STYLES.h4}>
+                {`Services available inside ${county.county}'s operational facilities`}
+              </p>
+              <span className="text-xs font-medium text-slate-600">
+                {`Overall coverage: ${formatOneDecimal(
+                  details.serviceCoverageScore
+                )}%`}
+              </span>
+            </div>
             <div className="mt-3 space-y-2.5">
               {details.serviceRows.map((row) => (
                 <div key={row.label}>
@@ -508,8 +550,8 @@ export default function CountyQuickViewModal({
                     <span className="tabular-nums text-slate-600">
                       <strong className="font-semibold text-slate-900">
                         {`${formatNumber(row.count)} of ${formatNumber(
-                          details.totalFacilities
-                        )} facilities`}
+                          details.operationalFacilities
+                        )} operational`}
                       </strong>
                       {` (${Math.round(row.pct)}%)`}
                     </span>
@@ -635,9 +677,9 @@ export default function CountyQuickViewModal({
             }}
             className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900"
           >
-            {`See ${county.county}'s ${formatNumber(
-              details.totalFacilities
-            )} facilities`}
+            {`See all ${formatNumber(
+              details.recordedFacilities
+            )} recorded facilities in ${county.county}`}
           </button>
 
           <Link

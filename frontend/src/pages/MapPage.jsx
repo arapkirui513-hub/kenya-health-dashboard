@@ -1,15 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
 import L from "leaflet"
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 import AppHeader from "../components/AppHeader"
+import CountyInfoCard from "../components/CountyInfoCard"
 import { useDocumentTitle } from "../utils/useDocumentTitle"
-import {
-  formatRoundedHundred,
-  getTierDisplayLabel,
-  normalizeCounty,
-} from "../utils/countyMetrics"
+import { normalizeCounty } from "../utils/countyMetrics"
 import {
   applyLayerAccessibility,
   buildCountyAriaLabel,
@@ -18,10 +14,11 @@ import {
 } from "../utils/mapAccessibility"
 import kenyaCounties from "../data/ken_admin1.json"
 // Static snapshots (backend/build_snapshot.py): render without waiting for the backend.
-import counties from "../data/snapshot/counties.json"
-import accessDensity from "../data/snapshot/access-density.json"
+import recordedCounties from "../data/snapshot/counties.json"
+import operationalCounties from "../data/snapshot/operational-counties.json"
+import operationalAccessDensity from "../data/snapshot/operational-access-density.json"
 import priorityIndex from "../data/snapshot/planning-priority-index.json"
-import serviceGapScores from "../data/snapshot/service-gap-score.json"
+import operationalServiceGapScores from "../data/snapshot/operational-service-gap-score.json"
 import countyCancerData from "../data/county-cancer-data.json"
 
 const KENYA_BOUNDS = L.geoJSON(kenyaCounties).getBounds()
@@ -31,9 +28,9 @@ const MAP_METRICS = {
     id: "density",
     label: "Facilities per 100k",
     shortLabel: "Per 100k people",
-    legendTitle: "Health Facilities per 100k People",
+    legendTitle: "Operational Facilities per 100k People",
     description:
-      "Adjusted for county population (2019 census). Pale yellow counties have the fewest health facilities per resident; darker green counties have more.",
+      "Facilities listed as operational (9,531 rows; 952 non-operational excluded) adjusted for KNBS 2019 county population. Pale yellow counties have the fewest operational facilities per resident; darker green counties have more.",
     buckets: [
       { min: 0, max: 15, label: "Under 15 (very scarce)", color: "#fef3c7" },
       { min: 15, max: 20, label: "15.0 to 19.9", color: "#a7f3d0" },
@@ -48,7 +45,7 @@ const MAP_METRICS = {
     shortLabel: "Need score",
     legendTitle: "Overall Need Score (0 to 100)",
     description:
-      "Counties shaded deeper red have higher combined scores for facility shortages, missing services, single-owner reliance, and population pressure.",
+      "Counties shaded deeper red have higher combined scores for operational facility shortages, missing services, single-owner reliance, and population pressure (9,531 operational rows).",
     buckets: [
       { min: 0, max: 40, label: "Lower (below 40)", color: "#6ee7b7" },
       { min: 40, max: 70, label: "Medium (40 to 69.9)", color: "#f59e0b" },
@@ -59,9 +56,9 @@ const MAP_METRICS = {
     id: "service",
     label: "Service coverage",
     shortLabel: "Service coverage",
-    legendTitle: "Core Service Coverage (%)",
+    legendTitle: "Operational Core Service Coverage (%)",
     description:
-      "Average share of county health facilities offering family planning, inpatient care, home-based care, child care (C-IMCI), and HIV care (ART). Lighter counties have wider service gaps.",
+      "Average share of county facilities listed as operational (9,531 rows) offering family planning, inpatient care, home-based care, child care (C-IMCI), and HIV care (ART). Lighter counties have wider service gaps.",
     buckets: [
       { min: 0, max: 20, label: "Under 20% (widest gap)", color: "#ffe4e6" },
       { min: 20, max: 30, label: "20% to 29.9%", color: "#fde68a" },
@@ -74,9 +71,9 @@ const MAP_METRICS = {
     id: "raw",
     label: "Raw facility count",
     shortLabel: "Raw count",
-    legendTitle: "Total Recorded Health Facilities",
+    legendTitle: "Total Recorded Facilities (All 10,483 Rows)",
     description:
-      "Raw facility counts without adjusting for population. Populous counties like Nairobi and Kiambu appear darker even when facilities per resident are crowded.",
+      "All 10,483 recorded KMFL registry rows (including Not-Operational, Pending Opening, and Unknown) without adjusting for population. Populous counties like Nairobi and Kiambu appear darker even when facilities per resident are crowded.",
     buckets: [
       { min: 0, max: 100, label: "0 to 99", color: "#d1fae5" },
       { min: 100, max: 200, label: "100 to 199", color: "#6ee7b7" },
@@ -161,147 +158,10 @@ function MapLegend({ metricConfig, mobile = false }) {
   )
 }
 
-function CountyInfoCard({ county, density, priority, rank, cancer, onClose }) {
-  if (!county) return null
-
-  const totalFacilities = Number(county.total || 0)
-  const population = Number(density?.population_2019 || 0)
-  const per100k = Number(density?.facilities_per_100k_population || 0)
-  const peoplePerFacility =
-    totalFacilities > 0 && population > 0
-      ? Math.round(population / totalFacilities)
-      : 0
-
-  const ownershipRows = [
-    ["Government (Public)", county.public],
-    ["Private", county.private],
-    ["Faith-Based", county.faith_based],
-    ["NGO", county.ngo],
-    ["Community", county.community],
-    ["Academic", county.academic],
-  ]
-
-  return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4">
-      <div className="mb-3 flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-lg font-bold text-slate-950">
-            {county.county} County
-          </h3>
-          <p className="text-sm text-slate-600">
-            {rank ? `Need Rank #${rank} of 47` : `${county.province} region`}
-            {priority
-              ? ` · ${getTierDisplayLabel(priority.priority_level)} (${Number(
-                  priority.priority_score
-                ).toFixed(1)} / 100)`
-              : ""}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-stone-50 text-sm font-semibold text-slate-700 transition hover:bg-stone-100"
-          aria-label={`Close ${county.county} details`}
-        >
-          ×
-        </button>
-      </div>
-
-      <div className="mb-4 rounded-xl bg-emerald-50/70 p-3.5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-900">
-          Population-adjusted access
-        </p>
-        <p className="mt-1 text-2xl font-black tabular-nums text-emerald-900">
-          {per100k.toFixed(1)}{" "}
-          <span className="text-sm font-semibold text-emerald-800">
-            facilities per 100,000 people
-          </span>
-        </p>
-        {peoplePerFacility > 0 ? (
-          <p className="mt-1 text-sm text-slate-700">
-            About{" "}
-            <strong className="font-semibold text-slate-950">
-              1 health facility per {formatRoundedHundred(peoplePerFacility)}{" "}
-              people
-            </strong>{" "}
-            ({totalFacilities.toLocaleString()} total for{" "}
-            {population.toLocaleString()} residents).
-          </p>
-        ) : null}
-      </div>
-
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
-        Ownership breakdown
-      </p>
-      <div className="grid gap-1.5 text-sm">
-        {ownershipRows.map(([label, count]) => (
-          <div
-            key={label}
-            className="flex justify-between gap-4 rounded-lg bg-stone-50 px-3 py-2"
-          >
-            <span className="text-slate-700">{label}</span>
-            <span className="font-semibold tabular-nums text-slate-900">
-              {Number(count ?? 0).toLocaleString()}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {cancer ? (
-        <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3.5 text-sm">
-          <p className="font-semibold text-slate-900">
-            Cancer Registry &amp; Care (NCI-Kenya)
-          </p>
-          <div className="mt-2 space-y-1.5 text-xs leading-5 text-slate-700">
-            <div className="flex justify-between gap-3">
-              <span>Notified breast cancer cases (residents, 2020 to 2023)</span>
-              <span className="font-semibold tabular-nums text-slate-900">
-                {Number(
-                  cancer.breast_cancer_resident_cases_2020_2023 || 0
-                ).toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span>Diagnosed at local hospitals</span>
-              <span className="font-semibold tabular-nums text-slate-900">
-                {Number(
-                  cancer.breast_cancer_diagnosed_in_county_2020_2023 || 0
-                ).toLocaleString()}
-              </span>
-            </div>
-            <div className="pt-1">
-              <span className="text-slate-600">Public cancer centre: </span>
-              <span className="font-semibold text-slate-900">
-                {cancer.has_public_cancer_centre
-                  ? cancer.public_cancer_centres.join(", ")
-                  : "None listed locally"}
-              </span>
-            </div>
-            <p className="pt-1 text-xs leading-5 text-slate-600">
-              Low counts may reflect limited local diagnosis and reporting, not
-              absence of cancer.
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="mt-4">
-        <Link
-          to={`/county-explorer?county=${encodeURIComponent(county.county)}`}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900"
-        >
-          Compare {county.county} in Explorer
-        </Link>
-      </div>
-    </div>
-  )
-}
-
 function MapPage() {
   useDocumentTitle(
     "County Map | Kenya Health Facilities",
-    "Interactive Kenya county choropleth map showing health facilities per 100,000 people, overall need scores, and raw facility counts."
+    "Interactive Kenya county choropleth map showing operational health facilities per 100,000 people, overall need scores, operational service coverage, and raw recorded facility counts."
   )
 
   const geoJsonRef = useRef(null)
@@ -313,18 +173,29 @@ function MapPage() {
   const metricConfig = MAP_METRICS[mapMetric]
 
   const countiesAlphabetical = useMemo(() => {
-    return [...counties].sort((a, b) => a.county.localeCompare(b.county))
+    return [...operationalCounties].sort((a, b) =>
+      a.county.localeCompare(b.county)
+    )
   }, [])
 
-  const countyDataMap = useMemo(() => {
+  const operationalCountyMap = useMemo(() => {
     return new Map(
-      counties.map((county) => [normalizeCounty(county.county), county])
+      operationalCounties.map((county) => [
+        normalizeCounty(county.county),
+        county,
+      ])
+    )
+  }, [])
+
+  const recordedCountyMap = useMemo(() => {
+    return new Map(
+      recordedCounties.map((county) => [normalizeCounty(county.county), county])
     )
   }, [])
 
   const densityDataMap = useMemo(() => {
     return new Map(
-      accessDensity.map((row) => [normalizeCounty(row.county), row])
+      operationalAccessDensity.map((row) => [normalizeCounty(row.county), row])
     )
   }, [])
 
@@ -339,7 +210,10 @@ function MapPage() {
 
   const serviceDataMap = useMemo(() => {
     return new Map(
-      serviceGapScores.map((row) => [normalizeCounty(row.county), row])
+      operationalServiceGapScores.map((row) => [
+        normalizeCounty(row.county),
+        row,
+      ])
     )
   }, [])
 
@@ -351,14 +225,14 @@ function MapPage() {
 
   const rangeSummary = useMemo(() => {
     if (mapMetric === "density") {
-      const sorted = [...accessDensity].sort(
+      const sorted = [...operationalAccessDensity].sort(
         (a, b) =>
           a.facilities_per_100k_population - b.facilities_per_100k_population
       )
       const lowest = sorted[0]
       const highest = sorted[sorted.length - 1]
       return {
-        label: "Access density range",
+        label: "Operational access density range",
         text: `${Number(lowest?.facilities_per_100k_population || 0).toFixed(1)} per 100k (${lowest?.county}) to ${Number(highest?.facilities_per_100k_population || 0).toFixed(1)} per 100k (${highest?.county}).`,
       }
     }
@@ -373,23 +247,23 @@ function MapPage() {
     }
 
     if (mapMetric === "service") {
-      const sorted = [...serviceGapScores].sort(
+      const sorted = [...operationalServiceGapScores].sort(
         (a, b) => Number(a.coverage_score || 0) - Number(b.coverage_score || 0)
       )
       const lowest = sorted[0]
       const highest = sorted[sorted.length - 1]
       return {
-        label: "Core service coverage range",
+        label: "Operational service coverage range",
         text: `${Number(lowest?.coverage_score || 0).toFixed(1)}% (${lowest?.county}) to ${Number(highest?.coverage_score || 0).toFixed(1)}% (${highest?.county}).`,
       }
     }
 
-    const sortedRaw = [...counties].sort((a, b) => a.total - b.total)
+    const sortedRaw = [...recordedCounties].sort((a, b) => a.total - b.total)
     const lowestRaw = sortedRaw[0]
     const highestRaw = sortedRaw[sortedRaw.length - 1]
     return {
-      label: "Raw facility count range",
-      text: `${Number(lowestRaw?.total || 0).toLocaleString()} (${lowestRaw?.county}) to ${Number(highestRaw?.total || 0).toLocaleString()} (${highestRaw?.county}) facilities.`,
+      label: "Recorded facility count range (all statuses)",
+      text: `${Number(lowestRaw?.total || 0).toLocaleString()} (${lowestRaw?.county}) to ${Number(highestRaw?.total || 0).toLocaleString()} (${highestRaw?.county}) recorded rows.`,
     }
   }, [mapMetric])
 
@@ -433,7 +307,7 @@ function MapPage() {
     if (mapMetric === "service") {
       return serviceDataMap.get(key)?.coverage_score
     }
-    return countyDataMap.get(key)?.total
+    return recordedCountyMap.get(key)?.total
   }
 
   function countyStyle(feature) {
@@ -480,7 +354,8 @@ function MapPage() {
   function onEachCounty(feature, layer) {
     const geoName = feature.properties.adm1_name
     const key = getCountyKey(feature)
-    const countyData = countyDataMap.get(key)
+    const countyData = operationalCountyMap.get(key)
+    const recordedData = recordedCountyMap.get(key)
     const densityData = densityDataMap.get(key)
     const priorityData = priorityDataMap.get(key)
     const serviceData = serviceDataMap.get(key)
@@ -495,8 +370,8 @@ function MapPage() {
     const serviceText = serviceData
       ? `${Number(serviceData.coverage_score).toFixed(1)}%`
       : "N/A"
-    const rawCountText = countyData
-      ? `${Number(countyData.total).toLocaleString()} facilities`
+    const rawCountText = recordedData
+      ? `${Number(recordedData.total).toLocaleString()} recorded rows`
       : "N/A"
 
     const activeMetricText =
@@ -582,20 +457,30 @@ function MapPage() {
     layer.bindTooltip(
       `
         <strong>${escapeHtml(countyData.county)}</strong><br/>
-        Facilities per 100k: <strong>${escapeHtml(per100kText)}</strong><br/>
-        Service coverage: ${escapeHtml(serviceText)}<br/>
+        Operational per 100k: <strong>${escapeHtml(per100kText)}</strong><br/>
+        Operational service coverage: ${escapeHtml(serviceText)}<br/>
         Need score: ${escapeHtml(priorityText)}<br/>
-        Total facilities: ${escapeHtml(Number(countyData.total).toLocaleString())}${cancerLine}
+        Operational facilities: ${escapeHtml(Number(countyData.operational_facilities).toLocaleString())}${
+          recordedData
+            ? ` (of ${escapeHtml(Number(recordedData.total).toLocaleString())} recorded)`
+            : ""
+        }${cancerLine}
       `,
       { sticky: true }
     )
   }
 
   const selectedCounty = selectedCountyKey
-    ? countyDataMap.get(selectedCountyKey)
+    ? operationalCountyMap.get(selectedCountyKey)
+    : null
+  const selectedRecordedCounty = selectedCountyKey
+    ? recordedCountyMap.get(selectedCountyKey)
     : null
   const selectedDensity = selectedCountyKey
     ? densityDataMap.get(selectedCountyKey)
+    : null
+  const selectedService = selectedCountyKey
+    ? serviceDataMap.get(selectedCountyKey)
     : null
   const selectedPriority = selectedCountyKey
     ? priorityDataMap.get(selectedCountyKey)
@@ -608,7 +493,7 @@ function MapPage() {
     <div className="min-h-screen bg-[#f6f5f0]">
       <AppHeader
         title="Kenya County Health Facility Map"
-        subtitle="Compare population-adjusted health facility access, overall need scores, core service coverage, or raw facility counts across all 47 counties."
+        subtitle="Compare operational population-adjusted access, overall need scores, operational service coverage, or raw recorded facility counts across all 47 counties."
       />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
@@ -664,7 +549,7 @@ function MapPage() {
                 dragging
                 className="h-full w-full"
               >
-                <MapResizeHandler countiesLoaded={counties.length} />
+                <MapResizeHandler countiesLoaded={operationalCounties.length} />
 
                 <TileLayer
                   attribution="&copy; OpenStreetMap contributors"
@@ -715,7 +600,9 @@ function MapPage() {
               {selectedCounty ? (
                 <CountyInfoCard
                   county={selectedCounty}
+                  recordedCounty={selectedRecordedCounty}
                   density={selectedDensity}
+                  service={selectedService}
                   priority={selectedPriority}
                   rank={selectedPriority?.rank}
                   cancer={selectedCancer}

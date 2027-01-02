@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import kenyaGeoJson from "../data/ken_admin1.json"
-import accessDensity from "../data/snapshot/access-density.json"
+import accessDensity from "../data/snapshot/operational-access-density.json"
 import {
   formatScore,
   getTierDisplayLabel,
@@ -211,6 +211,7 @@ export default function HeroNeedMap({ rankedCounties, onSelectCounty }) {
                   activeCounty.input_metrics.facilities_per_100k
                 ).toFixed(1)} per 100k people (${Number(
                   activeCounty.input_metrics.operational_facilities ??
+                    activeDensity?.operational_facilities ??
                     activeDensity?.total_facilities ??
                     0
                 ).toLocaleString()} listed as operational)`
@@ -218,8 +219,10 @@ export default function HeroNeedMap({ rankedCounties, onSelectCounty }) {
                 ? `${Number(
                     activeDensity.facilities_per_100k_population
                   ).toFixed(1)} facilities per 100k people (${Number(
-                    activeDensity.total_facilities
-                  ).toLocaleString()} total)`
+                    activeDensity.operational_facilities ??
+                      activeDensity.total_facilities ??
+                      0
+                  ).toLocaleString()} listed as operational)`
                 : "Click county to view facility and service breakdown."}
           </p>
         </div>

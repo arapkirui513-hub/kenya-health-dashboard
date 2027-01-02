@@ -63,8 +63,8 @@ export default function FacilityVolumeSection() {
           Counties with the Most Recorded Health Facilities
         </h4>
         <p className="mt-1 text-sm leading-6 text-slate-600">
-          Highest raw count of recorded health facilities (not adjusted for
-          population size).
+          Highest raw count of all recorded KMFL registry rows (all operational
+          statuses, not adjusted for population size).
         </p>
 
         <MobileBarList
@@ -92,8 +92,8 @@ export default function FacilityVolumeSection() {
               />
               <Tooltip
                 formatter={(value) => [
-                  `${formatNumber(value)} facilities`,
-                  "Total",
+                  `${formatNumber(value)} recorded rows`,
+                  "Recorded total",
                 ]}
               />
               <Bar dataKey="total" fill="#059669" radius={[0, 4, 4, 0]} />
@@ -107,7 +107,8 @@ export default function FacilityVolumeSection() {
           Counties with the Fewest Recorded Health Facilities
         </h4>
         <p className="mt-1 text-sm leading-6 text-slate-600">
-          Lowest raw count of recorded health facilities.
+          Lowest raw count of all recorded KMFL registry rows (all operational
+          statuses).
         </p>
 
         <div className="mt-4 space-y-2.5">

@@ -12,7 +12,10 @@ import dashboardData from "../data/snapshot/dashboard-data.json"
 
 const formatNumber = (value) => Number(value || 0).toLocaleString()
 
-const { services, service_gap_scores: serviceGapScores } = dashboardData
+const {
+  operational_services: services,
+  operational_service_gap_scores: serviceGapScores,
+} = dashboardData
 
 const lowestServiceCoverage = serviceGapScores.slice(0, 10)
 
@@ -37,12 +40,17 @@ const serviceChartData = [
 ]
 
 const lowestArtCoverage = [...services]
-  .map((county) => ({
-    county: county.county,
-    total: county.total,
-    art: county.art,
-    coverage: county.total > 0 ? (county.art / county.total) * 100 : 0,
-  }))
+  .map((county) => {
+    const operationalCount = Number(
+      county.operational_facilities ?? county.total ?? 0
+    )
+    return {
+      county: county.county,
+      operationalFacilities: operationalCount,
+      art: county.art,
+      coverage: operationalCount > 0 ? (county.art / operationalCount) * 100 : 0,
+    }
+  })
   .sort((a, b) => a.coverage - b.coverage)
   .slice(0, 5)
 
@@ -90,11 +98,12 @@ export default function ServiceCoverageSection() {
     <div className="space-y-5">
       <div className="rounded-xl border border-stone-200 p-4 sm:p-5">
         <h4 className={HEADING_STYLES.h4}>
-          Counties Where Health Facilities Offer the Fewest Key Services
+          Counties Where Operational Facilities Offer the Fewest Key Services
         </h4>
         <p className="mt-1 text-sm leading-6 text-slate-600">
-          Average share of health facilities offering Family Planning, Inpatient
-          Care, Home-Based Care, Child Care (C-IMCI), and HIV Care (ART).
+          Average share of facilities listed as operational (9,531 rows; 952
+          non-operational excluded) offering Family Planning, Inpatient Care,
+          Home-Based Care, Child Care (C-IMCI), and HIV Care (ART).
         </p>
 
         <MobileBarList
@@ -142,9 +151,12 @@ export default function ServiceCoverageSection() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="rounded-xl border border-stone-200 p-4 sm:p-5">
-          <h4 className={HEADING_STYLES.h4}>Key Health Services Nationwide</h4>
+          <h4 className={HEADING_STYLES.h4}>
+            Key Health Services Nationwide (Operational)
+          </h4>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Total health facilities across Kenya offering each tracked service.
+            Operational health facilities across Kenya offering each tracked
+            service.
           </p>
 
           <MobileBarList
@@ -175,7 +187,7 @@ export default function ServiceCoverageSection() {
                 />
                 <Tooltip
                   formatter={(value) => [
-                    `${formatNumber(value)} facilities`,
+                    `${formatNumber(value)} operational facilities`,
                     "Count",
                   ]}
                 />
@@ -187,11 +199,11 @@ export default function ServiceCoverageSection() {
 
         <div className="rounded-xl border border-stone-200 p-4 sm:p-5">
           <h4 className={HEADING_STYLES.h4}>
-            Lowest HIV Care (ART) Share Across Health Facilities
+            Lowest HIV Care (ART) Share Across Operational Facilities
           </h4>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Counties with the smallest share of health facilities offering HIV
-            treatment (ART).
+            Counties with the smallest share of operational health facilities
+            offering HIV treatment (ART).
           </p>
 
           <div className="mt-4 space-y-2.5">
@@ -209,7 +221,8 @@ export default function ServiceCoverageSection() {
                   </p>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  {county.art} ART facilities out of {county.total} total
+                  {county.art} ART facilities out of{" "}
+                  {county.operationalFacilities} operational
                 </p>
               </div>
             ))}

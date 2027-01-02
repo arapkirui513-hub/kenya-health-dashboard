@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react"
 import { HEADING_STYLES } from "../config/typography"
 import dashboardData from "../data/snapshot/dashboard-data.json"
+import operationalAccessDensity from "../data/snapshot/operational-access-density.json"
 
 // Lazy-load every topic panel (including all Recharts charts) so the initial
 // Dashboard bundle stays lean and chart code only downloads when opened.
@@ -12,7 +13,19 @@ const ServiceCoverageSection = lazy(() => import("./ServiceCoverageSection"))
 const MarketDynamicsSection = lazy(() => import("./MarketDynamicsSection"))
 const FacilityVolumeSection = lazy(() => import("./FacilityVolumeSection"))
 
-const lowestCoverageLeader = dashboardData.service_gap_scores?.[0]
+const lowestDensityLeader = [...operationalAccessDensity].sort(
+  (a, b) =>
+    Number(a.facilities_per_100k_population || 0) -
+    Number(b.facilities_per_100k_population || 0)
+)[0]
+const lowestCoverageLeader = dashboardData.operational_service_gap_scores?.[0]
+const recordedCountiesSorted = [...(dashboardData.counties || [])].sort(
+  (a, b) => Number(b.total || 0) - Number(a.total || 0)
+)
+const highestRecordedCounty = recordedCountiesSorted[0]
+const lowestRecordedCounty =
+  recordedCountiesSorted[recordedCountiesSorted.length - 1]
+const totalRecordedCount = Number(dashboardData.summary?.total_facilities || 0)
 
 const SUPPORTING_LENSES = [
   {
@@ -26,8 +39,11 @@ const SUPPORTING_LENSES = [
   {
     id: "access-density",
     title: "Health Facilities per Person (Population-Adjusted Access)",
-    subtitle:
-      "How many health facilities exist for every 100,000 people, showing where access is scarcest (fewest in Mandera at 10.0 per 100k).",
+    subtitle: `Facilities listed as operational per 100,000 people across 9,531 operational rows (fewest in ${
+      lowestDensityLeader?.county || "Mandera"
+    } at ${Number(
+      lowestDensityLeader?.facilities_per_100k_population || 0
+    ).toFixed(1)} per 100k).`,
     Component: AccessDensitySection,
     props: { embedded: true },
   },
@@ -50,7 +66,7 @@ const SUPPORTING_LENSES = [
   {
     id: "service-coverage",
     title: "Services Missing Inside Health Facilities (FP, Inpatient, HIV/ART)",
-    subtitle: `Checks what share of existing health facilities offer family planning, inpatient care, home care, child care, and HIV care (lowest in ${
+    subtitle: `Checks what share of facilities listed as operational offer family planning, inpatient care, home care, child care, and HIV care (lowest in ${
       lowestCoverageLeader?.county || "Kirinyaga"
     } at ${Number(lowestCoverageLeader?.coverage_score || 0).toFixed(1)}%).`,
     Component: ServiceCoverageSection,
@@ -60,15 +76,18 @@ const SUPPORTING_LENSES = [
     id: "market-dynamics",
     title: "Who Runs the Health Facilities (Government, Private & Mission Mix)",
     subtitle:
-      "Shows which counties rely mostly on government facilities versus private or faith-based/NGO facilities.",
+      "Shows which counties rely mostly on government facilities versus private or faith-based/NGO providers across 9,531 facilities listed as operational.",
     Component: MarketDynamicsSection,
     props: { embedded: true },
   },
   {
     id: "facility-volume",
-    title: "Total Health Facilities Counted by County (Raw Counts)",
-    subtitle:
-      "Raw number of recorded health facilities in each county without adjusting for population (most in Nairobi, fewest in Lamu).",
+    title: "Total Recorded Health Facilities by County (All Registry Rows)",
+    subtitle: `Raw count of all ${totalRecordedCount.toLocaleString()} recorded KMFL rows (all statuses, unadjusted for population: most in ${
+      highestRecordedCounty?.county || "Nairobi"
+    } at ${Number(highestRecordedCounty?.total || 0).toLocaleString()}, fewest in ${
+      lowestRecordedCounty?.county || "Lamu"
+    } at ${Number(lowestRecordedCounty?.total || 0).toLocaleString()}).`,
     Component: FacilityVolumeSection,
     props: {},
   },
