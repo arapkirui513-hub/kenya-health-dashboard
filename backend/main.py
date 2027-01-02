@@ -21,6 +21,10 @@ from data_loader import (
     get_population_data,
     get_kdhs_indicators,
     get_access_density,
+    get_operational_county_breakdown,
+    get_operational_service_breakdown,
+    get_operational_service_gap_score,
+    get_operational_access_density,
     get_planning_priority_index,
     get_health_need_index,
     get_need_access_gap_index,
@@ -148,6 +152,30 @@ def service_gap_score(request: Request):
     return get_service_gap_score()
 
 
+@app.get("/operational/counties")
+@limiter.limit("60/minute")
+def operational_counties(request: Request):
+    return get_operational_county_breakdown()
+
+
+@app.get("/operational/services")
+@limiter.limit("60/minute")
+def operational_services(request: Request):
+    return get_operational_service_breakdown()
+
+
+@app.get("/operational/service-gap-score")
+@limiter.limit("60/minute")
+def operational_service_gap_score(request: Request):
+    return get_operational_service_gap_score()
+
+
+@app.get("/operational/access-density")
+@limiter.limit("60/minute")
+def operational_access_density(request: Request):
+    return get_operational_access_density()
+
+
 @app.get("/dashboard-data")
 @limiter.limit("60/minute")
 def dashboard_data(request: Request):
@@ -158,6 +186,9 @@ def dashboard_data(request: Request):
         "counties": get_county_breakdown(),
         "services": get_service_breakdown(),
         "service_gap_scores": get_service_gap_score(),
+        "operational_counties": get_operational_county_breakdown(),
+        "operational_services": get_operational_service_breakdown(),
+        "operational_service_gap_scores": get_operational_service_gap_score(),
         "national_benchmarks": get_national_benchmarks(),
     }
 

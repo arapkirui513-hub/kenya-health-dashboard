@@ -9,7 +9,7 @@ import {
   Tooltip,
 } from "recharts"
 import { HEADING_STYLES } from "../config/typography"
-import accessDensity from "../data/snapshot/access-density.json"
+import accessDensity from "../data/snapshot/operational-access-density.json"
 
 function AccessDensitySection({ embedded = false }) {
   const formatRate = (value) => Number(value || 0).toFixed(1)
@@ -32,7 +32,9 @@ function AccessDensitySection({ embedded = false }) {
     const totals = accessDensity.reduce(
       (acc, county) => {
         const population = Number(county.population_2019 || 0)
-        const totalFacilities = Number(county.total_facilities || 0)
+        const totalFacilities = Number(
+          county.operational_facilities ?? county.total_facilities ?? 0
+        )
 
         const publicFacilities =
           county.public_facilities !== undefined
@@ -108,8 +110,8 @@ function AccessDensitySection({ embedded = false }) {
             <h2 className={HEADING_STYLES.h2}>Population-Adjusted Access</h2>
 
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-              Compare facility availability against county population size to
-              identify lower-access counties.
+              Compare availability of facilities listed as operational against
+              county population size to identify lower-access counties.
             </p>
           </div>
 
@@ -120,8 +122,9 @@ function AccessDensitySection({ embedded = false }) {
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <span>
-            Formula: facility density = facilities / population × 100,000
-            residents (not a percentage).
+            Formula: operational facilities / 2019 population × 100,000
+            residents (9,531 operational rows; excludes 952 non-operational
+            rows).
           </span>
           <span className="rounded-full bg-health-50 px-2.5 py-1 font-medium text-health-800">
             {accessDensity.length} counties matched with 2019 census data
@@ -134,21 +137,21 @@ function AccessDensitySection({ embedded = false }) {
           title="National facility density"
           value={formatRate(nationalMetrics.facilitiesPer100k)}
           suffix="per 100k"
-          description="All facilities"
+          description="Operational facilities"
         />
 
         <AccessMetricCard
           title="Public facility density"
           value={formatRate(nationalMetrics.publicPer100k)}
           suffix="per 100k"
-          description="Public facilities"
+          description="Operational public"
         />
 
         <AccessMetricCard
           title="ART facility density"
           value={formatRate(nationalMetrics.artPer100k)}
           suffix="per 100k"
-          description="ART facilities"
+          description="Operational ART"
         />
 
         <AccessMetricCard
@@ -162,11 +165,11 @@ function AccessDensitySection({ embedded = false }) {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
           <SubHeading className={subHeadingClass}>
-            Lowest Facility Density Counties
+            Lowest Operational Facility Density Counties
           </SubHeading>
 
           <p className="mt-1.5 text-sm leading-6 text-slate-500">
-            Counties with the fewest facilities per 100,000 people.
+            Counties with the fewest operational facilities per 100,000 people.
           </p>
 
           <MobileDensityBarList

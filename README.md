@@ -379,6 +379,10 @@ GET /services
 GET /service-gap-score
 GET /population
 GET /access-density
+GET /operational/counties
+GET /operational/services
+GET /operational/service-gap-score
+GET /operational/access-density
 GET /planning-priority-index
 GET /kdhs-indicators
 GET /county-health-needs

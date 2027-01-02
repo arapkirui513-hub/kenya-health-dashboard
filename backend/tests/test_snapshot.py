@@ -17,11 +17,14 @@ class SnapshotContentTests(unittest.TestCase):
             {
                 "dashboard-data",
                 "access-density",
+                "operational-access-density",
                 "planning-priority-index",
                 "county-health-needs",
                 "need-access-gap-index",
                 "counties",
+                "operational-counties",
                 "service-gap-score",
+                "operational-service-gap-score",
             },
         )
 
@@ -36,8 +39,30 @@ class SnapshotContentTests(unittest.TestCase):
                 "counties",
                 "services",
                 "service_gap_scores",
+                "operational_counties",
+                "operational_services",
+                "operational_service_gap_scores",
                 "national_benchmarks",
             },
+        )
+
+    def test_recorded_and_operational_county_totals_stay_distinct(self):
+        snapshot = build_snapshot.build_snapshot()
+        self.assertEqual(sum(r["total"] for r in snapshot["counties"]), 10483)
+        self.assertEqual(
+            sum(r["operational_facilities"] for r in snapshot["operational-counties"]),
+            9531,
+        )
+        self.assertEqual(
+            sum(r["total_facilities"] for r in snapshot["access-density"]),
+            10483,
+        )
+        self.assertEqual(
+            sum(
+                r["operational_facilities"]
+                for r in snapshot["operational-access-density"]
+            ),
+            9531,
         )
 
     def test_serialisation_is_deterministic(self):

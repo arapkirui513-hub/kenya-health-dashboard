@@ -66,11 +66,13 @@ Parity check:
 
 ## 3. Facility Inventory and Ownership Indicators
 
-Mart: `mart_county_summary` | Endpoints: `GET /summary`, `GET /counties`, `GET /ownership`, `GET /facility-types`, `GET /dashboard-data`
+Mart (all recorded rows): `mart_county_summary` | Endpoints (all `10,483` recorded rows): `GET /summary`, `GET /counties`, `GET /ownership`, `GET /facility-types`, `GET /dashboard-data` (`summary`, `ownership`, `facility_types`, `counties`)
+
+Operational counterpart (`9,531` rows where `Operational Status = 'Operational'`; `952` excluded): `int_county_operational_facilities` | Endpoints: `GET /operational/counties`, `GET /dashboard-data` (`operational_counties`), snapshot `operational-counties.json` — exposes the county count under `operational_facilities` rather than `total` so recorded and operational totals never share the same field name.
 
 | Indicator | Numerator | Denominator | Unit | Source / Caveat |
 | --- | --- | --- | --- | --- |
-| `total_facilities` | Count of facility records in county (`COUNT(facility_code)`) | None (absolute count) | Facilities | Sums to `10,483` nationally. Includes all rows present in `cleaned_health_facilities_kenya.xlsx` regardless of facility tier or bed count. |
+| `total_facilities` (recorded) / `operational_facilities` (operational) | Count of facility records in county (`COUNT(facility_code)`) | None (absolute count) | Facilities | Recorded `counties` sums to `10,483` nationally (all statuses); `operational_counties` sums to `9,531` (`Operational Status = 'Operational'`). |
 | `public_facilities`, `private_facilities`, `faith_based_facilities`, `ngo_facilities`, `community_facilities`, `academic_facilities` | Count of facilities matching each `Ownership Category` in county | None (absolute count) | Facilities | Derived from grouped `Ownership Category` column (6 accepted values: `Public`, `Private`, `Faith-Based`, `NGO`, `Community`, `Academic`). |
 | `public_share_pct` | `public_facilities * 100` | Sum of all 6 ownership counts (`ownership_total`) in county | Percent (`%`, 2 dp) | Measures public-sector share of facility count, not share of patient volume or bed capacity. |
 | `private_share_pct` | `private_facilities * 100` | `ownership_total` in county | Percent (`%`, 2 dp) | High private share can reflect urban outpatient clinics rather than inpatient hospital capacity. |
@@ -81,7 +83,9 @@ Mart: `mart_county_summary` | Endpoints: `GET /summary`, `GET /counties`, `GET /
 
 ## 4. Service Availability and Service-Gap Indicators
 
-Mart: `mart_service_gap` | Endpoints: `GET /services`, `GET /service-gap-score`, `GET /dashboard-data`
+Mart (all recorded rows): `mart_service_gap` | Legacy endpoints (`10,483` recorded rows): `GET /services`, `GET /service-gap-score`, `GET /dashboard-data` (`services`, `service_gap_scores`)
+
+Operational counterpart (`9,531` operational rows, used by dashboard views, map, quick-view modal, County Explorer, and printable reports): `int_county_operational_facilities` | Endpoints: `GET /operational/services`, `GET /operational/service-gap-score`, `GET /dashboard-data` (`operational_services`, `operational_service_gap_scores`), snapshot `operational-service-gap-score.json` (denominator field named `operational_facilities`).
 
 Service availability is parsed as boolean `TRUE` when the source cell is boolean true, numeric `> 0`, or case-insensitive text in `{'true', 'yes', 'y', '1'}`.
 
@@ -92,14 +96,16 @@ Service availability is parsed as boolean `TRUE` when the source cell is boolean
 | `hbc_facilities` | Count of county facilities where `HBC` (Home-Based Care) is available | None | Facilities | Binary flag from legacy facility list. |
 | `c_imci_facilities` | Count of county facilities where `C-IMCI` (Community Integrated Management of Childhood Illness) is available | None | Facilities | Binary flag; depends on reporting completeness in the source extract. |
 | `art_facilities` | Count of county facilities where `ART` (Antiretroviral Therapy) is available | None | Facilities | Binary flag; does not measure active ART caseload or viral suppression. |
-| `fp_coverage`, `ipd_coverage`, `hbc_coverage`, `c_imci_coverage`, `art_coverage` | `service_facilities * 100` | `total_facilities` in county | Percent (`%`, 1 dp) | Measures proportion of facilities in a county reporting that service, not population coverage. Dispensaries and small clinics naturally lower `ipd_coverage`. |
+| `fp_coverage`, `ipd_coverage`, `hbc_coverage`, `c_imci_coverage`, `art_coverage` | `service_facilities * 100` | `total_facilities` (legacy) or `operational_facilities` (operational endpoints) | Percent (`%`, 1 dp) | Measures proportion of facilities in a county reporting that service, not population coverage. Dispensaries and small clinics naturally lower `ipd_coverage`. |
 | `coverage_score` | `fp_coverage + ipd_coverage + hbc_coverage + c_imci_coverage + art_coverage` (using 1-dp rounded coverages) | `5` | Score (`0` to `100`, 1 dp) | Equal-weight mean of the five selected service percentages. Lower score means wider reported service gap. |
 
 ---
 
 ## 5. Population-Adjusted Access Density Indicators
 
-Mart: `mart_county_summary` (via `int_county_access_density`) | Endpoints: `GET /population`, `GET /access-density`
+Mart (all recorded rows): `mart_county_summary` (via `int_county_access_density`) | Legacy endpoints (`10,483` recorded rows): `GET /population`, `GET /access-density`
+
+Operational counterpart (`9,531` operational rows, used by dashboard Access Density, map, quick-view modal, County Explorer, and printable reports): `int_county_operational_access_density` | Endpoint: `GET /operational/access-density`, snapshot `operational-access-density.json` (count field named `operational_facilities`).
 
 | Indicator | Numerator | Denominator | Unit | Source / Caveat |
 | --- | --- | --- | --- | --- |
@@ -107,7 +113,7 @@ Mart: `mart_county_summary` (via `int_county_access_density`) | Endpoints: `GET 
 | `households_2019` | County census households | None | Households | KNBS 2019 Census. |
 | `area_km2` | County land area | None | `km^2` | KNBS 2019 Census. |
 | `density_per_km2` | `population_2019` | `area_km2` | People per `km^2` | Taken from `county_population.csv`. Does not reflect intra-county urban/rural clustering. |
-| `facilities_per_100k_population` | `total_facilities * 100,000` | `population_2019` | Facilities per 100,000 people (2 dp) | Unweighted by facility level, operating hours, or geographic distance. |
+| `facilities_per_100k_population` | `total_facilities * 100,000` (legacy) or `operational_facilities * 100,000` (operational) | `population_2019` | Facilities per 100,000 people (2 dp) | Unweighted by facility level, operating hours, or geographic distance. |
 | `public_facilities_per_100k_population` | `public_facilities * 100,000` | `population_2019` | Public facilities per 100,000 people (2 dp) | Proxy for public-sector physical footprint only. |
 | `art_facilities_per_100k_population` | `art_facilities * 100,000` | `population_2019` | ART facilities per 100,000 people (2 dp) | Uses total county population rather than people living with HIV (PLHIV) as denominator because county PLHIV denominators are not in this repository. |
 

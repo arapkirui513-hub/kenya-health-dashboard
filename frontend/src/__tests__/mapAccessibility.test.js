@@ -80,11 +80,11 @@ describe("MapPage keyboard accessibility helpers (D-1)", () => {
       buildCountyAriaLabel({
         countyName: "Nyeri",
         metricLabel: "Facilities per 100k",
-        metricValueText: "59.7 per 100k people",
+        metricValueText: "55.6 per 100k people",
         isSelected: false,
       })
     ).toBe(
-      "Nyeri County. Facilities per 100k: 59.7 per 100k people. Press Enter or Space for county details."
+      "Nyeri County. Facilities per 100k: 55.6 per 100k people. Press Enter or Space for county details."
     )
 
     expect(

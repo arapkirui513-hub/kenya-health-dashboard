@@ -558,6 +558,1422 @@
     "population_projection_2026": 54227015,
     "public_health_spending_per_capita_ksh": 5242.77
   },
+  "operational_counties": [
+    {
+      "academic": 6,
+      "community": 11,
+      "county": "Nairobi",
+      "faith_based": 96,
+      "ngo": 114,
+      "operational_facilities": 916,
+      "private": 548,
+      "province": "Nairobi",
+      "public": 141
+    },
+    {
+      "academic": 3,
+      "community": 3,
+      "county": "Kiambu",
+      "faith_based": 73,
+      "ngo": 10,
+      "operational_facilities": 479,
+      "private": 284,
+      "province": "Central",
+      "public": 106
+    },
+    {
+      "academic": 2,
+      "community": 0,
+      "county": "Meru",
+      "faith_based": 57,
+      "ngo": 5,
+      "operational_facilities": 422,
+      "private": 244,
+      "province": "Eastern",
+      "public": 114
+    },
+    {
+      "academic": 10,
+      "community": 1,
+      "county": "Nyeri",
+      "faith_based": 36,
+      "ngo": 8,
+      "operational_facilities": 422,
+      "private": 263,
+      "province": "Central",
+      "public": 104
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Nakuru",
+      "faith_based": 52,
+      "ngo": 14,
+      "operational_facilities": 400,
+      "private": 190,
+      "province": "Rift Valley",
+      "public": 143
+    },
+    {
+      "academic": 2,
+      "community": 0,
+      "county": "Kitui",
+      "faith_based": 24,
+      "ngo": 0,
+      "operational_facilities": 326,
+      "private": 73,
+      "province": "Eastern",
+      "public": 227
+    },
+    {
+      "academic": 1,
+      "community": 0,
+      "county": "Mombasa",
+      "faith_based": 15,
+      "ngo": 11,
+      "operational_facilities": 313,
+      "private": 232,
+      "province": "Coast",
+      "public": 54
+    },
+    {
+      "academic": 1,
+      "community": 1,
+      "county": "Machakos",
+      "faith_based": 27,
+      "ngo": 4,
+      "operational_facilities": 307,
+      "private": 135,
+      "province": "Eastern",
+      "public": 139
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Kajiado",
+      "faith_based": 22,
+      "ngo": 13,
+      "operational_facilities": 300,
+      "private": 175,
+      "province": "Rift Valley",
+      "public": 89
+    },
+    {
+      "academic": 0,
+      "community": 4,
+      "county": "Kakamega",
+      "faith_based": 29,
+      "ngo": 0,
+      "operational_facilities": 253,
+      "private": 80,
+      "province": "Western",
+      "public": 140
+    },
+    {
+      "academic": 0,
+      "community": 2,
+      "county": "Murang'A",
+      "faith_based": 34,
+      "ngo": 1,
+      "operational_facilities": 250,
+      "private": 102,
+      "province": "Central",
+      "public": 111
+    },
+    {
+      "academic": 0,
+      "community": 6,
+      "county": "Kilifi",
+      "faith_based": 13,
+      "ngo": 10,
+      "operational_facilities": 243,
+      "private": 117,
+      "province": "Coast",
+      "public": 97
+    },
+    {
+      "academic": 0,
+      "community": 3,
+      "county": "Homa Bay",
+      "faith_based": 29,
+      "ngo": 18,
+      "operational_facilities": 225,
+      "private": 32,
+      "province": "Nyanza",
+      "public": 143
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Makueni",
+      "faith_based": 30,
+      "ngo": 3,
+      "operational_facilities": 224,
+      "private": 59,
+      "province": "Eastern",
+      "public": 131
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Kirinyaga",
+      "faith_based": 33,
+      "ngo": 12,
+      "operational_facilities": 219,
+      "private": 115,
+      "province": "Central",
+      "public": 59
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Migori",
+      "faith_based": 27,
+      "ngo": 18,
+      "operational_facilities": 210,
+      "private": 46,
+      "province": "Nyanza",
+      "public": 118
+    },
+    {
+      "academic": 0,
+      "community": 2,
+      "county": "Baringo",
+      "faith_based": 12,
+      "ngo": 2,
+      "operational_facilities": 203,
+      "private": 16,
+      "province": "Rift Valley",
+      "public": 171
+    },
+    {
+      "academic": 1,
+      "community": 1,
+      "county": "Kisumu",
+      "faith_based": 17,
+      "ngo": 16,
+      "operational_facilities": 203,
+      "private": 52,
+      "province": "Nyanza",
+      "public": 116
+    },
+    {
+      "academic": 1,
+      "community": 12,
+      "county": "Kericho",
+      "faith_based": 11,
+      "ngo": 4,
+      "operational_facilities": 185,
+      "private": 44,
+      "province": "Rift Valley",
+      "public": 113
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Uasin Gishu",
+      "faith_based": 27,
+      "ngo": 4,
+      "operational_facilities": 176,
+      "private": 47,
+      "province": "Rift Valley",
+      "public": 98
+    },
+    {
+      "academic": 1,
+      "community": 0,
+      "county": "Siaya",
+      "faith_based": 16,
+      "ngo": 8,
+      "operational_facilities": 171,
+      "private": 26,
+      "province": "Nyanza",
+      "public": 120
+    },
+    {
+      "academic": 3,
+      "community": 0,
+      "county": "Embu",
+      "faith_based": 25,
+      "ngo": 2,
+      "operational_facilities": 170,
+      "private": 51,
+      "province": "Eastern",
+      "public": 89
+    },
+    {
+      "academic": 2,
+      "community": 3,
+      "county": "Nandi",
+      "faith_based": 14,
+      "ngo": 3,
+      "operational_facilities": 169,
+      "private": 45,
+      "province": "Rift Valley",
+      "public": 102
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Bungoma",
+      "faith_based": 16,
+      "ngo": 5,
+      "operational_facilities": 166,
+      "private": 47,
+      "province": "Western",
+      "public": 97
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Kisii",
+      "faith_based": 18,
+      "ngo": 3,
+      "operational_facilities": 162,
+      "private": 29,
+      "province": "Nyanza",
+      "public": 112
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Narok",
+      "faith_based": 31,
+      "ngo": 9,
+      "operational_facilities": 154,
+      "private": 20,
+      "province": "Rift Valley",
+      "public": 93
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Trans Nzoia",
+      "faith_based": 14,
+      "ngo": 5,
+      "operational_facilities": 149,
+      "private": 79,
+      "province": "Rift Valley",
+      "public": 51
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Nyandarua",
+      "faith_based": 15,
+      "ngo": 1,
+      "operational_facilities": 149,
+      "private": 68,
+      "province": "Central",
+      "public": 65
+    },
+    {
+      "academic": 1,
+      "community": 0,
+      "county": "Garissa",
+      "faith_based": 3,
+      "ngo": 5,
+      "operational_facilities": 146,
+      "private": 61,
+      "province": "North Eastern",
+      "public": 76
+    },
+    {
+      "academic": 0,
+      "community": 2,
+      "county": "Turkana",
+      "faith_based": 39,
+      "ngo": 2,
+      "operational_facilities": 145,
+      "private": 18,
+      "province": "Rift Valley",
+      "public": 84
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Bomet",
+      "faith_based": 6,
+      "ngo": 0,
+      "operational_facilities": 129,
+      "private": 12,
+      "province": "Rift Valley",
+      "public": 111
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Wajir",
+      "faith_based": 2,
+      "ngo": 0,
+      "operational_facilities": 129,
+      "private": 41,
+      "province": "North Eastern",
+      "public": 86
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Nyamira",
+      "faith_based": 16,
+      "ngo": 0,
+      "operational_facilities": 129,
+      "private": 36,
+      "province": "Nyanza",
+      "public": 77
+    },
+    {
+      "academic": 1,
+      "community": 2,
+      "county": "Tharaka Nithi",
+      "faith_based": 28,
+      "ngo": 5,
+      "operational_facilities": 128,
+      "private": 33,
+      "province": "Eastern",
+      "public": 59
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Elgeyo Marakwet",
+      "faith_based": 12,
+      "ngo": 0,
+      "operational_facilities": 123,
+      "private": 6,
+      "province": "Rift Valley",
+      "public": 104
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Laikipia",
+      "faith_based": 14,
+      "ngo": 6,
+      "operational_facilities": 118,
+      "private": 35,
+      "province": "Rift Valley",
+      "public": 63
+    },
+    {
+      "academic": 0,
+      "community": 4,
+      "county": "Kwale",
+      "faith_based": 6,
+      "ngo": 3,
+      "operational_facilities": 116,
+      "private": 33,
+      "province": "Coast",
+      "public": 70
+    },
+    {
+      "academic": 0,
+      "community": 2,
+      "county": "West Pokot",
+      "faith_based": 18,
+      "ngo": 2,
+      "operational_facilities": 114,
+      "private": 16,
+      "province": "Rift Valley",
+      "public": 76
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Busia",
+      "faith_based": 12,
+      "ngo": 5,
+      "operational_facilities": 107,
+      "private": 17,
+      "province": "Western",
+      "public": 73
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Marsabit",
+      "faith_based": 16,
+      "ngo": 0,
+      "operational_facilities": 106,
+      "private": 25,
+      "province": "Eastern",
+      "public": 65
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Taita Taveta",
+      "faith_based": 7,
+      "ngo": 0,
+      "operational_facilities": 87,
+      "private": 21,
+      "province": "Coast",
+      "public": 59
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Vihiga",
+      "faith_based": 9,
+      "ngo": 4,
+      "operational_facilities": 85,
+      "private": 30,
+      "province": "Western",
+      "public": 42
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Mandera",
+      "faith_based": 0,
+      "ngo": 0,
+      "operational_facilities": 74,
+      "private": 27,
+      "province": "North Eastern",
+      "public": 47
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Samburu",
+      "faith_based": 12,
+      "ngo": 2,
+      "operational_facilities": 72,
+      "private": 15,
+      "province": "Rift Valley",
+      "public": 43
+    },
+    {
+      "academic": 0,
+      "community": 0,
+      "county": "Tana River",
+      "faith_based": 8,
+      "ngo": 1,
+      "operational_facilities": 60,
+      "private": 8,
+      "province": "Coast",
+      "public": 43
+    },
+    {
+      "academic": 0,
+      "community": 4,
+      "county": "Isiolo",
+      "faith_based": 10,
+      "ngo": 0,
+      "operational_facilities": 53,
+      "private": 5,
+      "province": "Eastern",
+      "public": 34
+    },
+    {
+      "academic": 0,
+      "community": 1,
+      "county": "Lamu",
+      "faith_based": 2,
+      "ngo": 1,
+      "operational_facilities": 44,
+      "private": 13,
+      "province": "Coast",
+      "public": 27
+    }
+  ],
+  "operational_service_gap_scores": [
+    {
+      "art_coverage": 5.5,
+      "c_imci_coverage": 5.5,
+      "county": "Kirinyaga",
+      "coverage_score": 13.6,
+      "fp_coverage": 30.6,
+      "hbc_coverage": 5.5,
+      "ipd_coverage": 21.0,
+      "operational_facilities": 219
+    },
+    {
+      "art_coverage": 3.1,
+      "c_imci_coverage": 5.5,
+      "county": "Meru",
+      "coverage_score": 15.4,
+      "fp_coverage": 26.3,
+      "hbc_coverage": 19.9,
+      "ipd_coverage": 22.3,
+      "operational_facilities": 422
+    },
+    {
+      "art_coverage": 3.3,
+      "c_imci_coverage": 3.6,
+      "county": "Nyeri",
+      "coverage_score": 16.4,
+      "fp_coverage": 36.3,
+      "hbc_coverage": 15.9,
+      "ipd_coverage": 22.7,
+      "operational_facilities": 422
+    },
+    {
+      "art_coverage": 5.4,
+      "c_imci_coverage": 10.8,
+      "county": "Mandera",
+      "coverage_score": 17.0,
+      "fp_coverage": 37.8,
+      "hbc_coverage": 1.4,
+      "ipd_coverage": 29.7,
+      "operational_facilities": 74
+    },
+    {
+      "art_coverage": 7.0,
+      "c_imci_coverage": 8.9,
+      "county": "Mombasa",
+      "coverage_score": 17.4,
+      "fp_coverage": 33.5,
+      "hbc_coverage": 16.9,
+      "ipd_coverage": 20.8,
+      "operational_facilities": 313
+    },
+    {
+      "art_coverage": 5.4,
+      "c_imci_coverage": 5.4,
+      "county": "Kiambu",
+      "coverage_score": 17.5,
+      "fp_coverage": 31.7,
+      "hbc_coverage": 15.0,
+      "ipd_coverage": 29.9,
+      "operational_facilities": 479
+    },
+    {
+      "art_coverage": 4.1,
+      "c_imci_coverage": 20.3,
+      "county": "Elgeyo Marakwet",
+      "coverage_score": 18.2,
+      "fp_coverage": 29.3,
+      "hbc_coverage": 6.5,
+      "ipd_coverage": 30.9,
+      "operational_facilities": 123
+    },
+    {
+      "art_coverage": 4.8,
+      "c_imci_coverage": 11.0,
+      "county": "Garissa",
+      "coverage_score": 18.6,
+      "fp_coverage": 37.0,
+      "hbc_coverage": 6.8,
+      "ipd_coverage": 33.6,
+      "operational_facilities": 146
+    },
+    {
+      "art_coverage": 3.9,
+      "c_imci_coverage": 5.4,
+      "county": "Bomet",
+      "coverage_score": 19.1,
+      "fp_coverage": 34.9,
+      "hbc_coverage": 14.7,
+      "ipd_coverage": 36.4,
+      "operational_facilities": 129
+    },
+    {
+      "art_coverage": 6.0,
+      "c_imci_coverage": 24.7,
+      "county": "Kajiado",
+      "coverage_score": 19.2,
+      "fp_coverage": 41.0,
+      "hbc_coverage": 8.7,
+      "ipd_coverage": 15.7,
+      "operational_facilities": 300
+    },
+    {
+      "art_coverage": 3.1,
+      "c_imci_coverage": 6.2,
+      "county": "Wajir",
+      "coverage_score": 20.5,
+      "fp_coverage": 41.9,
+      "hbc_coverage": 17.1,
+      "ipd_coverage": 34.1,
+      "operational_facilities": 129
+    },
+    {
+      "art_coverage": 11.9,
+      "c_imci_coverage": 7.9,
+      "county": "Nairobi",
+      "coverage_score": 21.5,
+      "fp_coverage": 29.6,
+      "hbc_coverage": 26.6,
+      "ipd_coverage": 31.3,
+      "operational_facilities": 916
+    },
+    {
+      "art_coverage": 13.8,
+      "c_imci_coverage": 9.7,
+      "county": "Turkana",
+      "coverage_score": 22.3,
+      "fp_coverage": 31.0,
+      "hbc_coverage": 17.9,
+      "ipd_coverage": 39.3,
+      "operational_facilities": 145
+    },
+    {
+      "art_coverage": 6.7,
+      "c_imci_coverage": 6.0,
+      "county": "Nyandarua",
+      "coverage_score": 24.6,
+      "fp_coverage": 37.6,
+      "hbc_coverage": 29.5,
+      "ipd_coverage": 43.0,
+      "operational_facilities": 149
+    },
+    {
+      "art_coverage": 11.6,
+      "c_imci_coverage": 9.4,
+      "county": "Makueni",
+      "coverage_score": 24.6,
+      "fp_coverage": 37.9,
+      "hbc_coverage": 27.7,
+      "ipd_coverage": 36.6,
+      "operational_facilities": 224
+    },
+    {
+      "art_coverage": 4.7,
+      "c_imci_coverage": 10.1,
+      "county": "Trans Nzoia",
+      "coverage_score": 25.3,
+      "fp_coverage": 43.0,
+      "hbc_coverage": 26.2,
+      "ipd_coverage": 42.3,
+      "operational_facilities": 149
+    },
+    {
+      "art_coverage": 7.8,
+      "c_imci_coverage": 7.2,
+      "county": "Machakos",
+      "coverage_score": 25.6,
+      "fp_coverage": 43.0,
+      "hbc_coverage": 27.0,
+      "ipd_coverage": 43.0,
+      "operational_facilities": 307
+    },
+    {
+      "art_coverage": 1.8,
+      "c_imci_coverage": 10.5,
+      "county": "West Pokot",
+      "coverage_score": 26.2,
+      "fp_coverage": 43.9,
+      "hbc_coverage": 32.5,
+      "ipd_coverage": 42.1,
+      "operational_facilities": 114
+    },
+    {
+      "art_coverage": 6.0,
+      "c_imci_coverage": 3.6,
+      "county": "Murang'A",
+      "coverage_score": 26.9,
+      "fp_coverage": 50.0,
+      "hbc_coverage": 28.4,
+      "ipd_coverage": 46.4,
+      "operational_facilities": 250
+    },
+    {
+      "art_coverage": 4.9,
+      "c_imci_coverage": 9.5,
+      "county": "Kitui",
+      "coverage_score": 27.1,
+      "fp_coverage": 50.6,
+      "hbc_coverage": 26.1,
+      "ipd_coverage": 44.2,
+      "operational_facilities": 326
+    },
+    {
+      "art_coverage": 21.2,
+      "c_imci_coverage": 11.9,
+      "county": "Laikipia",
+      "coverage_score": 27.8,
+      "fp_coverage": 38.1,
+      "hbc_coverage": 48.3,
+      "ipd_coverage": 19.5,
+      "operational_facilities": 118
+    },
+    {
+      "art_coverage": 7.0,
+      "c_imci_coverage": 10.8,
+      "county": "Kericho",
+      "coverage_score": 29.1,
+      "fp_coverage": 57.3,
+      "hbc_coverage": 16.2,
+      "ipd_coverage": 54.1,
+      "operational_facilities": 185
+    },
+    {
+      "art_coverage": 8.6,
+      "c_imci_coverage": 10.2,
+      "county": "Tharaka Nithi",
+      "coverage_score": 29.2,
+      "fp_coverage": 55.5,
+      "hbc_coverage": 28.9,
+      "ipd_coverage": 43.0,
+      "operational_facilities": 128
+    },
+    {
+      "art_coverage": 8.3,
+      "c_imci_coverage": 12.5,
+      "county": "Samburu",
+      "coverage_score": 29.4,
+      "fp_coverage": 45.8,
+      "hbc_coverage": 38.9,
+      "ipd_coverage": 41.7,
+      "operational_facilities": 72
+    },
+    {
+      "art_coverage": 11.1,
+      "c_imci_coverage": 5.8,
+      "county": "Kilifi",
+      "coverage_score": 29.5,
+      "fp_coverage": 51.4,
+      "hbc_coverage": 39.5,
+      "ipd_coverage": 39.5,
+      "operational_facilities": 243
+    },
+    {
+      "art_coverage": 5.1,
+      "c_imci_coverage": 8.0,
+      "county": "Uasin Gishu",
+      "coverage_score": 30.8,
+      "fp_coverage": 63.6,
+      "hbc_coverage": 12.5,
+      "ipd_coverage": 64.8,
+      "operational_facilities": 176
+    },
+    {
+      "art_coverage": 26.0,
+      "c_imci_coverage": 15.6,
+      "county": "Narok",
+      "coverage_score": 30.9,
+      "fp_coverage": 44.2,
+      "hbc_coverage": 31.8,
+      "ipd_coverage": 37.0,
+      "operational_facilities": 154
+    },
+    {
+      "art_coverage": 12.7,
+      "c_imci_coverage": 28.3,
+      "county": "Bungoma",
+      "coverage_score": 31.5,
+      "fp_coverage": 51.2,
+      "hbc_coverage": 21.1,
+      "ipd_coverage": 44.0,
+      "operational_facilities": 166
+    },
+    {
+      "art_coverage": 9.1,
+      "c_imci_coverage": 18.2,
+      "county": "Lamu",
+      "coverage_score": 31.8,
+      "fp_coverage": 59.1,
+      "hbc_coverage": 31.8,
+      "ipd_coverage": 40.9,
+      "operational_facilities": 44
+    },
+    {
+      "art_coverage": 19.6,
+      "c_imci_coverage": 15.9,
+      "county": "Busia",
+      "coverage_score": 32.0,
+      "fp_coverage": 40.2,
+      "hbc_coverage": 36.4,
+      "ipd_coverage": 47.7,
+      "operational_facilities": 107
+    },
+    {
+      "art_coverage": 2.0,
+      "c_imci_coverage": 12.3,
+      "county": "Baringo",
+      "coverage_score": 32.7,
+      "fp_coverage": 53.2,
+      "hbc_coverage": 47.8,
+      "ipd_coverage": 48.3,
+      "operational_facilities": 203
+    },
+    {
+      "art_coverage": 7.5,
+      "c_imci_coverage": 8.5,
+      "county": "Marsabit",
+      "coverage_score": 33.0,
+      "fp_coverage": 49.1,
+      "hbc_coverage": 51.9,
+      "ipd_coverage": 48.1,
+      "operational_facilities": 106
+    },
+    {
+      "art_coverage": 13.3,
+      "c_imci_coverage": 5.0,
+      "county": "Tana River",
+      "coverage_score": 33.0,
+      "fp_coverage": 55.0,
+      "hbc_coverage": 31.7,
+      "ipd_coverage": 60.0,
+      "operational_facilities": 60
+    },
+    {
+      "art_coverage": 25.3,
+      "c_imci_coverage": 12.0,
+      "county": "Homa Bay",
+      "coverage_score": 33.6,
+      "fp_coverage": 50.2,
+      "hbc_coverage": 30.2,
+      "ipd_coverage": 50.2,
+      "operational_facilities": 225
+    },
+    {
+      "art_coverage": 14.7,
+      "c_imci_coverage": 6.9,
+      "county": "Kwale",
+      "coverage_score": 33.6,
+      "fp_coverage": 44.0,
+      "hbc_coverage": 46.6,
+      "ipd_coverage": 56.0,
+      "operational_facilities": 116
+    },
+    {
+      "art_coverage": 16.6,
+      "c_imci_coverage": 23.3,
+      "county": "Kakamega",
+      "coverage_score": 34.1,
+      "fp_coverage": 54.9,
+      "hbc_coverage": 25.7,
+      "ipd_coverage": 49.8,
+      "operational_facilities": 253
+    },
+    {
+      "art_coverage": 8.8,
+      "c_imci_coverage": 10.0,
+      "county": "Embu",
+      "coverage_score": 35.1,
+      "fp_coverage": 55.9,
+      "hbc_coverage": 49.4,
+      "ipd_coverage": 51.2,
+      "operational_facilities": 170
+    },
+    {
+      "art_coverage": 9.2,
+      "c_imci_coverage": 11.0,
+      "county": "Nakuru",
+      "coverage_score": 35.3,
+      "fp_coverage": 55.0,
+      "hbc_coverage": 50.2,
+      "ipd_coverage": 51.2,
+      "operational_facilities": 400
+    },
+    {
+      "art_coverage": 24.1,
+      "c_imci_coverage": 15.8,
+      "county": "Kisumu",
+      "coverage_score": 36.2,
+      "fp_coverage": 52.2,
+      "hbc_coverage": 38.4,
+      "ipd_coverage": 50.7,
+      "operational_facilities": 203
+    },
+    {
+      "art_coverage": 3.6,
+      "c_imci_coverage": 40.8,
+      "county": "Nandi",
+      "coverage_score": 41.2,
+      "fp_coverage": 53.8,
+      "hbc_coverage": 45.0,
+      "ipd_coverage": 62.7,
+      "operational_facilities": 169
+    },
+    {
+      "art_coverage": 1.1,
+      "c_imci_coverage": 63.2,
+      "county": "Taita Taveta",
+      "coverage_score": 41.4,
+      "fp_coverage": 13.8,
+      "hbc_coverage": 70.1,
+      "ipd_coverage": 58.6,
+      "operational_facilities": 87
+    },
+    {
+      "art_coverage": 10.5,
+      "c_imci_coverage": 21.0,
+      "county": "Kisii",
+      "coverage_score": 43.0,
+      "fp_coverage": 64.2,
+      "hbc_coverage": 49.4,
+      "ipd_coverage": 69.8,
+      "operational_facilities": 162
+    },
+    {
+      "art_coverage": 7.0,
+      "c_imci_coverage": 11.6,
+      "county": "Nyamira",
+      "coverage_score": 43.2,
+      "fp_coverage": 73.6,
+      "hbc_coverage": 50.4,
+      "ipd_coverage": 73.6,
+      "operational_facilities": 129
+    },
+    {
+      "art_coverage": 23.4,
+      "c_imci_coverage": 19.3,
+      "county": "Siaya",
+      "coverage_score": 43.3,
+      "fp_coverage": 58.5,
+      "hbc_coverage": 56.7,
+      "ipd_coverage": 58.5,
+      "operational_facilities": 171
+    },
+    {
+      "art_coverage": 23.8,
+      "c_imci_coverage": 35.2,
+      "county": "Migori",
+      "coverage_score": 43.6,
+      "fp_coverage": 60.5,
+      "hbc_coverage": 43.8,
+      "ipd_coverage": 54.8,
+      "operational_facilities": 210
+    },
+    {
+      "art_coverage": 3.8,
+      "c_imci_coverage": 5.7,
+      "county": "Isiolo",
+      "coverage_score": 43.8,
+      "fp_coverage": 69.8,
+      "hbc_coverage": 69.8,
+      "ipd_coverage": 69.8,
+      "operational_facilities": 53
+    },
+    {
+      "art_coverage": 17.6,
+      "c_imci_coverage": 27.1,
+      "county": "Vihiga",
+      "coverage_score": 44.5,
+      "fp_coverage": 62.4,
+      "hbc_coverage": 55.3,
+      "ipd_coverage": 60.0,
+      "operational_facilities": 85
+    }
+  ],
+  "operational_services": [
+    {
+      "art": 109,
+      "c_imci": 72,
+      "county": "Nairobi",
+      "fp": 271,
+      "hbc": 244,
+      "ipd": 287,
+      "operational_facilities": 916
+    },
+    {
+      "art": 26,
+      "c_imci": 26,
+      "county": "Kiambu",
+      "fp": 152,
+      "hbc": 72,
+      "ipd": 143,
+      "operational_facilities": 479
+    },
+    {
+      "art": 13,
+      "c_imci": 23,
+      "county": "Meru",
+      "fp": 111,
+      "hbc": 84,
+      "ipd": 94,
+      "operational_facilities": 422
+    },
+    {
+      "art": 14,
+      "c_imci": 15,
+      "county": "Nyeri",
+      "fp": 153,
+      "hbc": 67,
+      "ipd": 96,
+      "operational_facilities": 422
+    },
+    {
+      "art": 37,
+      "c_imci": 44,
+      "county": "Nakuru",
+      "fp": 220,
+      "hbc": 201,
+      "ipd": 205,
+      "operational_facilities": 400
+    },
+    {
+      "art": 16,
+      "c_imci": 31,
+      "county": "Kitui",
+      "fp": 165,
+      "hbc": 85,
+      "ipd": 144,
+      "operational_facilities": 326
+    },
+    {
+      "art": 22,
+      "c_imci": 28,
+      "county": "Mombasa",
+      "fp": 105,
+      "hbc": 53,
+      "ipd": 65,
+      "operational_facilities": 313
+    },
+    {
+      "art": 24,
+      "c_imci": 22,
+      "county": "Machakos",
+      "fp": 132,
+      "hbc": 83,
+      "ipd": 132,
+      "operational_facilities": 307
+    },
+    {
+      "art": 18,
+      "c_imci": 74,
+      "county": "Kajiado",
+      "fp": 123,
+      "hbc": 26,
+      "ipd": 47,
+      "operational_facilities": 300
+    },
+    {
+      "art": 42,
+      "c_imci": 59,
+      "county": "Kakamega",
+      "fp": 139,
+      "hbc": 65,
+      "ipd": 126,
+      "operational_facilities": 253
+    },
+    {
+      "art": 15,
+      "c_imci": 9,
+      "county": "Murang'A",
+      "fp": 125,
+      "hbc": 71,
+      "ipd": 116,
+      "operational_facilities": 250
+    },
+    {
+      "art": 27,
+      "c_imci": 14,
+      "county": "Kilifi",
+      "fp": 125,
+      "hbc": 96,
+      "ipd": 96,
+      "operational_facilities": 243
+    },
+    {
+      "art": 57,
+      "c_imci": 27,
+      "county": "Homa Bay",
+      "fp": 113,
+      "hbc": 68,
+      "ipd": 113,
+      "operational_facilities": 225
+    },
+    {
+      "art": 26,
+      "c_imci": 21,
+      "county": "Makueni",
+      "fp": 85,
+      "hbc": 62,
+      "ipd": 82,
+      "operational_facilities": 224
+    },
+    {
+      "art": 12,
+      "c_imci": 12,
+      "county": "Kirinyaga",
+      "fp": 67,
+      "hbc": 12,
+      "ipd": 46,
+      "operational_facilities": 219
+    },
+    {
+      "art": 50,
+      "c_imci": 74,
+      "county": "Migori",
+      "fp": 127,
+      "hbc": 92,
+      "ipd": 115,
+      "operational_facilities": 210
+    },
+    {
+      "art": 4,
+      "c_imci": 25,
+      "county": "Baringo",
+      "fp": 108,
+      "hbc": 97,
+      "ipd": 98,
+      "operational_facilities": 203
+    },
+    {
+      "art": 49,
+      "c_imci": 32,
+      "county": "Kisumu",
+      "fp": 106,
+      "hbc": 78,
+      "ipd": 103,
+      "operational_facilities": 203
+    },
+    {
+      "art": 13,
+      "c_imci": 20,
+      "county": "Kericho",
+      "fp": 106,
+      "hbc": 30,
+      "ipd": 100,
+      "operational_facilities": 185
+    },
+    {
+      "art": 9,
+      "c_imci": 14,
+      "county": "Uasin Gishu",
+      "fp": 112,
+      "hbc": 22,
+      "ipd": 114,
+      "operational_facilities": 176
+    },
+    {
+      "art": 40,
+      "c_imci": 33,
+      "county": "Siaya",
+      "fp": 100,
+      "hbc": 97,
+      "ipd": 100,
+      "operational_facilities": 171
+    },
+    {
+      "art": 15,
+      "c_imci": 17,
+      "county": "Embu",
+      "fp": 95,
+      "hbc": 84,
+      "ipd": 87,
+      "operational_facilities": 170
+    },
+    {
+      "art": 6,
+      "c_imci": 69,
+      "county": "Nandi",
+      "fp": 91,
+      "hbc": 76,
+      "ipd": 106,
+      "operational_facilities": 169
+    },
+    {
+      "art": 21,
+      "c_imci": 47,
+      "county": "Bungoma",
+      "fp": 85,
+      "hbc": 35,
+      "ipd": 73,
+      "operational_facilities": 166
+    },
+    {
+      "art": 17,
+      "c_imci": 34,
+      "county": "Kisii",
+      "fp": 104,
+      "hbc": 80,
+      "ipd": 113,
+      "operational_facilities": 162
+    },
+    {
+      "art": 40,
+      "c_imci": 24,
+      "county": "Narok",
+      "fp": 68,
+      "hbc": 49,
+      "ipd": 57,
+      "operational_facilities": 154
+    },
+    {
+      "art": 7,
+      "c_imci": 15,
+      "county": "Trans Nzoia",
+      "fp": 64,
+      "hbc": 39,
+      "ipd": 63,
+      "operational_facilities": 149
+    },
+    {
+      "art": 10,
+      "c_imci": 9,
+      "county": "Nyandarua",
+      "fp": 56,
+      "hbc": 44,
+      "ipd": 64,
+      "operational_facilities": 149
+    },
+    {
+      "art": 7,
+      "c_imci": 16,
+      "county": "Garissa",
+      "fp": 54,
+      "hbc": 10,
+      "ipd": 49,
+      "operational_facilities": 146
+    },
+    {
+      "art": 20,
+      "c_imci": 14,
+      "county": "Turkana",
+      "fp": 45,
+      "hbc": 26,
+      "ipd": 57,
+      "operational_facilities": 145
+    },
+    {
+      "art": 5,
+      "c_imci": 7,
+      "county": "Bomet",
+      "fp": 45,
+      "hbc": 19,
+      "ipd": 47,
+      "operational_facilities": 129
+    },
+    {
+      "art": 4,
+      "c_imci": 8,
+      "county": "Wajir",
+      "fp": 54,
+      "hbc": 22,
+      "ipd": 44,
+      "operational_facilities": 129
+    },
+    {
+      "art": 9,
+      "c_imci": 15,
+      "county": "Nyamira",
+      "fp": 95,
+      "hbc": 65,
+      "ipd": 95,
+      "operational_facilities": 129
+    },
+    {
+      "art": 11,
+      "c_imci": 13,
+      "county": "Tharaka Nithi",
+      "fp": 71,
+      "hbc": 37,
+      "ipd": 55,
+      "operational_facilities": 128
+    },
+    {
+      "art": 5,
+      "c_imci": 25,
+      "county": "Elgeyo Marakwet",
+      "fp": 36,
+      "hbc": 8,
+      "ipd": 38,
+      "operational_facilities": 123
+    },
+    {
+      "art": 25,
+      "c_imci": 14,
+      "county": "Laikipia",
+      "fp": 45,
+      "hbc": 57,
+      "ipd": 23,
+      "operational_facilities": 118
+    },
+    {
+      "art": 17,
+      "c_imci": 8,
+      "county": "Kwale",
+      "fp": 51,
+      "hbc": 54,
+      "ipd": 65,
+      "operational_facilities": 116
+    },
+    {
+      "art": 2,
+      "c_imci": 12,
+      "county": "West Pokot",
+      "fp": 50,
+      "hbc": 37,
+      "ipd": 48,
+      "operational_facilities": 114
+    },
+    {
+      "art": 21,
+      "c_imci": 17,
+      "county": "Busia",
+      "fp": 43,
+      "hbc": 39,
+      "ipd": 51,
+      "operational_facilities": 107
+    },
+    {
+      "art": 8,
+      "c_imci": 9,
+      "county": "Marsabit",
+      "fp": 52,
+      "hbc": 55,
+      "ipd": 51,
+      "operational_facilities": 106
+    },
+    {
+      "art": 1,
+      "c_imci": 55,
+      "county": "Taita Taveta",
+      "fp": 12,
+      "hbc": 61,
+      "ipd": 51,
+      "operational_facilities": 87
+    },
+    {
+      "art": 15,
+      "c_imci": 23,
+      "county": "Vihiga",
+      "fp": 53,
+      "hbc": 47,
+      "ipd": 51,
+      "operational_facilities": 85
+    },
+    {
+      "art": 4,
+      "c_imci": 8,
+      "county": "Mandera",
+      "fp": 28,
+      "hbc": 1,
+      "ipd": 22,
+      "operational_facilities": 74
+    },
+    {
+      "art": 6,
+      "c_imci": 9,
+      "county": "Samburu",
+      "fp": 33,
+      "hbc": 28,
+      "ipd": 30,
+      "operational_facilities": 72
+    },
+    {
+      "art": 8,
+      "c_imci": 3,
+      "county": "Tana River",
+      "fp": 33,
+      "hbc": 19,
+      "ipd": 36,
+      "operational_facilities": 60
+    },
+    {
+      "art": 2,
+      "c_imci": 3,
+      "county": "Isiolo",
+      "fp": 37,
+      "hbc": 37,
+      "ipd": 37,
+      "operational_facilities": 53
+    },
+    {
+      "art": 4,
+      "c_imci": 8,
+      "county": "Lamu",
+      "fp": 26,
+      "hbc": 14,
+      "ipd": 18,
+      "operational_facilities": 44
+    }
+  ],
   "ownership": [
     {
       "category": "Public",

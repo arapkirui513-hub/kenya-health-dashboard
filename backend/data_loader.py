@@ -966,6 +966,40 @@ def get_access_density(source_df=None):
 
     return _prepare_records(access_density)
 
+
+def _rename_record_key(records, old_key, new_key):
+    renamed = []
+    for row in records:
+        updated = {}
+        for key, value in row.items():
+            updated[new_key if key == old_key else key] = value
+        renamed.append(updated)
+    return renamed
+
+
+def get_operational_county_breakdown():
+    """County facility & ownership counts strictly for facilities listed as Operational (9,531 rows)."""
+    records = get_county_breakdown(source_df=_get_operational_facilities_df())
+    return _rename_record_key(records, "total", "operational_facilities")
+
+
+def get_operational_service_breakdown():
+    """County service counts strictly for facilities listed as Operational (9,531 rows)."""
+    records = get_service_breakdown(source_df=_get_operational_facilities_df())
+    return _rename_record_key(records, "total", "operational_facilities")
+
+
+def get_operational_service_gap_score():
+    """County service coverage percentages strictly for facilities listed as Operational (9,531 rows)."""
+    records = get_service_gap_score(source_df=_get_operational_facilities_df())
+    return _rename_record_key(records, "total", "operational_facilities")
+
+
+def get_operational_access_density():
+    """County population-adjusted density strictly for facilities listed as Operational (9,531 rows)."""
+    records = get_access_density(source_df=_get_operational_facilities_df())
+    return _rename_record_key(records, "total_facilities", "operational_facilities")
+
 def _clamp_priority_score(value):
     if value is None or pd.isna(value):
         return 0

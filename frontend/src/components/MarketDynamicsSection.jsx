@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import { HEADING_STYLES } from "../config/typography"
-import counties from "../data/snapshot/counties.json"
-import accessDensity from "../data/snapshot/access-density.json"
+import counties from "../data/snapshot/operational-counties.json"
+import accessDensity from "../data/snapshot/operational-access-density.json"
 
 function pct(value, total) {
   if (!total || total === 0) return 0
@@ -56,7 +56,7 @@ export default function MarketDynamicsSection({ embedded = false }) {
 
     return counties
       .map((county) => {
-        const total = Number(county.total || 0)
+        const total = Number(county.operational_facilities ?? county.total ?? 0)
 
         const privateShare = pct(county.private, total)
         const publicShare = pct(county.public, total)
@@ -119,12 +119,18 @@ export default function MarketDynamicsSection({ embedded = false }) {
         <div>
           <h2 className={HEADING_STYLES.h2}>Ownership & Market Dynamics</h2>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">
-            Compares county-level ownership patterns to show where healthcare
-            delivery is private-led, public-sector dependent, or supported by
-            faith-based and NGO facilities.
+            Compares county-level ownership patterns across 9,531 facilities
+            listed as operational to show where delivery is private-led,
+            public-sector dependent, or supported by faith-based and NGO
+            providers.
           </p>
         </div>
-      ) : null}
+      ) : (
+        <p className="text-xs text-slate-600">
+          Ownership shares and per-100k density reflect 9,531 facilities listed
+          as operational (952 non-operational rows excluded).
+        </p>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <MarketCard

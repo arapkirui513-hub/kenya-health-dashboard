@@ -250,6 +250,78 @@ class DbtParityTests(unittest.TestCase):
                 for field, value in item["input_metrics"].items():
                     self.assertAlmostEqual(row[field], value, delta=0.02)
 
+    def test_operational_county_access_and_service_parity(self):
+        op_fac = self._query_by_county("int_county_operational_facilities")
+        op_dens = self._query_by_county("int_county_operational_access_density")
+        self.assertEqual(len(op_fac), 47)
+        self.assertEqual(len(op_dens), 47)
+
+        counties = data_loader.get_operational_county_breakdown()
+        self.assertEqual(sum(item["operational_facilities"] for item in counties), 9531)
+        for item in counties:
+            county = normalize_county_name(item["county"])
+            row = op_fac[county]
+            with self.subTest(county=county, layer="operational_counties"):
+                self.assertEqual(row["total_facilities"], item["operational_facilities"])
+                self.assertEqual(row["public_facilities"], item["public"])
+                self.assertEqual(row["private_facilities"], item["private"])
+                self.assertEqual(row["faith_based_facilities"], item["faith_based"])
+                self.assertEqual(row["ngo_facilities"], item["ngo"])
+                self.assertEqual(row["community_facilities"], item["community"])
+                self.assertEqual(row["academic_facilities"], item["academic"])
+
+        density = data_loader.get_operational_access_density()
+        self.assertEqual(sum(item["operational_facilities"] for item in density), 9531)
+        for item in density:
+            county = normalize_county_name(item["county"])
+            row = op_dens[county]
+            with self.subTest(county=county, layer="operational_access_density"):
+                self.assertEqual(row["total_facilities"], item["operational_facilities"])
+                self.assertEqual(row["population_2019"], item["population_2019"])
+                self.assertAlmostEqual(
+                    row["facilities_per_100k_population"],
+                    item["facilities_per_100k_population"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["public_facilities_per_100k_population"],
+                    item["public_facilities_per_100k_population"],
+                    delta=0.011,
+                )
+                self.assertAlmostEqual(
+                    row["art_facilities_per_100k_population"],
+                    item["art_facilities_per_100k_population"],
+                    delta=0.011,
+                )
+
+        services = data_loader.get_operational_service_breakdown()
+        for item in services:
+            county = normalize_county_name(item["county"])
+            row = op_fac[county]
+            with self.subTest(county=county, layer="operational_services"):
+                self.assertEqual(row["total_facilities"], item["operational_facilities"])
+                self.assertEqual(row["fp_facilities"], item["fp"])
+                self.assertEqual(row["ipd_facilities"], item["ipd"])
+                self.assertEqual(row["hbc_facilities"], item["hbc"])
+                self.assertEqual(row["c_imci_facilities"], item["c_imci"])
+                self.assertEqual(row["art_facilities"], item["art"])
+
+        service_gaps = data_loader.get_operational_service_gap_score()
+        for item in service_gaps:
+            county = normalize_county_name(item["county"])
+            row = op_fac[county]
+            with self.subTest(county=county, layer="operational_service_gap"):
+                self.assertEqual(row["total_facilities"], item["operational_facilities"])
+                for field in (
+                    "fp_coverage",
+                    "ipd_coverage",
+                    "hbc_coverage",
+                    "c_imci_coverage",
+                    "art_coverage",
+                    "coverage_score",
+                ):
+                    self.assertAlmostEqual(row[field], item[field], delta=0.011)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -155,16 +155,17 @@ export default function KenyaAtAGlanceSection({
             Kenya at a Glance
           </h2>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
-            Total recorded health facilities (dispensaries, clinics, health
-            centres, and hospitals) across Kenya, who owns them, and standalone
-            national health benchmarks by source and reference year.
+            All recorded KMFL registry rows (all operational statuses,
+            including dispensaries, clinics, health centres, and hospitals),
+            registry ownership shares, and standalone national health benchmarks
+            by source and reference year.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-6 border-l-2 border-emerald-700/40 pl-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Total Health Facilities
+              Recorded Registry Rows (All Statuses)
             </p>
             <p className="mt-0.5 text-2xl font-bold tabular-nums text-emerald-900">
               {formatNumber(summary.total_facilities)}
@@ -184,11 +185,12 @@ export default function KenyaAtAGlanceSection({
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
         <div className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 lg:col-span-5">
           <h3 className={HEADING_STYLES.h3}>
-            Who Owns Kenya&apos;s Health Facilities
+            Who Owns Recorded Facilities (All Statuses)
           </h3>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Share of recorded facilities run by government, private owners,
-            faith-based groups, NGOs, communities, and universities.
+            Share of all 10,483 recorded registry rows run by government,
+            private owners, faith-based groups, NGOs, communities, and
+            universities.
           </p>
 
           <OwnershipDonut

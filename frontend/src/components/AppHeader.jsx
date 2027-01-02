@@ -85,8 +85,8 @@ export default function AppHeader({
               <strong className="font-semibold text-slate-800">
                 Facility list: date not recorded
               </strong>{" "}
-              (static KMFL extract: 10,483 dispensaries, clinics, health centres
-              &amp; hospitals)
+              (static KMFL extract: 10,483 recorded rows; 9,531 listed as
+              operational)
             </span>
             <span aria-hidden="true" className="hidden text-stone-300 sm:inline">
               ·

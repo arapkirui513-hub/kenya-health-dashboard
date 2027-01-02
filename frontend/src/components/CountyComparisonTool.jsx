@@ -8,6 +8,7 @@ import {
   normalizeCounty,
 } from "../utils/countyMetrics"
 import {
+  COMPARISON_THRESHOLDS,
   computeCoreNeedScore,
   evaluateMetricComparison,
   getOwnershipPointsContribution,
@@ -16,7 +17,7 @@ import {
 } from "../utils/priorityRanking"
 
 const findCounty = (rows, countyName) =>
-  rows.find(
+  (rows || []).find(
     (row) => normalizeCounty(row.county) === normalizeCounty(countyName)
   )
 
@@ -24,6 +25,9 @@ const toNumber = (value) => {
   const number = Number(value)
   return Number.isFinite(number) ? number : null
 }
+
+const getOperationalCount = (row) =>
+  toNumber(row?.operational_facilities ?? row?.total_facilities ?? row?.total)
 
 const formatCount = (value) => {
   const number = toNumber(value)
@@ -62,6 +66,16 @@ const formatPercent = (value) => {
   const number = toNumber(value)
   if (number === null) return "-"
   return `${number.toFixed(1)}%`
+}
+
+const formatGapCaption = (diff, unit) => {
+  if (diff === null || diff === undefined || !Number.isFinite(diff)) {
+    return ""
+  }
+  if (unit === "pp") return `${diff.toFixed(1)} pp gap`
+  if (unit === "per 100k") return `${diff.toFixed(1)} per 100k gap`
+  if (unit === "pts") return `${diff.toFixed(1)} pt gap`
+  return `${diff.toFixed(1)} gap`
 }
 
 const ownershipPercent = (part, total) => {
@@ -137,13 +151,29 @@ function MetricCell({ value, formatter, status, tag }) {
 }
 
 function MobileMetricCard({ row, selectedA, selectedB }) {
-  const cmp = evaluateMetricComparison(row.a, row.b, row.direction)
+  const cmp = evaluateMetricComparison(
+    row.a,
+    row.b,
+    row.direction,
+    row.similarThreshold
+  )
   const stylesA = getComparisonCellStyles(cmp.statusA)
   const stylesB = getComparisonCellStyles(cmp.statusB)
+  const gapCaption =
+    cmp.diff !== null && row.gapUnit
+      ? formatGapCaption(cmp.diff, row.gapUnit)
+      : ""
 
   return (
     <article className="rounded-xl border border-stone-200 bg-white p-3.5">
-      <h4 className="text-sm font-semibold text-slate-950">{row.label}</h4>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h4 className="text-sm font-semibold text-slate-950">{row.label}</h4>
+        {gapCaption ? (
+          <span className="text-xs font-medium text-slate-600">
+            {gapCaption}
+          </span>
+        ) : null}
+      </div>
       {row.note ? (
         <p className="mt-1 text-xs leading-5 text-slate-600">{row.note}</p>
       ) : null}
@@ -199,25 +229,19 @@ function KeyDifferencesPanel({
   countyACancer,
   countyBCancer,
 }) {
+  const opCountA = getOperationalCount(countyADensity)
+  const opCountB = getOperationalCount(countyBDensity)
   const peoplePerA =
-    countyADensity?.total_facilities > 0
-      ? Math.round(
-          countyADensity.population_2019 / countyADensity.total_facilities
-        )
-      : 0
+    opCountA > 0 ? Math.round(countyADensity.population_2019 / opCountA) : 0
   const peoplePerB =
-    countyBDensity?.total_facilities > 0
-      ? Math.round(
-          countyBDensity.population_2019 / countyBDensity.total_facilities
-        )
-      : 0
+    opCountB > 0 ? Math.round(countyBDensity.population_2019 / opCountB) : 0
 
   const coreA = computeCoreNeedScore(countyAPriority)
   const coreB = computeCoreNeedScore(countyBPriority)
 
   const highlights = [
     {
-      label: "Facilities per 100k people",
+      label: "Operational facilities per 100k",
       valA: formatRate(countyADensity?.facilities_per_100k_population),
       subA: peoplePerA
         ? `1 per ${formatRoundedHundred(peoplePerA)} people`
@@ -226,10 +250,12 @@ function KeyDifferencesPanel({
       subB: peoplePerB
         ? `1 per ${formatRoundedHundred(peoplePerB)} people`
         : "",
+      gapUnit: "per 100k",
       cmp: evaluateMetricComparison(
         countyADensity?.facilities_per_100k_population,
         countyBDensity?.facilities_per_100k_population,
-        "higher_better"
+        "higher_better",
+        COMPARISON_THRESHOLDS.DENSITY_PER_100K
       ),
     },
     {
@@ -238,22 +264,26 @@ function KeyDifferencesPanel({
       subA: `${getTierDisplayLabel(countyAPriority?.priority_level)} (Core: ${coreA.toFixed(1)})`,
       valB: formatScore(countyBPriority?.priority_score),
       subB: `${getTierDisplayLabel(countyBPriority?.priority_level)} (Core: ${coreB.toFixed(1)})`,
+      gapUnit: "pts",
       cmp: evaluateMetricComparison(
         countyAPriority?.priority_score,
         countyBPriority?.priority_score,
-        "higher_worse"
+        "higher_worse",
+        COMPARISON_THRESHOLDS.PERCENT_OR_SCORE
       ),
     },
     {
-      label: "Key service coverage",
+      label: "Operational service coverage",
       valA: formatPercent(countyAGap?.coverage_score),
       subA: "Average across 5 core services",
       valB: formatPercent(countyBGap?.coverage_score),
       subB: "Average across 5 core services",
+      gapUnit: "pp",
       cmp: evaluateMetricComparison(
         countyAGap?.coverage_score,
         countyBGap?.coverage_score,
-        "higher_better"
+        "higher_better",
+        COMPARISON_THRESHOLDS.PERCENT_OR_SCORE
       ),
     },
     {
@@ -262,10 +292,12 @@ function KeyDifferencesPanel({
       subA: formatPlainNeedLevel(countyAHealthNeed?.health_need_level),
       valB: formatScore(countyBHealthNeed?.health_need_score),
       subB: formatPlainNeedLevel(countyBHealthNeed?.health_need_level),
+      gapUnit: "pts",
       cmp: evaluateMetricComparison(
         countyAHealthNeed?.health_need_score,
         countyBHealthNeed?.health_need_score,
-        "higher_worse"
+        "higher_worse",
+        COMPARISON_THRESHOLDS.PERCENT_OR_SCORE
       ),
     },
   ]
@@ -284,8 +316,8 @@ function KeyDifferencesPanel({
             Key Differences First
           </h3>
           <p className="mt-0.5 text-sm leading-6 text-slate-600">
-            Green marks the stronger health measure; red marks the bigger gap or
-            higher need.
+            Green marks the stronger measure; red marks the bigger gap or higher
+            need; grey marks similar values within the comparison threshold.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -295,21 +327,45 @@ function KeyDifferencesPanel({
           <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-900">
             Worse outcome / bigger gap
           </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-200 px-2.5 py-1 font-semibold text-slate-700">
+            Similar
+          </span>
         </div>
       </div>
+
+      <p className="mt-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs leading-5 text-slate-700">
+        <strong className="font-semibold text-slate-900">Scope:</strong>{" "}
+        Facility density, service coverage, ownership mix, and need scores
+        reflect{" "}
+        <strong className="font-semibold text-slate-800">
+          9,531 facilities listed as operational
+        </strong>{" "}
+        (excludes 952 non-operational rows; undated legacy KMFL extract paired
+        with 2019 KNBS census, not live verification). Differences under 2.0 pp
+        (coverage/scores), 1.0 per 100k (density), or 0.3 per 100k (ART density)
+        are marked <strong className="font-semibold text-slate-800">Similar</strong>.
+      </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {highlights.map((item) => {
           const styleA = getComparisonCellStyles(item.cmp.statusA)
           const styleB = getComparisonCellStyles(item.cmp.statusB)
+          const gapText = formatGapCaption(item.cmp.diff, item.gapUnit)
           return (
             <div
               key={item.label}
               className="rounded-xl border border-stone-200 bg-stone-50/50 p-3.5"
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                {item.label}
-              </p>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  {item.label}
+                </p>
+                {gapText ? (
+                  <span className="text-xs font-medium text-slate-600">
+                    {gapText}
+                  </span>
+                ) : null}
+              </div>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                 <div className={`rounded-xl border p-2.5 ${styleA.card}`}>
                   <div className="flex flex-wrap items-center justify-between gap-1">
@@ -513,6 +569,7 @@ function CountyNeedSummaryCards({
 export default function CountyComparisonTool({
   accessDensity,
   counties,
+  recordedCounties = null,
   serviceGap,
   priorityIndex,
   healthNeedIndex,
@@ -547,6 +604,13 @@ export default function CountyComparisonTool({
   const countyACounties = findCounty(counties, selectedA)
   const countyBCounties = findCounty(counties, selectedB)
 
+  const countyARecorded = recordedCounties
+    ? findCounty(recordedCounties, selectedA)
+    : null
+  const countyBRecorded = recordedCounties
+    ? findCounty(recordedCounties, selectedB)
+    : null
+
   const countyAGap = findCounty(serviceGap, selectedA)
   const countyBGap = findCounty(serviceGap, selectedB)
 
@@ -558,6 +622,11 @@ export default function CountyComparisonTool({
 
   const countyACancer = findCounty(countyCancerData.counties, selectedA)
   const countyBCancer = findCounty(countyCancerData.counties, selectedB)
+
+  const opTotalA =
+    getOperationalCount(countyACounties) ?? getOperationalCount(countyADensity)
+  const opTotalB =
+    getOperationalCount(countyBCounties) ?? getOperationalCount(countyBDensity)
 
   const formatCancerCentres = (centres) => {
     if (!Array.isArray(centres) || centres.length === 0) {
@@ -571,7 +640,7 @@ export default function CountyComparisonTool({
   const metricGroups = [
     {
       id: "facility-access",
-      title: "Health Facility Access",
+      title: "Operational Health Facility Access",
       preview: `${selectedA}: ${formatRate(
         countyADensity?.facilities_per_100k_population
       )} · ${selectedB}: ${formatRate(
@@ -579,34 +648,52 @@ export default function CountyComparisonTool({
       )}`,
       rows: [
         {
-          label: "Health facilities per 100,000 people",
+          label: "Operational facilities per 100,000 people",
           a: countyADensity?.facilities_per_100k_population,
           b: countyBDensity?.facilities_per_100k_population,
           formatter: formatRate,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.DENSITY_PER_100K,
+          gapUnit: "per 100k",
         },
         {
-          label: "Government facilities per 100,000 people",
+          label: "Operational government facilities per 100,000 people",
           a: countyADensity?.public_facilities_per_100k_population,
           b: countyBDensity?.public_facilities_per_100k_population,
           formatter: formatRate,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.DENSITY_PER_100K,
+          gapUnit: "per 100k",
         },
         {
-          label: "HIV care (ART) facilities per 100,000 people",
+          label: "Operational HIV care (ART) facilities per 100,000 people",
           a: countyADensity?.art_facilities_per_100k_population,
           b: countyBDensity?.art_facilities_per_100k_population,
           formatter: formatRate,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.ART_DENSITY_PER_100K,
+          gapUnit: "per 100k",
         },
         {
-          label: "Total recorded health facilities (raw count)",
-          a: countyADensity?.total_facilities,
-          b: countyBDensity?.total_facilities,
+          label: "Facilities listed as operational",
+          a: getOperationalCount(countyADensity),
+          b: getOperationalCount(countyBDensity),
           formatter: formatCount,
           direction: "neutral",
-          note: "Raw count without adjusting for population size.",
+          note: "Count of county rows listed as Operational in the static KMFL extract.",
         },
+        ...(countyARecorded || countyBRecorded
+          ? [
+              {
+                label: "Recorded registry rows (all statuses)",
+                a: countyARecorded?.total,
+                b: countyBRecorded?.total,
+                formatter: formatCount,
+                direction: "neutral",
+                note: "Includes Not-Operational, Pending Opening, and Unknown rows; shown for registry context.",
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -622,6 +709,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.health_need_score,
           formatter: formatScore,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pts",
         },
         {
           label: "Teenage pregnancy",
@@ -629,6 +718,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.teenage_pregnancy_pct,
           formatter: formatPercent,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Unmet need for family planning",
@@ -636,6 +727,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.unmet_need_family_planning_pct,
           formatter: formatPercent,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Modern contraceptive use",
@@ -643,6 +736,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.modern_contraceptive_use_pct,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "4+ antenatal checkups",
@@ -650,6 +745,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.anc_4plus_visits_pct,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Births with a skilled provider",
@@ -657,6 +754,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.skilled_delivery_pct,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Births in a health facility",
@@ -664,6 +763,8 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.facility_delivery_pct,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Basic child vaccinations",
@@ -671,22 +772,26 @@ export default function CountyComparisonTool({
           b: countyBHealthNeed?.input_metrics?.fully_vaccinated_basic_pct,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
       ],
     },
     {
       id: "service-coverage",
-      title: "Services Inside Health Facilities",
+      title: "Services Inside Operational Facilities",
       preview: `${selectedA}: ${formatPercent(
         countyAGap?.coverage_score
       )} · ${selectedB}: ${formatPercent(countyBGap?.coverage_score)}`,
       rows: [
         {
-          label: "Overall service coverage",
+          label: "Overall operational service coverage",
           a: countyAGap?.coverage_score,
           b: countyBGap?.coverage_score,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Family planning (FP)",
@@ -694,6 +799,8 @@ export default function CountyComparisonTool({
           b: countyBGap?.fp_coverage,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "HIV care (ART)",
@@ -701,6 +808,8 @@ export default function CountyComparisonTool({
           b: countyBGap?.art_coverage,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Child care (C-IMCI)",
@@ -708,6 +817,8 @@ export default function CountyComparisonTool({
           b: countyBGap?.c_imci_coverage,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Inpatient care (beds)",
@@ -715,6 +826,8 @@ export default function CountyComparisonTool({
           b: countyBGap?.ipd_coverage,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
         {
           label: "Home-based care",
@@ -722,6 +835,8 @@ export default function CountyComparisonTool({
           b: countyBGap?.hbc_coverage,
           formatter: formatPercent,
           direction: "higher_better",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pp",
         },
       ],
     },
@@ -738,6 +853,8 @@ export default function CountyComparisonTool({
           b: countyBPriority?.priority_score,
           formatter: formatScore,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pts",
         },
         {
           label: "Core access & services score (excludes single-owner reliance)",
@@ -745,6 +862,8 @@ export default function CountyComparisonTool({
           b: computeCoreNeedScore(countyBPriority),
           formatter: formatScore,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pts",
         },
         {
           label: "Facility shortage score",
@@ -752,6 +871,8 @@ export default function CountyComparisonTool({
           b: countyBPriority?.component_scores?.access_risk,
           formatter: formatScore,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pts",
         },
         {
           label: "Missing services score",
@@ -759,6 +880,8 @@ export default function CountyComparisonTool({
           b: countyBPriority?.component_scores?.service_risk,
           formatter: formatScore,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pts",
         },
         {
           label: "Single-owner reliance score (context)",
@@ -774,6 +897,8 @@ export default function CountyComparisonTool({
           b: countyBPriority?.component_scores?.population_pressure,
           formatter: formatScore,
           direction: "higher_worse",
+          similarThreshold: COMPARISON_THRESHOLDS.PERCENT_OR_SCORE,
+          gapUnit: "pts",
         },
       ],
     },
@@ -822,37 +947,31 @@ export default function CountyComparisonTool({
     },
     {
       id: "ownership-geography",
-      title: "Who Runs Facilities & County Geography (Context)",
+      title: "Who Runs Operational Facilities & County Geography (Context)",
       preview: `${selectedA}: ${formatPercent(
-        ownershipPercent(countyACounties?.public, countyACounties?.total)
+        ownershipPercent(countyACounties?.public, opTotalA)
       )} govt · ${selectedB}: ${formatPercent(
-        ownershipPercent(countyBCounties?.public, countyBCounties?.total)
+        ownershipPercent(countyBCounties?.public, opTotalB)
       )} govt`,
       rows: [
         {
-          label: "Government-run facilities",
-          a: ownershipPercent(countyACounties?.public, countyACounties?.total),
-          b: ownershipPercent(countyBCounties?.public, countyBCounties?.total),
+          label: "Government-run operational facilities",
+          a: ownershipPercent(countyACounties?.public, opTotalA),
+          b: ownershipPercent(countyBCounties?.public, opTotalB),
           formatter: formatPercent,
           direction: "neutral",
         },
         {
-          label: "Private facilities",
-          a: ownershipPercent(countyACounties?.private, countyACounties?.total),
-          b: ownershipPercent(countyBCounties?.private, countyBCounties?.total),
+          label: "Private operational facilities",
+          a: ownershipPercent(countyACounties?.private, opTotalA),
+          b: ownershipPercent(countyBCounties?.private, opTotalB),
           formatter: formatPercent,
           direction: "neutral",
         },
         {
-          label: "Faith-based facilities",
-          a: ownershipPercent(
-            countyACounties?.faith_based,
-            countyACounties?.total
-          ),
-          b: ownershipPercent(
-            countyBCounties?.faith_based,
-            countyBCounties?.total
-          ),
+          label: "Faith-based operational facilities",
+          a: ownershipPercent(countyACounties?.faith_based, opTotalA),
+          b: ownershipPercent(countyBCounties?.faith_based, opTotalB),
           formatter: formatPercent,
           direction: "neutral",
         },
@@ -971,6 +1090,8 @@ export default function CountyComparisonTool({
               countyBDensity={countyBDensity}
               countyACounties={countyACounties}
               countyBCounties={countyBCounties}
+              countyARecorded={countyARecorded}
+              countyBRecorded={countyBRecorded}
               countyAGap={countyAGap}
               countyBGap={countyBGap}
               countyAPriority={countyAPriority}
@@ -1021,8 +1142,9 @@ export default function CountyComparisonTool({
                 </h3>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
                   Open any section to inspect individual indicators. Better
-                  values are marked in green and worse gaps are marked in red;
-                  descriptive context and cancer counts are left neutral.
+                  values are marked in green, worse gaps in red, and values
+                  within the threshold are marked Similar; descriptive context
+                  and cancer counts are left neutral.
                 </p>
               </div>
 
@@ -1128,8 +1250,13 @@ export default function CountyComparisonTool({
                                 const cmp = evaluateMetricComparison(
                                   row.a,
                                   row.b,
-                                  row.direction
+                                  row.direction,
+                                  row.similarThreshold
                                 )
+                                const gapCaption =
+                                  cmp.diff !== null && row.gapUnit
+                                    ? formatGapCaption(cmp.diff, row.gapUnit)
+                                    : ""
 
                                 return (
                                   <tr
@@ -1137,7 +1264,16 @@ export default function CountyComparisonTool({
                                     className="bg-white"
                                   >
                                     <td className="rounded-l-xl px-4 py-3 text-sm text-slate-900">
-                                      <p className="font-medium">{row.label}</p>
+                                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                        <p className="font-medium">
+                                          {row.label}
+                                        </p>
+                                        {gapCaption ? (
+                                          <span className="text-xs font-medium text-slate-500">
+                                            {gapCaption}
+                                          </span>
+                                        ) : null}
+                                      </div>
                                       {row.note ? (
                                         <p className="mt-0.5 text-xs leading-5 text-slate-600">
                                           {row.note}
