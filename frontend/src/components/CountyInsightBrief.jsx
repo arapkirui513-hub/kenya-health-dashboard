@@ -171,9 +171,10 @@ export default function CountyInsightBrief({
 
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
         These notes translate the comparison into planning language using
-        facilities listed as operational (9,531 of 10,483 recorded rows). Gaps
-        within 2.0 percentage points (coverage) or 1.0 per 100k (density) are
-        treated as similar rather than declaring one county stronger.
+        facilities listed as operational (9,531 of 10,483 recorded rows). As a
+        display rule (not a test of statistical significance), gaps within 2.0
+        percentage points (coverage) or 1.0 per 100k (density) are treated as
+        similar rather than declaring one county stronger.
       </p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">

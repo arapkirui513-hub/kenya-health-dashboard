@@ -341,7 +341,8 @@ function KeyDifferencesPanel({
           9,531 facilities listed as operational
         </strong>{" "}
         (excludes 952 non-operational rows; undated legacy KMFL extract paired
-        with 2019 KNBS census, not live verification). Differences under 2.0 pp
+        with 2019 KNBS census, not live verification). Display rule (not a
+        statistical significance test): differences under 2.0 pp
         (coverage/scores), 1.0 per 100k (density), or 0.3 per 100k (ART density)
         are marked <strong className="font-semibold text-slate-800">Similar</strong>.
       </p>

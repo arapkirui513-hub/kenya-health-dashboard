@@ -131,6 +131,11 @@ export function findRankedCounty(rankedList, countyName) {
   )
 }
 
+/**
+ * Heuristic UI display rules (not measures of statistical significance) used
+ * to mark very small pairwise differences as "Similar" rather than declaring
+ * one county stronger.
+ */
 export const COMPARISON_THRESHOLDS = {
   PERCENT_OR_SCORE: 2.0,
   DENSITY_PER_100K: 1.0,

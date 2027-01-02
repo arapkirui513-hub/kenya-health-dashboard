@@ -248,6 +248,12 @@ describe("Phase 3 cross-surface operational alignment", () => {
     expect(reportHtml).toContain("20.8 per 100k")
     expect(reportHtml).toContain("15.6 per 100k")
     expect(reportHtml).toContain("9,531 facilities listed as operational")
+    expect(reportHtml).toContain(
+      "display rule (not a test of statistical significance)"
+    )
+    expect(explorerHtml).toContain(
+      "Display rule (not a statistical significance test)"
+    )
   })
 
   it("replaces hardcoded density text with calculated operational values and keeps Kenya at a Glance on all 10,483 recorded rows", () => {

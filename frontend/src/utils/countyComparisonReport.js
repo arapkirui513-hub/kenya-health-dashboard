@@ -722,7 +722,7 @@ export const buildCountyComparisonReportHtml = ({
           <div class="note">
             <strong>Scope &amp; planning note:</strong>
             Operational metrics reflect 9,531 facilities listed as operational (excludes 952 non-operational rows: 527 Not-Operational, 401 Pending Opening, 24 Unknown) from an undated legacy KMFL extract paired with KNBS 2019 population figures (not live verification).
-            Facility-density values are rates per 100,000 people, not percentages. Gaps under 2.0 percentage points (coverage/scores) or 1.0 per 100k (density) are described as similar.
+            Facility-density values are rates per 100,000 people, not percentages. As a display rule (not a test of statistical significance), gaps under 2.0 percentage points (coverage/scores), 1.0 per 100k (density), or 0.3 per 100k (ART density) are described as similar.
           </div>
 
           <h2>Comparison Metrics</h2>
